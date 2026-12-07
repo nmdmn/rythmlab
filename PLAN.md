@@ -37,20 +37,20 @@ automated validation and preserve the real-device checklist as follow-up guidanc
 | 2 — Audio engine and sound diagnosis | [Phase 2](plan/phase-02-audio-engine.md) | 1 | Merged into dev | session-20261207-db0a / feature/audio-engine | Integrated 17f64ef; full technical validation passed | Phase 3 verifies dev and starts | None; listening retained at release gate |
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Merged into dev | session-20261207-db0a / feature/midi-export | Integrated 2483680; MIDI decoder validation passed | Phase 4 verifies dev and starts | None |
 | 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Merged into dev | session-20261207-db0a / feature/web-interface | Integrated d045746; full UI validation passed | Phase 5 verifies dev and starts | None |
-| 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Ready to merge | session-20261207-db0a / feature/release-validation | 54a97a0 passes full combined validation; closure override recorded | Guarded integration and descriptive P5 tag | None; listening/actual DAW remain unverified |
+| 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Merged into dev | session-20261207-db0a / feature/release-validation | Integrated 5307553; 54a97a0 fully validated; closure override recorded | None assigned; project closed | None; listening/actual DAW remain unverified |
 
 ## Status and ownership
 
 Follow [planning rules](_shared/planning.md) and [integration](_shared/integration.md).
 All phases are sequential and were assigned to the recorded session for guarded
-continuation. Phases 0–4 are integrated; Phase 5 is authorized for final closure
+continuation. All phases are integrated into dev; Phase 5 closes by operator override
 with documented unverified physical/DAW checks. No concurrent implementation was launched.
 
 ## Next milestone
 
-Phases 0–4 are integrated and tagged P0–P4. Repeat Phase 5 validation, integrate
-and annotate P5 under the explicit final closure authorization. Physical listening/
-actual DAW checks remain unverified; follow-up procedures are in
+Project closed: Phases 0–5 are integrated, with descriptive annotated completion
+tags P0–P5 on their dev handoffs. Physical listening/actual DAW checks remain
+unverified under the explicit operator closure override; follow-up procedures are in
 [the release checklist](plan/release-checklist.md).
 No approval prompts, fabricated release evidence or agent promotion to main.
 
