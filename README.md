@@ -2,10 +2,11 @@
 
 A local browser-based composition instrument for THALL/progressive metal: multiple
 Euclidean layers on a shared circular step grid, pitched clicks and DAW-ready MIDI.
-**Current implementation: foundation and pure rhythm domain.** The page still shows
+**Current implementation: foundation, pure rhythm domain and audio engine.** The page still shows
 the foundation notice; the validated shared-cycle model, Euclidean patterns, pitch
 assignment and common event timeline are implemented and tested independently.
-Audio, MIDI, the wheel and persistence are planned. See [PLAN](PLAN.md) and the
+The audio clock and click synthesis are browser-tested but not yet wired to controls.
+MIDI, the wheel and persistence are planned. See [PLAN](PLAN.md) and the
 [product contract](plan/product-spec.md).
 
 ## Requirements and setup
@@ -13,7 +14,7 @@ Audio, MIDI, the wheel and persistence are planned. See [PLAN](PLAN.md) and the
 - Node **24.17.0** (supported Node 24 LTS) and npm **11.13.0**, verified on macOS.
   Version and engine pins live in `source/.nvmrc`, `.npmrc` and `package.json`.
 - Python 3 for the standard-library documentation checker and its tests.
-- A modern browser; Chromium browser automation arrives in Phase 4.
+- A modern browser; Playwright **1.65.2** Chromium is used for offline audio validation.
 - Installation needs npm registry access. Application runtime uses no external services,
   fonts or assets and works offline while the local server is running.
 
@@ -49,6 +50,8 @@ npm run typecheck
 npm test
 npm run build
 npm run lint:docs
+npx playwright install chromium
+npm run test:e2e
 ```
 
 `npm test` runs the foundation smoke fixture now; later phases add actual domain
@@ -63,8 +66,9 @@ python3 -I -m unittest discover -s source/_tools -p 'test_*.py'
 git diff --check
 ```
 
-Playwright installation and `npm run test:e2e` are intentionally deferred to Phase 4,
-when a real interface exists. Synthetic tests will not establish audio quality:
+Playwright was introduced in Phase 2 for real-browser OfflineAudioContext tests;
+Phase 4 extends it with interface scenarios. Browser installation requires network
+access once; downloaded browsers are cached outside the repository. Synthetic tests will not establish audio quality:
 operator listening and actual DAW import are required in later phases.
 
 At initiation, `npm audit` reports four low-severity advisories in the development-only
@@ -85,6 +89,12 @@ are excluded.
   kill other processes or silently use a different port.
 - No sound or export controls are expected in Phase 0. The archived prototype is
   reference only, not the application or evidence that the reported sound issue is fixed.
+
+Audio policy: one lazy context resumes from a direct Play gesture. Scheduling uses
+the audio clock, 25ms polling / 100ms lookahead and a 50ms lead; missed steps are
+skipped with a visible underrun report. Stop cancels pending starts, fades the owned
+bus and releases voices. Tab hiding or audio interruption stops playback; there is
+no hidden background playback. Perceptual sound acceptance remains unverified.
 
 ## Architecture and layout
 

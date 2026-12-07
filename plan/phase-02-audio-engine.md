@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Phase ID | 2 |
-| Status | Not started |
-| Owner | Unassigned |
-| Branch | Unassigned |
-| Worktree | Unassigned |
+| Status | In progress |
+| Owner | session-20261207-db0a |
+| Branch | feature/audio-engine |
+| Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
 | Dependencies | 1 |
-| Dev baseline | Not established |
+| Dev baseline | 567e902065126883d5c2f2a5788e7fbe916255a4 |
 | Last updated | 2026-12-07 |
 
 ## 1. Objective
@@ -19,14 +19,17 @@ Deliver reliable pitched click transport and isolate reported audio issue.
 
 - In scope: deliverables and tasks below, as specified in [product contract](product-spec.md).
 - Out of scope: later phases, remote deployment and unrelated template changes.
-- Constraints: source layout, local-only operation, operator-controlled integration; no speculative features.
+- Constraints: source layout, local-only operation, guarded-automatic integration; no speculative features.
+  Operator assigned end-to-end continuation and delegated routine review. Perceptual
+  listening and actual DAW checks are consolidated at the Phase 5 release gate;
+  automated browser observations here never count as subjective sound acceptance.
 
 ## 3. Prerequisites and decisions
 
 | ID | Prerequisite or decision | Resolution / evidence | Blocking? |
 |---|---|---|---|
-| D-02-01 | Dependency 1 integrated; exclusive assignment and worktree | Pending verification | Yes |
-| D-02-02 | Product contract and Phase 0 stack decisions | Proposed contract; confirm integrated decisions before work | Yes |
+| D-02-01 | Dependency 1 integrated; exclusive assignment and worktree | P1 on dev at 567e902, distinct feature in owned workspace; sequential operator assignment | No |
+| D-02-02 | Product contract and Phase 0 stack decisions | Confirmed; introduce Playwright Chromium now for required real OfflineAudioContext tests rather than waiting until UI phase | No |
 
 ## 4. Deliverables
 
@@ -48,7 +51,7 @@ Use one global step index s mod N for all layers and the shared radial playhead.
 
 - [ ] A-02-01 — No duplicate timers or nodes after 50 rapid start/stop cycles; Stop during resume stays stopped.
 - [ ] A-02-02 — Offline renders at 20/84/300 BPM and all subdivisions have finite samples, peak < 0.95, expected onset within one sample of scheduled time and silence after envelope.
-- [ ] A-02-03 — No catch-up burst after artificial stall; 32 coincident layers remain below clipping; manual audio observation recorded, user symptom not falsely marked fixed.
+- [ ] A-02-03 — No catch-up burst after artificial stall; 32 coincident layers remain below clipping; browser audio observations and inability to verify the unspecified user symptom recorded. Real listening remains a required Phase 5 release check, not a claimed automated success.
 
 All criteria must pass before **Ready to merge**. Stop there in operator-controlled mode.
 **Merged into dev** requires authorized integration and verified publication; see
@@ -61,6 +64,7 @@ All criteria must pass before **Ready to merge**. Stop there in operator-control
 | V-02-01 | `source/` | `npm ci` then `npm run typecheck`, `npm test`, `npm run build` | Exit 0; record actual versions and results |
 | V-02-02 | Worktree root | `python3 -I source/_tools/links.py . --skip worktrees` and `git diff --check` | No broken links or whitespace errors |
 | V-02-03 | `source/` | Execute each acceptance fixture above; record expected vs actual, including manual checks where required | All criteria evidenced; missing checks block gate |
+| V-02-04 | `source/` | `npx playwright install chromium` then `npm run test:e2e` | Real-browser offline audio render and lifecycle fixtures pass |
 
 Repeat full applicable validation on the combined integration result when authorized.
 
