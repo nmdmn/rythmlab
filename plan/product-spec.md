@@ -1,0 +1,113 @@
+# Euclidean Lab — product contract
+
+## Goal and scope
+
+A local browser-based composition instrument for THALL/progressive metal: multiple
+Euclidean layers on one shared circular step grid, pitched metronome clicks and DAW-ready MIDI.
+No backend, account, cloud, telemetry, VST, external samples, Web MIDI or full DAW.
+The archived [legacy prototype](legacy-v1_1.html) is reference only; do not run it as the
+new application or assume its behavior is correct. User reported a sound problem without
+specifying its symptom. Diagnose before claiming a fix.
+
+## Proposed architecture (confirm in Phase 0)
+
+TypeScript strict, Vite, vanilla DOM/CSS, native Web Audio, Vitest and Playwright Chromium.
+Use an actively supported Node LTS compatible with chosen dependencies; record exact Node/npm
+versions and pin dependencies with a lockfile. No runtime third-party services. All application
+files under `source/`; bind dev/preview to 127.0.0.1, strict port 5173/4173. No public deployment.
+Pure domain modules do not import DOM or audio. A shared event generator feeds playback and MIDI.
+UI dispatches validated immutable state updates; audio transport owns its clock and resources.
+Proposed files: `source/src/domain/{model,rhythm,scale,timeline}.ts`,
+`source/src/audio/{transport,click}.ts`, `source/src/midi/export.ts`,
+`source/src/ui/`, `source/src/main.ts`, `source/tests/`, `source/index.html`,
+`source/package.json`, `source/package-lock.json`. Document deviations.
+
+## Rhythm and state semantics
+
+Global BPM integer 20–300 (default 84), 4/4, subdivision steps per quarter = 2,3,4,6,8
+(eighth, eighth triplet, sixteenth, sixteenth triplet, thirty-second). Default 4.
+Global steps N 1–64 (default 16), shared by every layer; no per-layer step field or control.
+Layer: stable ID, name, hits K 0–N, rotation 0–N−1, overrides keyed by
+absolute zero-based cell (boolean), MIDI note 0–127, channel 1–16, velocity 1–127,
+accent every A hits (0–64, 0 off), gate 1–100%, mute, solo. Limit 32 layers; allow zero.
+Default layers: Guitar guide E(3,16) note 28 ch1; Kick E(7,16) note36 ch10;
+Snare E(2,16) note38 ch10 rotation4; Synth E(2,16) note40 ch2. Velocity100, gate45%,
+rotation0 except snare, accents off. Defaults retain prototype hit counts and MIDI mappings, but use the shared 16-step cycle.
+
+Use legacy-compatible Euclidean rule: base[i] = ((i*K) mod N) < K; rotated[i] =
+base[(i−rotation+N) mod N]. Overrides take precedence. E(3,7) = 1001010;
+E(2,5) = 10010; E(0,N) all rests; E(N,N) all hits. Positive rotation shifts right.
+Manual toggle sets override; reset clears overrides; changing global N atomically updates every layer,
+discards out-of-range overrides, clamps each K and normalizes each rotation; K/rotation changes retain absolute overrides.
+New and duplicated layers inherit global N. Increasing N never resurrects discarded overrides. Show generated and
+actual hit counts separately. Duplicate copies settings with fresh ID; deletion never changes other IDs.
+If any layer is soloed, only unmuted soloed layers are active; mute wins. Same rule for export.
+At global step s, every layer uses index s mod N; no bar reset. Accent every A-th actual hit starting
+with first hit within each cycle, +20 capped127. Shared cycle length is N regardless of mute/solo or empty layers;
+fit bars = N/gcd(N,4*d), exact. Example N=7, d=4 fits 7 bars; N=16 fits 1 bar.
+Export fixed bars 1–512, default 8; fixed length may end mid-cycle. Independent-length polymeter is out of scope. State edits while playing:
+structural/rhythm/tempo/scale edits stop playback and reset to step zero (visible notice); mute/solo
+also stop for v1 consistency. UI-only edits need not stop. Play always restarts; no pause/seek in MVP.
+
+## Preview pitch and sound
+
+All layers use the same short tonal percussive click, differentiated by pitch only. Root all
+12 semitones, octave 3/4/5 default4, mode default major. Scale intervals:
+Ionian 0,2,4,5,7,9,11; Dorian 0,2,3,5,7,9,10; Phrygian 0,1,3,5,7,8,10;
+Lydian 0,2,4,6,7,9,11; Mixolydian 0,2,4,5,7,9,10; Aeolian 0,2,3,5,7,8,10;
+Locrian 0,1,3,5,6,8,10; harmonic minor 0,2,3,5,7,8,11;
+melodic minor ascending 0,2,3,5,7,9,11; chromatic 0–11.
+MIDI base=12*(octave+1)+root, assign successive degrees across octaves up to MIDI96,
+then wrap; assignment follows layer order including muted layers. Warn when pitches repeat.
+C major octave4 first four = 60,62,64,65. E Phrygian = 64,65,67,69.
+Frequency=440*2^((note−69)/12). Preview pitch is never written to export notes.
+Optional metronome quarter click, downbeat higher pitch, independent toggle and volume.
+Master volume and click duration controls (default 30ms, range 10–65ms), audible but not sustained.
+
+Audio engine: single lazily created AudioContext resumed from direct Play gesture; guard async
+start with generation token so Stop during resume cannot start later. Surface suspended/interrupted
+state and errors. Schedule on audio clock (25ms polling, 100ms lookahead, initial 50ms lead),
+absolute step time = origin + s*interval; never use DOM timers as audible clock. If late by more
+than a step, skip missed events, report underrun, do not burst catch-up. Stop on hidden tab or
+interruption (document this policy); no invisible background playback. Visual playhead from
+requestAnimationFrame and audio clock; never drive audio from animation. Stop invalidates generation,
+cancels timer/frame, fades master over ~5ms and stops/disconnects all owned voices; restart uses
+fresh session bus. Handle rapid play/stop and teardown without leaking nodes.
+
+Click: start with triangle or sine plus short decaying second harmonic, no sustained notes, no
+random noise required. Envelope starts/ends at zero with linear ramps, attack <=2ms, fast decay;
+clamp total duration to <=80% of step interval, segment times strictly ordered even at 300 BPM/32nds.
+Gain staging: sum voices via bus, cap worst-case coincident gain with 1/max(1,active voices + metro)
+or equivalent proven headroom; master volume 0–1 default0.7. Avoid hard clipping and automatic
+makeup gain. Use OfflineAudioContext tests for peak, envelope, timing and silence. Real listening
+required to judge click character. Allow tuning envelope based on operator feedback.
+
+## MIDI contract
+
+SMF Type 1, 480 PPQ, conductor track tempo (round 60e6/BPM), 4/4 meta and named tracks.
+One track per active layer, same event generator as preview, no metronome export. Tick at step s =
+s*480/d (all supported d divide 480); off=min(end,on+max(1,round(stepTicks*gate/100))).
+Sort note-off before note-on at same tick; no stuck notes; end-of-track at bars*1920.
+UTF-8 track names, proper VLQ deltas and chunk lengths, explicit channel index ch−1.
+Warn/block overlapping same-channel/same-note active layers (v1 blocks duplicate mapping on export,
+with actionable message; preview still works). Export empty active layers as named silent tracks;
+block if no active layers. Download `.mid` via Blob, revoke URL. No program changes or synth patches.
+Test with independent decoder, including tempo, channels, note 0/127, 100% gates, triplets, mute/solo,
+manual edits and exact track end. Verify DAW import manually using operator's actual DAW/drum map.
+
+## UX and persistence
+
+Dark compact desktop-first lab, transport sticky, one shared circular sequencer, layer controls and
+a shared linear grid. Follow [shared wheel UI contract](shared-wheel-ui.md). Explicit preview pitch vs MIDI note labels,
+one live step indicator, active status, cycle stats.
+Keyboard-accessible controls, visible focus, aria-pressed for cells, no color-only information.
+Responsive to 768px; scroll long grids. No full DOM rebuild every audio tick. LocalStorage schema
+version 2 (global N only; reject legacy independent-length projects with explanatory warning; no silent conversion), validated load with safe defaults and visible warning on invalid data; save settings on
+edit, no transport state. JSON project import/export with schema validation and size cap 1 MiB;
+invalid import leaves current state unchanged. Reset defaults requires confirmation. No external calls.
+
+## Release evidence
+
+All tests/build pass; browser manual audio test with headphones/speakers at low volume and multiple
+layers; compare actual MIDI import to grid. Record browser/OS/audio device and operator feedback.
+Do not treat synthetic rendering as proof that the user's unspecified sound issue is resolved.

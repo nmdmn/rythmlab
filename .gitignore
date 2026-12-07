@@ -1,0 +1,9 @@
+# Preserve workspace documentation, but never commit actual agent workspaces.
+/worktrees/*
+!/worktrees/CONTEXT.md
+
+# Local Python caches.
+__pycache__/
+*.py[cod]
+
+# Add project-specific generated files, caches and secret-file rules in Phase 0.
