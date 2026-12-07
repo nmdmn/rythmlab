@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 1 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/rhythm-domain |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -79,7 +79,7 @@ Repeat full applicable validation on the combined integration result when author
 ## 9. Handoff
 
 - Completed: All Phase 1 tasks and criteria, full combined validation and delegated model review.
-- Remaining: Guarded integration and handoff publication.
-- Integration: Ready to merge; tested ebc5ce1 against dev b889c9a.
-- Next task: Integrate, publish completion on dev and annotate P1; then verify Phase 2 dependency.
-- Cleanup: Owned feature/worktree retained; owned lock held through integration.
+- Remaining: No unchecked Phase 1 task.
+- Integration: Verified dev fast-forward to 58149d73363fa344e6a9f6bb1f2a0f00714e3697; tested ebc5ce1 against dev b889c9a.
+- Next task: Annotate P1 on published dev handoff, then verify Phase 2 dependency.
+- Cleanup: Detach after publication, delete only merged owned feature and release owned lock; retain workspace.
