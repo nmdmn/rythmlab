@@ -1,7 +1,21 @@
 pass
 <!-- markdownlint-disable-file MD041 -->
 
-## Current Phase 7 sequence-reset review — 2026-12-07
+## Current Phase 8 Pages-workflow review — 2026-12-07
+
+**Pass**, tested `48400038df4900d94960ad8c4ccbef596cd3bf9e` against dev/P7
+`972ed79b1576d2f4463fa29ca227646e16c717e3`. Review confirms main-only triggers/
+dispatch guard, pinned official actions/Node/npm, read-only build, OIDC deployment,
+dist-only artifact, safe Pages base path and documented root tooling exception.
+Full combined checks pass: 30 unit, 12 dev-browser, 5 production-browser and 6
+Python tests; clean install/typecheck/root and project-path builds, docs/links,
+production audit and SHA-256 verified actionlint 1.7.12.
+
+No live GitHub execution, Pages URL, settings changes, main promotion/push or
+cloud project storage is claimed. Operator must enable Pages Actions and push
+main later; the application remains client-local with unchanged local defaults.
+
+## Phase 7 sequence-reset review — 2026-12-07 (historical)
 
 **Pass**, tested `df23f2316611358052f58567cb352179f005789b` against dev/P6
 `4f77bb50f54a4e69d5ec53e6861efa19487d8ca5`. Confirmed reset removes every layer,

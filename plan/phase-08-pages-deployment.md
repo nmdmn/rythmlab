@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 8 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/pages-deployment |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -48,17 +48,17 @@ static application to GitHub Pages, correctly handling project and root-site URL
 
 ## 5. Tasks
 
-- [ ] T-08-01 — Implement workflow from verified official action metadata with pinned SHAs, versions, main guard and minimal job permissions.
-- [ ] T-08-02 — Test workflow structure and project/root Pages base-path builds; document setup and hosting/data implications.
-- [ ] T-08-03 — Run full combined validation and actionlint; publish tested-commit/delegated review.
+- [x] T-08-01 — Implement workflow from verified official action metadata with pinned SHAs, versions, main guard and minimal job permissions.
+- [x] T-08-02 — Test workflow structure and project/root Pages base-path builds; document setup and hosting/data implications.
+- [x] T-08-03 — Run full combined validation and actionlint; publish tested-commit/delegated review.
 - [ ] T-08-04 — After acceptance, guarded-integrate into dev, publish handoff, annotate P8 and verify cleanup.
 
 ## 6. Acceptance criteria
 
-- [ ] A-08-01 — Workflow only deploys main, uses source Node/npm/lockfile, runs clean install/unit/build before artifact upload, and deploy job depends on successful build.
-- [ ] A-08-02 — Official actions pinned to verified commit SHAs; checkout credentials not persisted; build has contents/pages read only, deploy has pages/id-token write only; Pages enablement not automated; only source/dist uploaded; serialized deployment does not cancel active deployment.
-- [ ] A-08-03 — Pages base_path is passed safely through env to Vite --base; root and project-path builds emit correct existing assets; documented setup explains Pages Actions, main promotion/push and local-origin data isolation. No live deployment claimed.
-- [ ] A-08-04 — Workflow structure tests, actionlint, full unit/dev/production browser/build/typecheck/docs/link/schema/tooling checks pass on a recorded commit; operator server/main untouched.
+- [x] A-08-01 — Workflow only deploys main, uses source Node/npm/lockfile, runs clean install/unit/build before artifact upload, and deploy job depends on successful build.
+- [x] A-08-02 — Official actions pinned to verified commit SHAs; checkout credentials not persisted; build has contents/pages read only, deploy has pages/id-token write only; Pages enablement not automated; only source/dist uploaded; serialized deployment does not cancel active deployment.
+- [x] A-08-03 — Pages base_path is passed safely through env to Vite --base; root and project-path builds emit correct existing assets; documented setup explains Pages Actions, main promotion/push and local-origin data isolation. No live deployment claimed.
+- [x] A-08-04 — Workflow structure tests, actionlint, full unit/dev/production browser/build/typecheck/docs/link/schema/tooling checks pass on a recorded commit; operator server/main untouched.
 
 All criteria must pass before **Ready to merge**. Guarded integration is authorized;
 **Merged into dev** additionally requires T-08-04 publication/tag and cleanup verification.
@@ -79,6 +79,10 @@ All criteria must pass before **Ready to merge**. Guarded integration is authori
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Assignment / D-08-01 through D-08-04 | feature/pages-deployment / 972ed79b1576d2f4463fa29ca227646e16c717e3 | Operator GitHub workflow request and Pages response; clean dev/workspace inspection; official action metadata | Scope assigned and GitHub Pages confirmed; no existing .github files or remote found. Main remains operator-only; real deployment requires repository setup and a future main push |
+| 2026-12-07 | T-08-01 / A-08-01, A-08-02 / official action verification | feature/pages-deployment / 48400038df4900d94960ad8c4ccbef596cd3bf9e | Official GitHub release/tag APIs and pinned action.yml/source metadata for checkout, setup-node, configure-pages, upload-pages-artifact and deploy-pages | Resolved pinned commit SHAs for v7.0.1/v7.2.0/v6.0.0/v5.0.0/v5.0.1 respectively. Configure-pages enablement=false only reads site metadata, supporting build pages:read. Inputs/outputs/base_path/artifact contract verified; deploy-only pages/id-token write, no persisted checkout credentials/custom secrets |
+| 2026-12-07 | T-08-02, T-08-03 / all acceptance criteria / V-08-01 through V-08-04 | feature/pages-deployment / 48400038df4900d94960ad8c4ccbef596cd3bf9e; dev baseline 972ed79b1576d2f4463fa29ca227646e16c717e3 | Full combined checks under owned lock: clean install, typecheck, unit/project/root builds, isolated dev-browser, production-browser, docs/link/Python/whitespace, actionlint and production audit; delegated workflow/security/layout review | All pass: 30 unit (including 3 workflow contracts), 12 dev-browser, 5 production-browser and 6 Python tests; 33 docs plus workspace contract lint clean; 31 files/103 links-inputs, zero broken. Exact CI shell command emits /pages-check/assets and /assets paths with existing JS/CSS files; root build restored before production tests. Production audit zero; four known low dev-only linter-chain advisories unchanged |
+| 2026-12-07 | V-08-03 / actionlint provenance | feature/pages-deployment / 48400038df4900d94960ad8c4ccbef596cd3bf9e | Official actionlint v1.7.12 Darwin arm64 archive and checksum verification; exact validator command above | Archive SHA-256 aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f matches both official checksum list and release API digest; checksum-list SHA also verified. Actionlint exits 0 with no workflow errors; only optional external shellcheck disabled. No global installation performed |
+| 2026-12-07 | Live execution limitation | feature/pages-deployment / 48400038df4900d94960ad8c4ccbef596cd3bf9e | Local remote inspection and scope review | No configured GitHub remote, settings mutation, main promotion/push or live deployment. README explicitly requires eligible repo, Pages Source=GitHub Actions and future operator main push/dispatch. This is a validated workflow delivery, not a claimed published site |
 
 ### Blockers
 
@@ -88,8 +92,11 @@ All criteria must pass before **Ready to merge**. Guarded integration is authori
 
 ## 9. Handoff
 
-- Completed: Target/authorization and official action metadata confirmed.
-- Remaining: T-08-01 through T-08-04 and acceptance checks.
-- Integration: Not started; feature from dev 972ed79.
-- Next task: Implement main-only Pages workflow and structural tests.
-- Cleanup: Same owned workspace retained; no integration lock held.
+- Completed: T-08-01 through T-08-03, all acceptance criteria and delegated review;
+  full combined validation at 4840003 against dev 972ed79.
+- Remaining: T-08-04 guarded integration, publication/tagging and cleanup verification.
+- Integration: Ready to merge; no dev divergence; main remains operator-controlled.
+- Next task: Integrate into dev and annotate descriptive P8. Operator may later
+  enable Pages Actions and promote/push main to execute deployment; no live result claimed.
+- Cleanup: Owned lock held through integration; owned test servers stopped;
+  operator app on 5173 and primary checkout preserved.

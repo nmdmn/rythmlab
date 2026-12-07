@@ -47,7 +47,7 @@ local development defaults and operator control over main remain unchanged.
 | 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Merged into dev | session-20261207-db0a / feature/release-validation | Integrated 5307553; 54a97a0 fully validated; closure override recorded | None assigned; project closed | None; listening/actual DAW remain unverified |
 | 6 — Drum layers and grouped MIDI export | [Phase 6](plan/phase-06-drum-mapping.md) | 5 | Merged into dev | session-20261207-db0a / feature/drum-mapping | Integrated c4c4afb; 4477f1b fully validated | None assigned; phase complete | None |
 | 7 — Empty sequence reset | [Phase 7](plan/phase-07-sequence-reset.md) | 6 | Merged into dev | session-20261207-db0a / feature/clear-layers | Integrated 586c6be; df23f23 fully validated | Onboard assigned Pages workflow as Phase 8 | None |
-| 8 — Main-branch GitHub Pages deployment | [Phase 8](plan/phase-08-pages-deployment.md) | 7 | In progress | session-20261207-db0a / feature/pages-deployment | Pages target confirmed; dev/P7 verified | Implement workflow, validation and setup docs | None; live GitHub execution outside scope |
+| 8 — Main-branch GitHub Pages deployment | [Phase 8](plan/phase-08-pages-deployment.md) | 7 | Ready to merge | session-20261207-db0a / feature/pages-deployment | 4840003 passes full validation, base-path checks and actionlint | Guarded integration and descriptive P8 tag | None; live GitHub execution outside scope |
 
 ## Status and ownership
 
@@ -59,8 +59,7 @@ No concurrent implementation was launched.
 
 ## Next milestone
 
-Onboard the assigned GitHub Actions build/deploy workflow for main as Phase 8.
-Operator explicitly chose GitHub Pages;
+Integrate validated Phase 8 and annotate P8. Operator explicitly chose GitHub Pages;
 this is an authorized hosting exception to the original local-only scope, not
 permission for this session to push/promote main or change GitHub settings.
 Phases 0–6 retain their completion tags. Physical listening/actual DAW checks remain
