@@ -40,6 +40,8 @@ Phase 10 moves Steps into layers and adds global quarter-note meter, allowing
 a repeating 7/16 layer inside 7/4, with safe migration of existing shared-N projects.
 Phase 11 expands the bottom grid onto a shared timeline, repeating short layer
 patterns for direct comparison and linked editing without changing their lengths.
+Phase 12 makes the outer wheel an explicit global bar grouped by beats/subdivision,
+with independent layer circles inside, tested across all supported settings.
 
 ## Phase summary
 
@@ -57,18 +59,20 @@ patterns for direct comparison and linked editing without changing their lengths
 | 9 — Five-to-four melodic defaults | [Phase 9](plan/phase-09-five-four-defaults.md) | 8 | Merged into dev | session-20261207-db0a / feature/five-four-defaults | Integrated 55582d4; 16189c2 fully validated | None assigned; phase complete | None |
 | 10 — Independent layer cycles and global meter | [Phase 10](plan/phase-10-layer-cycles.md) | 9 | Merged into dev | session-20261207-db0a / feature/layer-cycles | Integrated 4d47659; 60230b3 fully validated | None assigned; phase complete | None |
 | 11 — Shared timeline grid | [Phase 11](plan/phase-11-shared-timeline-grid.md) | 10 | Merged into dev | session-20261207-db0a / feature/shared-timeline-grid | Integrated 7d4df30; ad79813 fully validated | None assigned; phase complete | None |
+| 12 — Outer global-time ring | [Phase 12](plan/phase-12-global-time-ring.md) | 11 | In progress | session-20261207-db0a / feature/global-time-ring | All-supported-settings scope and dev/P11 verified | Implement/test global beat ring and inner layer phases | Integration only: primary checkout holds dev |
 
 ## Status and ownership
 
 Follow [planning rules](_shared/planning.md) and [integration](_shared/integration.md).
 All phases are sequential and were assigned to the recorded session for guarded
-continuation. Phases 0–11 are integrated; no further agent phase is assigned.
+continuation. Phases 0–11 are integrated; Phase 12 is assigned.
 Phase 5 closes by operator override with documented unverified physical/DAW checks.
 No concurrent implementation was launched.
 
 ## Next milestone
 
-Phase 11 is delivered on dev with descriptive annotated P11; P0–P10 remain intact.
+Implement/validate Phase 12, then guarded-integrate only if dev is unoccupied.
+P0–P11 remain intact; P12 follows completed integration, never premature tagging.
 To execute Pages deployment, the operator enables Pages Source=GitHub Actions
 and promotes/pushes main (or dispatches the workflow on main). No live GitHub run
 is claimed; this session does not push/promote main or change GitHub settings.
