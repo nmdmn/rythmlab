@@ -56,7 +56,7 @@ patterns for direct comparison and linked editing without changing their lengths
 | 8 — Main-branch GitHub Pages deployment | [Phase 8](plan/phase-08-pages-deployment.md) | 7 | Merged into dev | session-20261207-db0a / feature/pages-deployment | Integrated 3987cfd; 4840003 fully validated with base paths/actionlint | Operator configures Pages Actions and pushes main when ready | None; live GitHub execution unverified |
 | 9 — Five-to-four melodic defaults | [Phase 9](plan/phase-09-five-four-defaults.md) | 8 | Merged into dev | session-20261207-db0a / feature/five-four-defaults | Integrated 55582d4; 16189c2 fully validated | None assigned; phase complete | None |
 | 10 — Independent layer cycles and global meter | [Phase 10](plan/phase-10-layer-cycles.md) | 9 | Merged into dev | session-20261207-db0a / feature/layer-cycles | Integrated 4d47659; 60230b3 fully validated | None assigned; phase complete | None |
-| 11 — Shared timeline grid | [Phase 11](plan/phase-11-shared-timeline-grid.md) | 10 | In progress | session-20261207-db0a / feature/shared-timeline-grid | Requested repeated-row semantics and dev/P10 verified | Implement/test aligned projection and linked edits | None |
+| 11 — Shared timeline grid | [Phase 11](plan/phase-11-shared-timeline-grid.md) | 10 | Ready to merge | session-20261207-db0a / feature/shared-timeline-grid | ad79813 fully validated; repeated rows/linked edits/MIDI pass | Guarded integration, P11 and cleanup | None |
 
 ## Status and ownership
 

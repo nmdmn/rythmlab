@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 11 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/shared-timeline-grid |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -50,17 +50,17 @@ Compare independent layer patterns vertically on a shared timeline: a 7-step,
 
 ## 5. Tasks
 
-- [ ] T-11-01 — Implement projection and shared grid without changing stored patterns.
-- [ ] T-11-02 — Test requested fixture, repeated edits, playback phase and regression compatibility.
-- [ ] T-11-03 — Full combined validation and delegated review on recorded commit.
+- [x] T-11-01 — Implement projection and shared grid without changing stored patterns.
+- [x] T-11-02 — Test requested fixture, repeated edits, playback phase and regression compatibility.
+- [x] T-11-03 — Full combined validation and delegated review on recorded commit.
 - [ ] T-11-04 — Guarded-integrate, publish handoff/P11 and verify cleanup.
 
 ## 6. Acceptance criteria
 
-- [ ] A-11-01 — In 7/4 at sixteenths, 7/3 vs 28/7 produces two aligned 28-cell rows; first mask repeats four times (12 total hits), second has 7 hits, with cycle boundaries at first-row columns 1/8/15/22.
-- [ ] A-11-02 — Editing any repeated occurrence toggles its local override, updates all corresponding occurrences/wheel and preserves other layers/step lengths. Arrow navigation uses timeline columns; labels expose absolute and local positions.
-- [ ] A-11-03 — One highlighted timeline column per row (not all equal local cells), correct window phase across nondivisor bar/window boundaries, Stop resets range. Bounded display includes long patterns and empty/max states safely; transport/inspector remain stable across ticks.
-- [ ] A-11-04 — Dev and production browser fixtures and independently decoded MIDI agree with repeated display; v3 persistence/audio/export regressions and full validation pass.
+- [x] A-11-01 — In 7/4 at sixteenths, 7/3 vs 28/7 produces two aligned 28-cell rows; first mask repeats four times (12 total hits), second has 7 hits, with cycle boundaries at first-row columns 1/8/15/22.
+- [x] A-11-02 — Editing any repeated occurrence toggles its local override, updates all corresponding occurrences/wheel and preserves other layers/step lengths. Arrow navigation uses timeline columns; labels expose absolute and local positions.
+- [x] A-11-03 — One highlighted timeline column per row (not all equal local cells), correct window phase across nondivisor bar/window boundaries, Stop resets range. Bounded display includes long patterns and empty/max states safely; transport/inspector remain stable across ticks.
+- [x] A-11-04 — Dev and production browser fixtures and independently decoded MIDI agree with repeated display; v3 persistence/audio/export regressions and full validation pass.
 
 All criteria must pass before **Ready to merge**; integration additionally requires
 final handoff, tag and cleanup.
@@ -80,6 +80,7 @@ final handoff, tag and cleanup.
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Assignment / D-11-01 | feature/shared-timeline-grid / 7c2802d4a5086f80ed98874db6bf19a81dbea3e6 | User request, status/worktree inspection | Assignment/dependency and isolated feature verified |
+| 2026-12-07 | T-11-01/02/03, A-11-01 through A-11-04, V-11-01/02 and combined V-11-03 | feature/shared-timeline-grid / ad7981340532924573cedb66f8619b81868a653e | All documented commands under owned integration lock; actionlint 1.7.12; [delegated review](check.md) | 43 unit, 15 dev-browser, 8 production-browser and 6 Python tests pass; install/typecheck/build/docs/108 links/schema/actionlint/whitespace and zero-vulnerability production audit pass against unchanged dev/P10 |
 
 ### Blockers
 
@@ -89,8 +90,8 @@ final handoff, tag and cleanup.
 
 ## 9. Handoff
 
-- Completed: Scope/baseline verified.
-- Remaining: T-11-01 through T-11-04.
-- Integration: Not started.
-- Next task: Implement pure projection and aligned repeated grid.
-- Cleanup: Owned feature active; no integration lock held.
+- Completed: T-11-01 through T-11-03 and all acceptance criteria.
+- Remaining: T-11-04 integration, final handoff/P11 and cleanup.
+- Integration: Ready; feature contains unchanged dev/P10 7c2802d.
+- Next task: Guarded fast-forward and publish final handoff.
+- Cleanup: Clean owned feature; owned integration lock held through publication.
