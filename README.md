@@ -2,9 +2,11 @@
 
 A local browser-based composition instrument for THALL/progressive metal: multiple
 Euclidean layers on a shared circular step grid, pitched clicks and DAW-ready MIDI.
-**Current implementation: Phase 0 foundation only.** The page shows an application
-heading and foundation notice; rhythm generation, audio, MIDI, the wheel and persistence
-are planned, not implemented. See [PLAN](PLAN.md) and the [product contract](plan/product-spec.md).
+**Current implementation: foundation and pure rhythm domain.** The page still shows
+the foundation notice; the validated shared-cycle model, Euclidean patterns, pitch
+assignment and common event timeline are implemented and tested independently.
+Audio, MIDI, the wheel and persistence are planned. See [PLAN](PLAN.md) and the
+[product contract](plan/product-spec.md).
 
 ## Requirements and setup
 

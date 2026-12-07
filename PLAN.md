@@ -29,7 +29,7 @@ sentences about the phase; never overwrite existing tags.
 | Phase | Details | Dependencies | Status | Agent / branch | Verified progress | Next task | Blockers |
 |---|---|---|---|---|---|---|---|
 | 0 — Project initiation | [Phase 0](plan/phase-00-project-initiation.md) | None | Merged into dev | session-20261207-db0a / feature/project-initiation | Integrated 972f4dd; full validation and operator acceptance recorded | Assigned Phase 1 verifies dev and starts | None; documented dev-only audit limitation |
-| 1 — Rhythm domain | [Phase 1](plan/phase-01-rhythm-domain.md) | 0 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
+| 1 — Rhythm domain | [Phase 1](plan/phase-01-rhythm-domain.md) | 0 | In progress | session-20261207-db0a / feature/rhythm-domain | P0 integrated at b889c9a | Implement domain and fixtures | None |
 | 2 — Audio engine and sound diagnosis | [Phase 2](plan/phase-02-audio-engine.md) | 1 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
 | 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
