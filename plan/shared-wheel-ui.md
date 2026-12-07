@@ -4,7 +4,7 @@ This user-directed revision supersedes the legacy prototype's independent step l
 
 ## Layout
 
-- Sticky transport: Play, Stop, BPM, subdivision, global Steps (1–64, default 16), preview key/mode/octave, metronome, export length and MIDI export.
+- Sticky transport: Play, Stop, BPM, subdivision, global Steps (1–64, default 20), preview key/mode/octave, metronome, export length and MIDI export.
 - Main workspace: one SVG circular sequencer beside a compact layer inspector; stack vertically on narrow screens. Shared linear step grid below, with one row per layer and N aligned columns.
 - Each layer has exactly one concentric ring, ordered inner to outer in layer order. All rings share a centre and N radial spokes, with step 1 at twelve o'clock and clockwise progression. No individual layer wheels. Show every ring, including muted layers, with subdued styling and explicit legend status. Zero layers: show empty N-spoke wheel and Add layer action.
 - One radial playhead crosses all rings. Beat markers derive from subdivision and transport position, not from assumptions that N is one bar. Centre shows current step / N. At wrap, all rings return to step 1 together.
@@ -19,6 +19,10 @@ Clicking a ring marker toggles that layer's override at i; the matching grid cel
 Use stable layer IDs for hit targets, not array positions. Provide accessible button labels containing layer name, step number and hit/rest state; keyboard users can operate the equivalent grid. For many rings or 64 steps, scale the logical SVG canvas and offer zoom/scroll rather than shrinking markers into unusable targets; maintain a full-wheel overview and allow inspection without filtering out layers. Do not rebuild controls during playback; update the shared playhead via animation frame from audio time.
 
 ## Acceptance fixture
+
+The four-layer/16-step fixture below is retained for compatibility testing, not the
+current factory setup. Import that historical fixture explicitly; the factory now
+contains only the two 5:4 melodic layers over 20 steps.
 
 Set N=16, guitar hits=3 rotation=0, kick hits=7 rotation=0, snare hits=2 rotation=4, synth hits=2 rotation=0. Expect four concentric rings, 16 aligned spokes and 4x16 grid cells; all share step 1. Change N to 7: all rings and rows have seven cells; each layer keeps its own clamped hit count and normalized rotation. Add/duplicate a layer: new ring uses seven cells. Toggle a ring hit and verify corresponding grid, audio event and exported MIDI onset. Change N during playback: stop and reset. Verify single wheel and common playhead at N=64/32 layers with scrolling/zoom, keyboard access, and no per-layer step input.
 

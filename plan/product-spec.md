@@ -31,16 +31,18 @@ Proposed files: `source/src/domain/{model,rhythm,scale,timeline}.ts`,
 
 Global BPM integer 20–300 (default 84), 4/4, subdivision steps per quarter = 2,3,4,6,8
 (eighth, eighth triplet, sixteenth, sixteenth triplet, thirty-second). Default 4.
-Global steps N 1–64 (default 16), shared by every layer; no per-layer step field or control.
+Global steps N 1–64 (default 20), shared by every layer; no per-layer step field or control.
 Layer: stable ID, name, hits K 0–N, rotation 0–N−1, overrides keyed by
 absolute zero-based cell (boolean), MIDI note 0–127, channel 1–16, velocity 1–127,
 accent every A hits (0–64, 0 off), gate 1–100%, mute, solo; kind (melodic/drum) and
 validated drumPart identifier from the [confirmed drum map](drum-map.md).
 Limit 32 layers; allow zero. Existing projects and new default layers remain melodic
 until explicitly changed; numeric melodic note/channel settings are retained while drum.
-Default layers: Guitar guide E(3,16) note 28 ch1; Kick E(7,16) note36 ch10;
-Snare E(2,16) note38 ch10 rotation4; Synth E(2,16) note40 ch2. Velocity100, gate45%,
-rotation0 except snare, accents off. Defaults retain prototype hit counts and MIDI mappings, but use the shared 16-step cycle.
+Default layers: only Melodic 5 E(5,20) note60 ch1 and Melodic 4 E(4,20) note60 ch2.
+Both are melodic, velocity100, gate45%, rotation0, accents off, unmuted and not soloed.
+The common 20-step cycle provides evenly spaced hits every 4/5 cells: exact 5:4
+rhythm, not a 5/4 time signature. Phase 9 replaces the original four factory layers;
+existing saved/imported projects are not rewritten or merged with defaults.
 
 Use legacy-compatible Euclidean rule: base[i] = ((i*K) mod N) < K; rotated[i] =
 base[(i−rotation+N) mod N]. Overrides take precedence. E(3,7) = 1001010;
