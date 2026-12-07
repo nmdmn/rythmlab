@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 3 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/midi-export |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -81,7 +81,7 @@ Repeat full applicable validation on the combined integration result when author
 ## 9. Handoff
 
 - Completed: All current-phase tasks, criteria and combined checks.
-- Remaining: Guarded integration and completion tag; actual DAW evidence remains at Phase 5.
-- Integration: Ready to merge; tested ce2e4c8 against dev 29cc2fa.
-- Next task: Integrate, publish dev handoff and annotate P3; then verify Phase 4 dependency.
-- Cleanup: Owned feature/worktree; lock held through integration; browser server stopped automatically.
+- Remaining: No unchecked Phase 3 task; actual DAW evidence remains at Phase 5.
+- Integration: Dev verified at 248368055ec026c686412fb8bee6683931f41fe4; tested ce2e4c8 against 29cc2fa.
+- Next task: Annotate P3 after publication, then verify Phase 4 dependency.
+- Cleanup: Detach, delete merged owned feature and release owned lock; retain workspace.
