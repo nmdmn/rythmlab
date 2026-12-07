@@ -20,7 +20,7 @@ Phase schema and gates: [planning rules](_shared/planning.md).
 
 | Phase | Details | Dependencies | Status | Agent / branch | Verified progress | Next task | Blockers |
 |---|---|---|---|---|---|---|---|
-| 0 — Project initiation | [Phase 0](plan/phase-00-project-initiation.md) | None | In progress | session-20261207-db0a / feature/project-initiation | Decisions confirmed; baseline and isolated workspace verified; skeleton added | Verify full foundation and review gate | Validation pending |
+| 0 — Project initiation | [Phase 0](plan/phase-00-project-initiation.md) | None | Ready to merge | session-20261207-db0a / feature/project-initiation | Foundation 978bea9 validated; operator accepted Phase 0 | Operator authorizes integration if desired | None; documented dev-only audit limitation |
 | 1 — Rhythm domain | [Phase 1](plan/phase-01-rhythm-domain.md) | 0 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
 | 2 — Audio engine and sound diagnosis | [Phase 2](plan/phase-02-audio-engine.md) | 1 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
@@ -35,8 +35,9 @@ later phases remain unassigned and blocked on integrated predecessors.
 
 ## Next milestone
 
-Complete Phase 0 validation and human review; stop at Ready to merge. The draft roadmap
-is an input to Phase 0, not evidence of later implementation.
+Phase 0 is accepted and Ready to merge. Integration requires separate operator
+authorization and combined-result validation; Phase 1 is not assigned. The draft roadmap
+is not evidence of later implementation.
 
 ## Template provenance
 

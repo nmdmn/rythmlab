@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 0 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/project-initiation |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -67,8 +67,8 @@ phases, and an isolated agent workspace with verified Git history.
 - [x] T-00-05 — In the owned worktree, create the agreed minimal skeleton under `source/` by default, documenting framework-required exceptions and reasons in README. Preserve ICM contracts and appropriate ignore rules, including `/worktrees/*` and `!/worktrees/CONTEXT.md` for internal checkouts. Use `.gitkeep` only for truly empty required directories. Keep the root clean; do not implement later features.
 - [x] T-00-06 — Populate every project-specific README section with accurate information, exact commands or explained exclusions. Link the actual `LICENSE` and describe the confirmed project license and attribution. Distinguish a missing capability from a genuinely inapplicable step.
 - [x] T-00-07 — Populate the project overview and create the detailed implementation phase documents. Define dependencies, scope, gates, commands and explicit parallel assignments if any.
-- [ ] T-00-08 — Run V-00-01 through V-00-06, record actual evidence, and commit small coherent steps under [the Git workflow](../_shared/git-workflow.md).
-- [ ] T-00-09 — Publish **Ready to merge** after the acceptance gate and stop for operator integration by default. If explicitly authorized, use the guarded integration contract. After integration, verify the integrated commit and publish **Merged into dev** in both planning documents. Clean up only as authorized; stop at the phase boundary.
+- [x] T-00-08 — Run V-00-01 through V-00-06, record actual evidence, and commit small coherent steps under [the Git workflow](../_shared/git-workflow.md).
+- [x] T-00-09 — Publish **Ready to merge** after the acceptance gate and stop for operator integration by default. If explicitly authorized, use the guarded integration contract. After integration, verify the integrated commit and publish **Merged into dev** in both planning documents. Clean up only as authorized; stop at the phase boundary.
 
 No source-layout exceptions are required. The supplied root Markdown lint policy and
 ignore metadata remain intentional repository-level configuration. Later phase
@@ -77,14 +77,14 @@ assigned or executed during initiation.
 
 ## 6. Acceptance criteria
 
-- [ ] A-00-01 — Requirements and blocking decisions are resolved and documented without invented project details.
-- [ ] A-00-02 — The agreed skeleton follows the source default or documented framework-required exceptions. ICM documentation and records remain separate from implementation; root metadata exceptions are documented. README project placeholders are replaced by verified information or explained exclusions, with runnable commands for supported operations.
-- [ ] A-00-03 — Every planned phase has a linked detail document conforming to `_templates/phase.md`; summary statuses, ownership and dependencies agree.
-- [ ] A-00-04 — The actual session works in its owned worktree on a feature created from the recorded `dev` baseline. Workspace ID, responsibility, path and branch are recorded separately. Internal checkouts are ignored while the workspace contract remains trackable; external layouts are recorded explicitly.
-- [ ] A-00-05 — `main` still points to its recorded initial baseline; existing history and other sessions' worktrees are untouched.
-- [ ] A-00-06 — Required checks pass with recorded evidence; unsupported or unavailable required checks remain blockers, not invented successes.
-- [ ] A-00-07 — The operator's license choice is recorded, README links the correct license, applicable upstream notices are preserved, and copyright years match verified authorship dates.
-- [ ] A-00-08 — Integration mode is confirmed and matches PLAN. No automatic integration occurs without explicit authorization.
+- [x] A-00-01 — Requirements and blocking decisions are resolved and documented without invented project details.
+- [x] A-00-02 — The agreed skeleton follows the source default or documented framework-required exceptions. ICM documentation and records remain separate from implementation; root metadata exceptions are documented. README project placeholders are replaced by verified information or explained exclusions, with runnable commands for supported operations.
+- [x] A-00-03 — Every planned phase has a linked detail document conforming to `_templates/phase.md`; summary statuses, ownership and dependencies agree.
+- [x] A-00-04 — The actual session works in its owned worktree on a feature created from the recorded `dev` baseline. Workspace ID, responsibility, path and branch are recorded separately. Internal checkouts are ignored while the workspace contract remains trackable; external layouts are recorded explicitly.
+- [x] A-00-05 — `main` still points to its recorded initial baseline; existing history and other sessions' worktrees are untouched.
+- [x] A-00-06 — Required checks pass with recorded evidence; unsupported or unavailable required checks remain blockers, not invented successes.
+- [x] A-00-07 — The operator's license choice is recorded, README links the correct license, applicable upstream notices are preserved, and copyright years match verified authorship dates.
+- [x] A-00-08 — Integration mode is confirmed and matches PLAN. No automatic integration occurs without explicit authorization.
 
 All criteria must pass before **Ready to merge**. Stop there in operator-controlled
 mode. **Merged into dev** additionally requires verified authorized integration
@@ -132,20 +132,26 @@ and record its tested commit and `dev` baseline as required by
 | 2026-12-07 | V-00-05 | feature/project-initiation / uncommitted atop f8898a3 | Dev/preview scripts, curl, Chromium DOM/resource inspection and `lsof -nP -iTCP:5173 -iTCP:4173 -sTCP:LISTEN` | Both pages render expected heading/status. macOS 27.2.1 / Chromium 158.0.0.0. Only loopback listeners at 127.0.0.1:5173/4173; preview has two local built resources, zero external resources. Initial browser favicon 404 removed with inline empty icon |
 | 2026-12-07 | V-00-05 | feature/project-initiation / uncommitted atop f8898a3 | Duplicate dev/preview starts, then `npm run dev -- --bypass-lock` and `npm run preview -- --bypass-lock` while owned servers listen | Duplicate project starts rejected by Vite command lock. With command-lock bypass solely for port testing, strict-port probes reject occupied 5173/4173 with expected exit 1; neither falls back nor disturbs owned server |
 | 2026-12-07 | Dependency audit limitation | feature/project-initiation / uncommitted atop f8898a3 | `npm audit --json`; `npm audit --omit=dev` | Full audit exit 1: four low-severity advisories in dev-only markdownlint/KaTeX chain (GHSA-238p-pmpm-9mq7); production audit exit 0, zero vulnerabilities. Documented; no forced downgrade or override. Not a required Phase 0 acceptance check |
+| 2026-12-07 | T-00-08 / V-00-01 through V-00-06 | feature/project-initiation / 978bea9be25ae83e842b852db6e2c811ddec5135; dev baseline f8898a39b913082adb12d22b029e51a97dc575be | Repeated clean `npm ci`, typecheck, test, build, docs lint, links, Python tests, Git identity/ancestry/status/diff checks, fresh dev/preview starts and Chromium DOM/resource checks | All applicable technical checks pass on committed foundation; one Vitest test and six Python tests; 26 files/90 local links/inputs, zero broken; lint zero issues. Fresh browser tabs render expected foundation with local resources only. Both listeners loopback-only. Clean worktree after tests; main/dev unchanged. Human acceptance review is still required |
+| 2026-12-07 | V-00-06 | feature/project-initiation / 978bea9be25ae83e842b852db6e2c811ddec5135 | Explicit staging, `git diff --cached --check`, staged code/document review, lockfile source/integrity assertion and `git status --short` before foundation commit | 22 scoped files committed, no whitespace errors or unrelated/generated/secret files staged. All 173 locked package records dev-only, npm registry HTTPS URLs and SHA-512 integrity; package/lock direct dependency pins agree |
+| 2026-12-07 | T-00-09 / A-00-01 through A-00-08 | feature/project-initiation / tested foundation 978bea9be25ae83e842b852db6e2c811ddec5135 | Operator Phase 0 review response: “Accept Phase 0” | Human acceptance gate approved after presentation of tested commit, README, detailed phase evidence and audit limitation. Ready to merge authorized; no integration or Phase 1 assignment. T-00-09 complete at default stop; post-integration verification remains deferred until separate authorization |
+| 2026-12-07 | Acceptance publication and cleanup | feature/project-initiation / uncommitted metadata-only update atop tested 978bea9 | Repeated docs lint, links, phase-schema/summary checks and `git diff --check`; targeted TERM of owned validation server PIDs 64325/64326; listener inspection | All metadata checks pass; 26 files/90 local links/inputs, zero broken; lint zero issues; all six phase summaries consistent. Owned servers stopped intentionally (exit 143); neither port has a listener. Application and validation inputs unchanged from tested commit |
 
 ### Blockers
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
 |---|---|---|---|
-| B-00-02 | T-00-08, T-00-09 / A-00-06 | Final committed validation and human acceptance review pending | Initiating session records tested commit and final checks; operator reviews foundation before Ready to merge |
+| None | Not applicable | No blocking Phase 0 acceptance issue; documented dev-only audit limitation remains | Operator controls any future integration |
 
 ## 9. Handoff
 
-- Completed: T-00-01 through T-00-07; agreed decisions, safe baseline, isolated session,
-  minimal runnable foundation, verified commands and planning consistency.
-- Remaining: T-00-08 final committed checks; T-00-09 human acceptance and handoff.
+- Completed: T-00-01 through T-00-09 and A-00-01 through A-00-08; foundation validated
+  at `978bea9`, human acceptance recorded, Ready to merge published.
+- Remaining: No unchecked Phase 0 implementation or acceptance task. Authorized
+  integration and post-integration publication are separate pending operations.
 - Integration: Not authorized; main/dev unchanged at supplied baseline.
-- Next task: Initiating session commits the foundation and records final tested-commit
-  evidence, then requests operator acceptance review.
-- Cleanup: Owned feature and worktree retained; no integration lock created. Only this
-  session's two validation servers may be stopped; no unrelated process cleanup authorized.
+- Next task: Operator authorizes integration of `feature/project-initiation` into `dev`
+  if desired. Repeat full applicable validation under the integration contract first;
+  verify integrated commit and publish Merged into dev afterward. Do not start Phase 1.
+- Cleanup: Owned feature and worktree retained; no integration lock created. Both
+  owned validation servers stopped and ports verified free; no unrelated process touched.
