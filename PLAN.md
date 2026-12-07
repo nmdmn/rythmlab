@@ -33,18 +33,20 @@ sentences about the phase; never overwrite existing tags.
 | 2 — Audio engine and sound diagnosis | [Phase 2](plan/phase-02-audio-engine.md) | 1 | Merged into dev | session-20261207-db0a / feature/audio-engine | Integrated 17f64ef; full technical validation passed | Phase 3 verifies dev and starts | None; listening retained at release gate |
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Merged into dev | session-20261207-db0a / feature/midi-export | Integrated 2483680; MIDI decoder validation passed | Phase 4 verifies dev and starts | None |
 | 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Merged into dev | session-20261207-db0a / feature/web-interface | Integrated d045746; full UI validation passed | Phase 5 verifies dev and starts | None |
-| 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | In progress | session-20261207-db0a / feature/release-validation | P4 verified at 0a3ee8a | Final production/release validation | Physical listening and actual DAW evidence pending |
+| 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Blocked | session-20261207-db0a / feature/release-validation | 6ae0d73 passes all automated release checks | Obtain recorded listening/actual DAW observations | Required real-device evidence unavailable; no P5 tag |
 
 ## Status and ownership
 
 Follow [planning rules](_shared/planning.md) and [integration](_shared/integration.md).
-All phases are sequential; do not auto-advance. Phase 0 owns the initial skeleton only;
-later phases remain unassigned and blocked on integrated predecessors.
+All phases are sequential and were assigned to the recorded session for guarded
+continuation. Phases 0–4 are integrated; Phase 5 retains its owned feature while
+required release observations are blocked. No concurrent implementation was launched.
 
 ## Next milestone
 
-Phases 0–4 are integrated and tagged P0–P4. Finish Phase 5 production/release validation;
+Phases 0–4 are integrated and tagged P0–P4. All Phase 5 automated checks pass, but
 required physical listening and actual DAW observations cannot be supplied by automation.
+The exact remaining procedure is in [the release checklist](plan/release-checklist.md).
 No approval prompts, fabricated release evidence or agent promotion to main.
 
 ## Template provenance

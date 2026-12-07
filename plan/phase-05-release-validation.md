@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 5 |
-| Status | In progress |
+| Status | Blocked |
 | Owner | session-20261207-db0a |
 | Branch | feature/release-validation |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -41,13 +41,13 @@ Verify real workflow, document local setup and hand off a reproducible release.
 
 ## 5. Tasks
 
-- [ ] T-05-01 — Run full clean install, typecheck, unit, browser and build checks; inspect local network binding. (A-05-01).
+- [x] T-05-01 — Run full clean install, typecheck, unit, browser and build checks; inspect local network binding. (A-05-01).
 - [ ] T-05-02 — Execute manual listening and DAW import checklist with operator; document unresolved symptom and fixes. (A-05-02).
 - [ ] T-05-03 — Review all acceptance evidence and license, update README and use guarded-automatic integration only after all required release evidence exists. (A-05-03).
 
 ## 6. Acceptance criteria
 
-- [ ] A-05-01 — Clean installation, build and tests pass on recorded Node/browser versions; localhost only.
+- [x] A-05-01 — Clean installation, build and tests pass on recorded Node/browser versions; localhost only.
 - [ ] A-05-02 — Operator confirms click audibility/distinction, no clipping/stuck sound and satisfactory rhythm timing; DAW imports correct tracks and custom mapping; operator confirms one shared wheel shows every layer and simultaneous hits align visually and audibly.
 - [ ] A-05-03 — No unresolved required checks; exact commands, limitations and reproducible evidence recorded.
 
@@ -74,17 +74,28 @@ Repeat full applicable validation on the combined integration result when author
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Planning only | No repository | Product contract | Implementation and tests not run |
+| 2026-12-07 | T-05-01 / A-05-01 / V-05-01, V-05-02, V-05-04, V-05-05 | feature/release-validation / 6ae0d73a1a87e3c369975f26c1fc798a21595678; dev/P4 0a3ee8ad1988f4f33e1abd1c19c7c0c90d820cee | Clean npm ci, typecheck, 16 unit tests, production build, 9 dev-browser and 3 production-browser scenarios, docs lint, local links, 6 Python tests, whitespace and production audit | All automated checks pass on macOS 27.2.1 / Node 24.17.0 / npm 11.13.0 / Playwright 1.65.2 Chromium 159. Production: only built local assets, exact exported MIDI/common timeline agreement, visible storage and audio failures, safe imported text. Lint 29 files plus workspace contract: zero issues; 27 files/92 links-inputs: zero broken; production audit zero vulnerabilities; four previously documented low dev-only advisories remain |
+| 2026-12-07 | T-05-01 / A-05-01 / network and cleanup | feature/release-validation / 6ae0d73a1a87e3c369975f26c1fc798a21595678 | Manual preview start, curl, lsof -nP -iTCP:4173 -sTCP:LISTEN; owned PID 89547 stopped with TERM | Built page serves HTTP successfully; sole listener 127.0.0.1:4173, no public binding. Owned preview stopped intentionally (143); browser suites own and stop their servers. Dev binding also remains unchanged at configured 127.0.0.1:5173 and verified by prior phases |
+| 2026-12-07 | Metadata and completion-tag audit | feature/release-validation / 6ae0d73a1a87e3c369975f26c1fc798a21595678 | All six phase schemas/PLAN summaries; git cat-file and ancestor checks for P0–P4; lock inspection | All schemas, dependency/status/owner summaries consistent. P0–P4 are annotated descriptive tags and ancestors of dev. No leftover integration lock; no P5 tag created |
+| 2026-12-07 | T-05-02, T-05-03 / A-05-02, A-05-03 / V-05-03 | feature/release-validation / 6ae0d73a1a87e3c369975f26c1fc798a21595678 | Required real-device and actual-DAW checklist; delegated release review | NOT RUN / BLOCKED: no physical headphone/speaker observations, original sound symptom remains unspecified, actual DAW/version/drum map not supplied. Silent-sink/offline tests and independent MIDI parsing cannot establish these observations. README, MIT/upstream notices and automated evidence reviewed; release acceptance fails only because required experiential evidence is unavailable |
+| 2026-12-07 | Blocked handoff publication | feature/release-validation / metadata-only changes atop tested 6ae0d73 | Final docs lint, links and whitespace; process/cwd and main/dev inspection | Zero lint issues; 27 files/95 links-inputs, zero broken. Owned servers stopped and no owned lock remains. A separate operator-owned Vite process at the primary checkout serves 127.0.0.1:5173 and is intentionally untouched. External main now equals dev/P4 0a3ee8a; this session did not promote it |
 
 ### Blockers
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
 |---|---|---|---|
-| B-05-01 | All | Dependency and assignment pending | Operator integrates predecessor and assigns phase |
+| B-05-01 | T-05-02, T-05-03 / A-05-02, A-05-03 / V-05-03 | Required physical listening and actual operator DAW import are unobserved; original sound symptom unspecified | Obtain the concrete observations in release-checklist.md, address any defects, then rerun full validation. Do not equate waived code approval with measured audio/DAW results |
 
 ## 9. Handoff
 
-- Completed: None — specification only.
-- Remaining: All implementation tasks and acceptance checks.
-- Integration: Not started.
-- Next task: Assigned agent verifies dependency and worktree, then starts T-05-01.
-- Cleanup: No branch, worktree or lock created.
+- Completed: T-05-01/A-05-01; all automated release, production-build and failure-path
+  checks; exact setup/usage/limitations and real-device/DAW procedures documented.
+- Remaining: T-05-02, T-05-03 and A-05-02, A-05-03: actual listening and DAW evidence,
+  any resulting fixes, final full validation and release review.
+- Integration: Blocked; release-validation artifacts remain on the owned feature.
+  Complete application is already integrated on dev/P4 0a3ee8a. No false P5 completion tag.
+- Next task: Obtain observations from release-checklist.md; afterward rerun all README
+  validation including test:preview, pass delegated review, guarded-integrate into dev
+  and annotate P5 with its descriptive completion message. No promotion to main.
+- Cleanup: Clean owned feature/worktree retained for continuation; all owned servers
+  stopped; no integration lock held. No remote operations or unrelated cleanup performed.

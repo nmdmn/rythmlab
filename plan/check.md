@@ -1,5 +1,18 @@
-pass
+fail: Phase 5 release evidence is incomplete; required physical listening and actual DAW import are unobserved.
 <!-- markdownlint-disable-file MD041 -->
+
+## Current Phase 5 release review — 2026-12-07
+
+Tested `6ae0d73a1a87e3c369975f26c1fc798a21595678` against dev/P4
+`0a3ee8ad1988f4f33e1abd1c19c7c0c90d820cee`. All automated checks pass:
+16 unit, 9 dev-browser, 3 production-browser and 6 Python tests; clean installation,
+typecheck/build, Markdown lint, local links, metadata and production audit.
+P0–P4 are correctly annotated and integrated; complete instrument is on dev.
+
+Release gate remains **fail / Blocked**, not because change approval is pending,
+but because required experiential evidence is unavailable. See
+[release checklist](release-checklist.md) and [Phase 5](phase-05-release-validation.md).
+No P5 tag, blocked-phase integration or promotion to main is authorized by a test pass.
 
 ## Current Phase 0 review — 2026-12-07
 

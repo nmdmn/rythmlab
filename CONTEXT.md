@@ -47,7 +47,8 @@ to a script or model, it must write `check.md` beside the output, beginning with
 
 Euclidean Rhythm Lab has a drafted project roadmap and [product contract](plan/product-spec.md).
 Phases 0–4 are integrated and tagged; the complete local instrument is implemented.
-Phase 5 validates production behavior in the same owned workspace. Consult PLAN and the assigned
+Phase 5 automated production checks pass, but the release is blocked on actual
+listening and DAW observations in the same owned workspace. Consult PLAN and the assigned
 phase for current evidence. Guarded automatic integration and sequential continuation
 are explicitly authorized; routine review is delegated. Actual listening and DAW
 import remain Phase 5 release evidence, never assumed from automated checks.
