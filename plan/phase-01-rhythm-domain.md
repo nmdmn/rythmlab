@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 1 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/rhythm-domain |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -37,15 +37,15 @@ Implement pure validated model, Euclidean patterns, pitch assignment, timeline a
 
 ## 5. Tasks
 
-- [ ] T-01-01 — Implement model and normalized updates, stable IDs, defaults and mute/solo. (A-01-01).
-- [ ] T-01-02 — Implement Euclidean rotation, override semantics, accents and shared-cycle fit math and atomic global step updates. (A-01-02).
-- [ ] T-01-03 — Implement scale intervals and independent preview pitch; implement shared finite/running event generator. (A-01-03).
+- [x] T-01-01 — Implement model and normalized updates, stable IDs, defaults and mute/solo. (A-01-01).
+- [x] T-01-02 — Implement Euclidean rotation, override semantics, accents and shared-cycle fit math and atomic global step updates. (A-01-02).
+- [x] T-01-03 — Implement scale intervals and independent preview pitch; implement shared finite/running event generator. (A-01-03).
 
 ## 6. Acceptance criteria
 
-- [ ] A-01-01 — E(3,7), E(2,5), zero/full hits, rotation and overrides match product contract; property tests count K and periodicity.
-- [ ] A-01-02 — Global N=16 applies to all layers; changing to 7 clamps hits, normalizes rotation and prunes overrides atomically; N=7 fits 7 bars at d=4, N=16 fits 1. Mute/solo does not alter N. No per-layer steps in persisted state.
-- [ ] A-01-03 — C major and E Phrygian pitch fixtures pass; mute/solo and accent behavior match shared timeline.
+- [x] A-01-01 — E(3,7), E(2,5), zero/full hits, rotation and overrides match product contract; property tests count K and periodicity.
+- [x] A-01-02 — Global N=16 applies to all layers; changing to 7 clamps hits, normalizes rotation and prunes overrides atomically; N=7 fits 7 bars at d=4, N=16 fits 1. Mute/solo does not alter N. No per-layer steps in persisted state.
+- [x] A-01-03 — C major and E Phrygian pitch fixtures pass; mute/solo and accent behavior match shared timeline.
 
 All criteria must pass before **Ready to merge**. Stop there in operator-controlled mode.
 **Merged into dev** requires authorized integration and verified publication; see
@@ -68,17 +68,18 @@ Repeat full applicable validation on the combined integration result when author
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Planning only | No repository | Product contract | Implementation and tests not run |
+| 2026-12-07 | All tasks, criteria and V-01-01 through V-01-03 | feature/rhythm-domain / ebc5ce1986e3930ad95150f4554cf66d3b547277; dev b889c9a | Full combined validation under owned lock: clean install, typecheck, tests, build, docs lint, links, Python tests, diff check; model code/schema review | All pass: 8 unit tests including exhaustive N/K masks, shared-N normalization, identity/copy, mute/solo, scales, accent cycle and invalid-state fixtures; 6 Python tests; 90 links/inputs and zero lint issues. No required check missing; review delegated by operator |
 
 ### Blockers
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
 |---|---|---|---|
-| B-01-01 | All | Dependency and assignment pending | Operator integrates predecessor and assigns phase |
+| None | Not applicable | No blocking Phase 1 issue | Not applicable |
 
 ## 9. Handoff
 
-- Completed: None — specification only.
-- Remaining: All implementation tasks and acceptance checks.
-- Integration: Not started.
-- Next task: Assigned agent verifies dependency and worktree, then starts T-01-01.
-- Cleanup: No branch, worktree or lock created.
+- Completed: All Phase 1 tasks and criteria, full combined validation and delegated model review.
+- Remaining: Guarded integration and handoff publication.
+- Integration: Ready to merge; tested ebc5ce1 against dev b889c9a.
+- Next task: Integrate, publish completion on dev and annotate P1; then verify Phase 2 dependency.
+- Cleanup: Owned feature/worktree retained; owned lock held through integration.
