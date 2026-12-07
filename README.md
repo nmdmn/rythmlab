@@ -7,6 +7,8 @@ layer hit/rotation patterns, scale-based click preview, multitrack MIDI export a
 validated local persistence. See [PLAN](PLAN.md) and the [product contract](plan/product-spec.md).
 Real listening and import into the operator's actual DAW remain release checks;
 synthetic audio and independent MIDI decoding do not replace them.
+The exact remaining procedures and observations are in the
+[release checklist](plan/release-checklist.md).
 
 ## Requirements and setup
 
@@ -51,6 +53,8 @@ npm run build
 npm run lint:docs
 npx playwright install chromium
 npm run test:e2e
+npm run build
+npm run test:preview
 ```
 
 `npm test` runs domain, audio lifecycle, MIDI decoder and persistence fixtures.
@@ -75,6 +79,10 @@ invalidating active-clock observations. Real-time browser tests use Chromium's
 silent audio sink (real graph and clock, no physical device or audible output);
 offline renders check samples, and an explicit suspension fixture checks interruption
 handling. This intentionally cannot establish headphone/speaker behavior.
+`test:preview` runs a separate suite against built assets at 127.0.0.1:4173:
+production timeline/MIDI agreement, local-only requests, storage/audio failure
+messages and safe rendering of imported names. Build first; the suite owns its
+preview server and stops it afterward.
 
 At initiation, `npm audit` reports four low-severity advisories in the development-only
 Markdown linter chain (KaTeX / `GHSA-238p-pmpm-9mq7`). `npm audit --omit=dev` reports
@@ -160,8 +168,11 @@ clock and resources, independently of visual updates.
 Start at [AGENTS.md](AGENTS.md). Work is phase-assigned, isolated and sequential.
 Integration is **guarded-automatic**, explicitly authorized after Phase 0 acceptance.
 The same session continues assigned phases sequentially, with recorded technical and
-model review checks. No promotion to `main` is authorized. The primary checkout remains
-at the supplied baseline; work and integration use the recorded owned worktree.
+model review checks. This session never promotes to `main`; external operator changes
+are preserved. Work and integration use the recorded owned worktree. Completed phases
+receive annotated `P0`, `P1`, etc. tags on dev, each with a descriptive phase message.
+Do not tag Phase 5 complete while required physical listening or actual DAW evidence
+is missing.
 
 [MIT license](LICENSE), copyright © 2026 Ádám Faragó, confirmed for this project.
 The bundled documentation checker retains its separate

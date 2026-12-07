@@ -33,7 +33,7 @@ sentences about the phase; never overwrite existing tags.
 | 2 — Audio engine and sound diagnosis | [Phase 2](plan/phase-02-audio-engine.md) | 1 | Merged into dev | session-20261207-db0a / feature/audio-engine | Integrated 17f64ef; full technical validation passed | Phase 3 verifies dev and starts | None; listening retained at release gate |
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Merged into dev | session-20261207-db0a / feature/midi-export | Integrated 2483680; MIDI decoder validation passed | Phase 4 verifies dev and starts | None |
 | 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Merged into dev | session-20261207-db0a / feature/web-interface | Integrated d045746; full UI validation passed | Phase 5 verifies dev and starts | None |
-| 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
+| 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | In progress | session-20261207-db0a / feature/release-validation | P4 verified at 0a3ee8a | Final production/release validation | Physical listening and actual DAW evidence pending |
 
 ## Status and ownership
 
@@ -43,9 +43,9 @@ later phases remain unassigned and blocked on integrated predecessors.
 
 ## Next milestone
 
-Integrate Phase 0 with full validation, then execute the assigned roadmap sequentially
-using guarded automatic integration. Stop for genuine failures or unavailable required
-release evidence; no approval prompts or promotion to main.
+Phases 0–4 are integrated and tagged P0–P4. Finish Phase 5 production/release validation;
+required physical listening and actual DAW observations cannot be supplied by automation.
+No approval prompts, fabricated release evidence or agent promotion to main.
 
 ## Template provenance
 
