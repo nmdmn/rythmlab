@@ -7,7 +7,7 @@
 | Owner | Unassigned |
 | Branch | Unassigned |
 | Worktree | Unassigned |
-| Dependencies | 02 |
+| Dependencies | 2 |
 | Dev baseline | Not established |
 | Last updated | 2026-12-07 |
 
@@ -25,7 +25,7 @@ Produce DAW-ready standard MIDI from the shared event timeline.
 
 | ID | Prerequisite or decision | Resolution / evidence | Blocking? |
 |---|---|---|---|
-| D-03-01 | Dependency 02 integrated; exclusive assignment and worktree | Pending verification | Yes |
+| D-03-01 | Dependency 2 integrated; exclusive assignment and worktree | Pending verification | Yes |
 | D-03-02 | Product contract and Phase 0 stack decisions | Proposed contract; confirm integrated decisions before work | Yes |
 
 ## 4. Deliverables

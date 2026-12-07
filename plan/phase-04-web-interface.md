@@ -7,7 +7,7 @@
 | Owner | Unassigned |
 | Branch | Unassigned |
 | Worktree | Unassigned |
-| Dependencies | 03 |
+| Dependencies | 3 |
 | Dev baseline | Not established |
 | Last updated | 2026-12-07 |
 
@@ -25,7 +25,7 @@ Deliver the integrated accessible local composition UI.
 
 | ID | Prerequisite or decision | Resolution / evidence | Blocking? |
 |---|---|---|---|
-| D-04-01 | Dependency 03 integrated; exclusive assignment and worktree | Pending verification | Yes |
+| D-04-01 | Dependency 3 integrated; exclusive assignment and worktree | Pending verification | Yes |
 | D-04-02 | Product contract and Phase 0 stack decisions | Proposed contract; confirm integrated decisions before work | Yes |
 
 ## 4. Deliverables

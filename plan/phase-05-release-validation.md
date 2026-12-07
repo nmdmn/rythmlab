@@ -7,7 +7,7 @@
 | Owner | Unassigned |
 | Branch | Unassigned |
 | Worktree | Unassigned |
-| Dependencies | 04 |
+| Dependencies | 4 |
 | Dev baseline | Not established |
 | Last updated | 2026-12-07 |
 
@@ -25,7 +25,7 @@ Verify real workflow, document local setup and hand off a reproducible release.
 
 | ID | Prerequisite or decision | Resolution / evidence | Blocking? |
 |---|---|---|---|
-| D-05-01 | Dependency 04 integrated; exclusive assignment and worktree | Pending verification | Yes |
+| D-05-01 | Dependency 4 integrated; exclusive assignment and worktree | Pending verification | Yes |
 | D-05-02 | Product contract and Phase 0 stack decisions | Proposed contract; confirm integrated decisions before work | Yes |
 
 ## 4. Deliverables

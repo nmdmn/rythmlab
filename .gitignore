@@ -6,4 +6,17 @@
 __pycache__/
 *.py[cod]
 
-# Add project-specific generated files, caches and secret-file rules in Phase 0.
+# Local application dependencies, generated builds and browser test artifacts.
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Local configuration must not leak secrets into commits.
+.env
+.env.*
+!.env.example

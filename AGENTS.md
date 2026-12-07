@@ -1,6 +1,6 @@
 # Euclidean Rhythm Lab — entry and routing
 
-This project uses the supplied ICM phase pipeline. Plans are drafted; initiation is not complete.
+This project uses the supplied ICM phase pipeline. Phase 0 is assigned; consult PLAN for its current gate.
 For Phase 0 and assigned implementation phases, load the [product contract](plan/product-spec.md)
 sections relevant to the task.
 

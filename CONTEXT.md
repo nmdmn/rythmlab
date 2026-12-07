@@ -46,5 +46,7 @@ to a script or model, it must write `check.md` beside the output, beginning with
 ## Current deployment
 
 Euclidean Rhythm Lab has a drafted project roadmap and [product contract](plan/product-spec.md).
-Phase 0 is **Not started**; repository, ownership, license and stack decisions remain pending.
+Phase 0 is assigned to `session-20261207-db0a`; decisions are confirmed and a minimal
+foundation is under validation on `feature/project-initiation`. Consult PLAN and Phase 0
+for current evidence and the review gate; later product features are not implemented.
 Template conversion evidence is historical in [the maintenance record](plan/template-maintenance.md).

@@ -7,7 +7,7 @@
 | Owner | Unassigned |
 | Branch | Unassigned |
 | Worktree | Unassigned |
-| Dependencies | 01 |
+| Dependencies | 1 |
 | Dev baseline | Not established |
 | Last updated | 2026-12-07 |
 
@@ -25,7 +25,7 @@ Deliver reliable pitched click transport and isolate reported audio issue.
 
 | ID | Prerequisite or decision | Resolution / evidence | Blocking? |
 |---|---|---|---|
-| D-02-01 | Dependency 01 integrated; exclusive assignment and worktree | Pending verification | Yes |
+| D-02-01 | Dependency 1 integrated; exclusive assignment and worktree | Pending verification | Yes |
 | D-02-02 | Product contract and Phase 0 stack decisions | Proposed contract; confirm integrated decisions before work | Yes |
 
 ## 4. Deliverables
