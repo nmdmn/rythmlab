@@ -53,4 +53,6 @@ unverified. Consult PLAN and the assigned
 phase for current evidence. Guarded automatic integration and sequential continuation
 are explicitly authorized; routine review is delegated. Actual listening and DAW
 import remain Phase 5 release evidence, never assumed from automated checks.
+The operator subsequently assigned Phase 6 drum-layer selection/grouped MIDI export,
+with C1=MIDI36 explicitly confirmed; scope and current evidence are in that phase.
 Template conversion evidence is historical in [the maintenance record](plan/template-maintenance.md).

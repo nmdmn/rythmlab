@@ -3,6 +3,7 @@ import { activeLayers, addLayer, defaults, removeLayer, resize, subdivisions, up
   validateProject, type Layer, type Project } from "../domain/model";
 import { actualPattern, fitBars, toggleCell } from "../domain/rhythm";
 import { modes, noteNames, pitchLabel, pitches } from "../domain/scale";
+import { drumParts, getDrumPart } from "../domain/drums";
 import { downloadMidi } from "../midi/export";
 import { downloadProject, importLimit, loadProject, parseProject, saveProject } from "./persistence";
 
@@ -62,7 +63,7 @@ export function mountApp(root: HTMLElement): () => void {
       <div id="grid" class="grid-scroll"></div>
     </section>
     <footer class="project-bar"><div><strong>Keep the experiment.</strong><span>Saved locally on edit. JSON carries the whole project.</span></div><div class="project-actions"><button id="save-json" type="button">Export JSON</button><label class="file-button">Import JSON<input id="import-json" type="file" accept=".json,application/json" aria-label="Import JSON"></label><button id="reset" type="button" class="quiet">Reset defaults</button></div></footer>
-    <p class="disclaimer">Preview: tonal clicks in the selected scale. MIDI: your independent note/channel mappings. No instrument samples, background playback or network services.</p>
+    <p class="disclaimer">Preview: tonal clicks in the selected scale. MIDI: separate melodic tracks and one shared Drums track using the selected parts. No instrument samples, background playback or network services.</p>
   `;
   const find = <T extends HTMLElement = HTMLElement>(selector: string): T => {
     const node = root.querySelector<T>(selector);
@@ -144,7 +145,7 @@ export function mountApp(root: HTMLElement): () => void {
       numberControl("Metronome volume", project.metronomeVolume, 0, 1, (metronomeVolume) => change({ ...project, metronomeVolume }), 0.05),
       numberControl("Export bars", project.bars, 1, 512, (bars) => change({ ...project, bars })),
       button(`Fit cycle · ${fitBars(project.steps, project.subdivision)} bars`, () => change({ ...project, bars: fitBars(project.steps, project.subdivision) })),
-      button("↓ Export MIDI", () => { downloadMidi(project); notice("MIDI exported using active layers and independent MIDI mappings."); }, "accent-button"),
+      button("↓ Export MIDI", () => { downloadMidi(project); notice("MIDI exported: separate active melodic tracks and one shared Drums track when drums are active."); }, "accent-button"),
     );
   }
   function layerControls(layer: Layer | undefined): void {
@@ -158,13 +159,29 @@ export function mountApp(root: HTMLElement): () => void {
     name.addEventListener("change", () => safely(() => change(updateLayer(project, layer.id, { name: name.value }))));
     nameLabel.append(name); fieldset.append(nameLabel);
     const update = (patch: Partial<Layer>) => change(updateLayer(project, layer.id, patch));
+    const kindControl = selectControl("Layer type", layer.kind, [["melodic", "Melodic · separate track"], ["drum", "Drum · shared Drums track"]],
+      (kind) => update({ kind: kind as Layer["kind"] }));
+    kindControl.classList.add("wide"); fieldset.append(kindControl);
+    if (layer.kind === "drum") {
+      const partControl = selectControl("Drum part", layer.drumPart,
+        drumParts.map((part) => [part.id, `${part.name} · ${part.pitch} · MIDI ${part.note}`]),
+        (id) => update({ drumPart: getDrumPart(id).id }));
+      partControl.classList.add("wide"); fieldset.append(partControl);
+      fieldset.append(element("p", "hint wide", "Drum map: C1 = MIDI 36. All drum layers export to one Drums track on channel 10. Chokes are articulation notes."));
+    } else {
+      fieldset.append(numberControl("MIDI note", layer.note, 0, 127, (note) => update({ note })),
+        numberControl("MIDI channel", layer.channel, 1, 16, (channel) => update({ channel })));
+    }
     for (const [label, key, min, max] of [
       ["Hits", "hits", 0, project.steps], ["Rotation", "rotation", 0, project.steps - 1],
-      ["MIDI note", "note", 0, 127], ["MIDI channel", "channel", 1, 16],
       ["Velocity", "velocity", 1, 127], ["Accent every", "accent", 0, 64], ["Gate (%)", "gate", 1, 100],
     ] as const) fieldset.append(numberControl(label, layer[key], min, max, (value) => update({ [key]: value })));
     const assigned = pitches(project.root, project.octave, project.mode, project.layers.length)[project.layers.indexOf(layer)]!;
-    const preview = element("p", "pitch-info wide", `Preview pitch ${pitchLabel(assigned)} · MIDI ${assigned}. Export note ${layer.note} is independent.`);
+    const part = getDrumPart(layer.drumPart);
+    const exportInfo = layer.kind === "drum"
+      ? `Export: Drums · ${part.name} ${part.pitch} · MIDI ${part.note} · channel 10. Preview is a tonal click, not a drum sample.`
+      : `Export note ${layer.note} is independent.`;
+    const preview = element("p", "pitch-info wide", `Preview pitch ${pitchLabel(assigned)} · MIDI ${assigned} (C4=60). ${exportInfo}`);
     const counts = element("p", "hint wide", `Generated ${layer.hits} · actual ${actualPattern(layer, project.steps).filter(Boolean).length} hits. Accent 0 = off; otherwise every A-th actual hit from the first.`);
     fieldset.append(preview, counts);
     const actions = element("div", "layer-actions wide");
@@ -185,7 +202,7 @@ export function mountApp(root: HTMLElement): () => void {
       node.dataset.key = `select-${layer.id}`; node.style.setProperty("--layer-color", color(layer.id));
       node.setAttribute("aria-label", `Select ${layer.name}`); node.setAttribute("aria-pressed", String(layer.id === selected));
       node.append(element("span", "swatch", String(i + 1)), element("strong", "", layer.name),
-        element("span", "layer-summary", `${layer.hits} → ${actualPattern(layer, project.steps).filter(Boolean).length} hits · ${pitchLabel(assigned[i]!)} · ${state}`));
+        element("span", "layer-summary", `${layer.hits} → ${actualPattern(layer, project.steps).filter(Boolean).length} hits · ${layer.kind === "drum" ? `Drum: ${getDrumPart(layer.drumPart).name}` : pitchLabel(assigned[i]!)} · ${state}`));
       list.append(node);
     });
     layerControls(project.layers.find((l) => l.id === selected));

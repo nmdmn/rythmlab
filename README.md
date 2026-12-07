@@ -3,7 +3,8 @@
 A local browser-based composition instrument for THALL/progressive metal: multiple
 Euclidean layers on a shared circular step grid, pitched clicks and DAW-ready MIDI.
 The local instrument is implemented: one concentric wheel and shared grid, independent
-layer hit/rotation patterns, scale-based click preview, multitrack MIDI export and
+layer hit/rotation patterns, scale-based click preview, multitrack MIDI export with
+optional mapped drum layers on one shared Drums track, and
 validated local persistence. See [PLAN](PLAN.md) and the [product contract](plan/product-spec.md).
 Physical listening and import into the operator's actual DAW remain unverified;
 synthetic audio and independent MIDI decoding do not replace them. The operator
@@ -103,8 +104,10 @@ on edit, never transport state. Web MIDI, samples, VST and full DAW features are
   kill other processes or silently use a different port.
 - If audio is suspended/interrupted, return to the visible tab and press Play directly.
   Start at low master volume and verify your output device. Errors appear in transport status.
-- If MIDI export reports duplicate mappings, give active layers distinct note/channel
-  pairs or mute one. Preview pitch is intentionally separate from MIDI export note.
+- If MIDI export reports duplicate mappings, give melodic layers distinct note/channel
+  pairs or mute one. Melodic ch10 mappings must not collide with active mapped drum
+  notes. Same-part drum layers are safely combined, not blocked. Preview pitch is
+  intentionally separate from MIDI export note.
 - Invalid saved data falls back visibly to safe defaults. Invalid/oversized imports leave
   the current project unchanged; legacy independent-length projects are rejected, not converted.
 - If local storage is unavailable/full, export JSON to keep your work. The app has no cloud backup.
@@ -129,11 +132,38 @@ no hidden background playback. Perceptual sound acceptance remains unverified.
    Musical/settings edits also stop/reset with a visible notice. Selection and zoom
    do not stop playback. There is no pause/seek or hidden-background playback.
 5. Expand **Sound & export settings** for master/click/metronome controls, export
-   bars (1–512), **Fit cycle**, and MIDI download. MIDI uses each layer's independent
-   note/channel, not its scale-based preview pitch. It exports active layers only,
-   including named silent tracks, no metronome or instrument patches.
+   bars (1–512), **Fit cycle**, and MIDI download. Melodic layers use independent
+   note/channel mappings and separate tracks; drum layers use their selected parts
+   in one shared Drums track. Neither uses the scale-based preview pitch for export.
+   Only active layers are exported, including named silent tracks/groups, with no
+   metronome or instrument patches.
 6. Use **Export JSON** for backups and **Import JSON** for validated version-2 projects
    up to 1 MiB. Reset requires confirmation. Export MIDI for your DAW/drum map separately.
+
+### Drum layers
+
+Select a layer, set **Layer type → Drum**, then choose **Drum part**. The selector
+contains all 33 supplied articulations, including separately labelled choke targets.
+The [confirmed map](plan/drum-map.md) uses **C1 = MIDI 36**: Kick Left B0=35,
+Kick Right C1=36, Snare D1=38, Bell C4=72. MIDI numbers are definitive; preview
+labels retain their existing scientific convention, C4=60.
+
+All active drum layers export into a single **Drums** track on **channel 10**, after
+the separate melodic tracks. Each layer retains its own programmed rhythm, manual
+overrides, accents, velocity and gate. Coincident hits for the same part combine
+using the strongest velocity and longest gate; distinct parts/noncoincident onsets
+remain independent. Mute/solo applies before grouping. An active silent drum group
+gets one named silent track; no active drums means no Drums track.
+
+Preview still plays tonal clicks, **not drum samples**; choke choices export their
+mapped notes, leaving instrument behavior to the DAW. Changing type/part stops and
+resets playback like other musical edits. Switching back to **Melodic** restores
+the layer's stored melodic MIDI note/channel, while retaining the last drum choice.
+
+Existing schema-2 JSON/local projects without type/part fields normalize as melodic
+without changing IDs, rhythms or numeric MIDI mappings. Defaults also remain melodic
+until explicitly changed, even layers named Kick/Snare. Invalid explicit type/part
+values are rejected; there is no name-based automatic conversion.
 
 The wheel orders layers inner-to-outer and steps clockwise from twelve o'clock.
 Use inspection zoom/scroll at high densities; a noninteractive full-wheel canvas
@@ -145,7 +175,8 @@ Filled/hollow markers and dashed override outlines distinguish states without co
 
 - `source/src/main.ts`, `style.css`, `ui/`: vanilla DOM/CSS entry, shared wheel/grid,
   controls, accessible interactions and validated persistence.
-- `source/src/domain/`: pure shared-cycle model, patterns, scales and event generator.
+- `source/src/domain/`: pure shared-cycle model, patterns, scales, confirmed drum map
+  and common event generator with effective MIDI mapping.
 - `source/src/audio/`: audio-clock transport and short click synthesis.
 - `source/src/midi/`: dependency-free Type 1 MIDI encoding and download adapter.
 - `source/tests/`: Vitest fixtures and Playwright audio/interface scenarios. The
