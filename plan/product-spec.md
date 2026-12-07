@@ -29,7 +29,8 @@ Proposed files: `source/src/domain/{model,rhythm,scale,timeline}.ts`,
 
 ## Rhythm and state semantics
 
-Global BPM integer 20–300 (default 84), meter 1/4–16/4 (default 4/4), subdivision steps per quarter = 2,3,4,6,8
+Global BPM integer 20–300 (default 84), meter numerator 1–16 and denominator
+1/2/4/8/16 in separate number inputs (default 4/4), subdivision steps per quarter = 2,3,4,6,8
 (eighth, eighth triplet, sixteenth, sixteenth triplet, thirty-second). Default 4.
 Each layer has its own steps N 1–64 (factory pair both 20); no global Steps control.
 Layer: stable ID, name, hits K 0–N, rotation 0–N−1, overrides keyed by
@@ -96,13 +97,13 @@ required to judge click character. Allow tuning envelope based on operator feedb
 
 ## MIDI contract
 
-SMF Type 1, 480 PPQ, conductor track tempo (round 60e6/BPM), selected n/4 meta and named tracks.
+SMF Type 1, 480 PPQ, conductor track tempo (round 60e6/BPM), selected n/d meta and named tracks.
 One track per active melodic layer, followed by one **Drums** track for all active
 drum layers on channel 10, using the [confirmed map](drum-map.md), C1=MIDI36.
 The same event generator resolves effective export note/channel without changing
 scale-based preview clicks. No metronome export. Tick at step s =
 s*480/d (all supported d divide 480); off=min(end,on+max(1,round(stepTicks*gate/100))).
-Sort note-off before note-on at same tick; no stuck notes; end-of-track at bars*n*480.
+Sort note-off before note-on at same tick; no stuck notes; end-of-track at bars*n*1920/d.
 UTF-8 track names, proper VLQ deltas and chunk lengths, explicit channel index ch−1.
 Block duplicate effective note/channel mappings involving melodic layers, with an
 actionable message; preview still works. Within the combined drum track, simultaneous
@@ -128,9 +129,10 @@ All editable layer rings lie inside it and follow their own absolute-step phase;
 global ticks never imply a shared local length. Keep global time visible when empty.
 Keyboard-accessible controls, visible focus, aria-pressed for cells, no color-only information.
 Responsive to 768px; scroll long grids. No full DOM rebuild every audio tick. LocalStorage schema
-version 3 (per-layer N, global beatsPerBar). Strictly validated v2 shared-N projects
-migrate in memory by assigning their N to every layer and using 4/4, retaining IDs,
-patterns and mappings. Do not write migrated storage until edit; JSON export emits v3.
+version 4 (per-layer N, global beatsPerBar numerator and denominator). Strictly validated v2 shared-N projects
+migrate in memory by assigning their N to every layer and using 4/4; v3 projects
+retain their numerator with denominator 4, retaining IDs,
+patterns and mappings. Do not write migrated storage until edit; JSON export emits v4.
 Reject mixed/ambiguous schemas and legacy v1 independent-length projects.
 Phase 6 adds kind/drumPart fields compatibly: old v2 layers without them normalize
 to melodic without changing their IDs, patterns or numeric note/channel mappings;
