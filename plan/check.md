@@ -1,7 +1,17 @@
 pass
 <!-- markdownlint-disable-file MD041 -->
 
-## Current Phase 6 drum-layer review — 2026-12-07
+## Current Phase 7 sequence-reset review — 2026-12-07
+
+**Pass**, tested `df23f2316611358052f58567cb352179f005789b` against dev/P6
+`4f77bb50f54a4e69d5ec53e6861efa19487d8ca5`. Confirmed reset removes every layer,
+sets 120 BPM / sixteenths and preserves other globals; review covers immutable
+state, explicit confirmation, stop/reset/persistence and separate factory reset.
+All 27 unit, 12 dev-browser, 5 production-browser and 6 Python tests plus clean
+install/typecheck/build/docs/links pass. Tests isolate their server on 5174 so the
+operator's app on 5173 is preserved. No unrelated runtime changes.
+
+## Phase 6 drum-layer review — 2026-12-07 (historical)
 
 **Pass**, tested `4477f1ba27873380e4ece6268d82b59af2a7e5e8` against dev/P5
 `d13059a3904e014dcbb3f7d667819e6c02b002da`. Scope/ownership and delegated review
