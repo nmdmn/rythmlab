@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 4 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/web-interface |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -82,7 +82,7 @@ Repeat full applicable validation on the combined integration result when author
 ## 9. Handoff
 
 - Completed: All current-phase tasks, criteria, UI/code review and full combined validation.
-- Remaining: Guarded integration and completion tag.
-- Integration: Ready to merge; tested bb07c64 against dev cb6621d.
-- Next task: Integrate, publish dev handoff and annotate P4; then verify Phase 5 dependency.
-- Cleanup: Owned feature/worktree; lock held through integration; test server stopped automatically.
+- Remaining: No unchecked Phase 4 task.
+- Integration: Dev verified at d045746aff4abd7123fb4f75847eb8e6607f9b9b; tested bb07c64 against cb6621d.
+- Next task: Annotate P4 after handoff publication, then verify Phase 5 dependency.
+- Cleanup: Detach, delete merged owned feature and release owned lock; retain workspace.
