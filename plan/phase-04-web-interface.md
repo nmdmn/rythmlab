@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 4 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/web-interface |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -38,15 +38,15 @@ Deliver the integrated accessible local composition UI.
 
 ## 5. Tasks
 
-- [ ] T-04-01 — Implement transport, layer CRUD, shared grid/wheel per [UI contract](shared-wheel-ui.md), global step control, layer controls, cycle statistics and separate preview/MIDI pitch. (A-04-01).
-- [ ] T-04-02 — Wire audio and MIDI; implement stop-on-edit policy and responsive accessible UI. (A-04-02).
-- [ ] T-04-03 — Implement versioned localStorage and JSON import/export; validate size and schema; add browser tests. (A-04-03).
+- [x] T-04-01 — Implement transport, layer CRUD, shared grid/wheel per [UI contract](shared-wheel-ui.md), global step control, layer controls, cycle statistics and separate preview/MIDI pitch. (A-04-01).
+- [x] T-04-02 — Wire audio and MIDI; implement stop-on-edit policy and responsive accessible UI. (A-04-02).
+- [x] T-04-03 — Implement versioned localStorage and JSON import/export; validate size and schema; add browser tests. (A-04-03).
 
 ## 6. Acceptance criteria
 
-- [ ] A-04-01 — Exactly one circular sequencer with N aligned spokes, one ring per layer and one radial playhead; global N changes all rings and grid rows atomically. No per-layer step controls or wheels. Wheel/grid edits synchronize; keyboard navigation works; no audible clock depends on DOM.
-- [ ] A-04-02 — Reload restores valid project; malformed imports preserve current state; reset confirmation works.
-- [ ] A-04-03 — Browser tests cover add/duplicate/remove, global N changes, ring/grid edits, N=64 and 32 layers with zoom/scroll, mode change, mute/solo, export download and rapid transport; no external runtime requests. Reject legacy per-layer-length imports without modifying state.
+- [x] A-04-01 — Exactly one circular sequencer with N aligned spokes, one ring per layer and one radial playhead; global N changes all rings and grid rows atomically. No per-layer step controls or wheels. Wheel/grid edits synchronize; keyboard navigation works; no audible clock depends on DOM.
+- [x] A-04-02 — Reload restores valid project; malformed imports preserve current state; reset confirmation works.
+- [x] A-04-03 — Browser tests cover add/duplicate/remove, global N changes, ring/grid edits, N=64 and 32 layers with zoom/scroll, mode change, mute/solo, export download and rapid transport; no external runtime requests. Reject legacy per-layer-length imports without modifying state.
 
 All criteria must pass before **Ready to merge**. Stop there in operator-controlled mode.
 **Merged into dev** requires authorized integration and verified publication; see
@@ -70,17 +70,19 @@ Repeat full applicable validation on the combined integration result when author
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Planning only | No repository | Product contract | Implementation and tests not run |
+| 2026-12-07 | All tasks, criteria and V-04-01 through V-04-04 | feature/web-interface / bb07c648a3e49bda18b2acdc98ec53db841f3ad7; dev cb6621d | Under owned lock: clean install, typecheck, unit/build/browser/docs/link/Python/whitespace; delegated UI/code review | All pass: 16 unit tests, 9 Chromium 159 scenarios, 6 Python tests, 90 links/inputs and zero lint issues. Browser fixtures cover default 4×16, global 7-step update, synchronized overrides and decoded MIDI onset, keyboard navigation, CRUD, solo/mute, downloads, persistence, invalid/legacy/oversized import preservation, confirmation, zero layers, 32×64 density/zoom and 768px body-fit, transport edits and hidden tab |
+| 2026-12-07 | Failed checks and corrections | feature/web-interface / e56cb40 then bb07c64 | Initial typecheck, combined browser run, repeated browser suite and full-page screenshot review | Added missing pinned Node test typings. Initial physical-device rapid-restart observation intermittently suspended Chromium; app correctly stopped. Real silent-sink fixture removes device dependency without mocking clock/graph, and explicit suspension test verifies policy. All 9 scenarios repeated 3 times (27 runs) pass; full combined run then passes. Default wheel clipping corrected after visual inspection; overview remains visible during zoom |
 
 ### Blockers
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
 |---|---|---|---|
-| B-04-01 | All | Dependency and assignment pending | Operator integrates predecessor and assigns phase |
+| None | Not applicable | No blocking interface check; physical listening/actual DAW evidence remains at release | Not applicable |
 
 ## 9. Handoff
 
-- Completed: None — specification only.
-- Remaining: All implementation tasks and acceptance checks.
-- Integration: Not started.
-- Next task: Assigned agent verifies dependency and worktree, then starts T-04-01.
-- Cleanup: No branch, worktree or lock created.
+- Completed: All current-phase tasks, criteria, UI/code review and full combined validation.
+- Remaining: Guarded integration and completion tag.
+- Integration: Ready to merge; tested bb07c64 against dev cb6621d.
+- Next task: Integrate, publish dev handoff and annotate P4; then verify Phase 5 dependency.
+- Cleanup: Owned feature/worktree; lock held through integration; test server stopped automatically.
