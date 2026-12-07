@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 13 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/meter-inputs |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -55,7 +55,7 @@ denominators 1/2/4/8/16 accurately in the clock, wheel, grid, metronome and MIDI
 - [x] T-13-01 — Implement meter model, v4 migration and exact timing/export.
 - [x] T-13-02 — Implement two numeric inputs and accurate nonaligned visualization/grid.
 - [x] T-13-03 — Validate full supported matrix, audio/MIDI/compatibility and full regressions; publish review.
-- [ ] T-13-04 — Guarded-integrate if available, publish handoff/P13 and cleanup; otherwise preserve Ready-to-merge feature.
+- [x] T-13-04 — Guarded-integrate if available, publish handoff/P13 and cleanup; otherwise preserve Ready-to-merge feature.
 
 ## 6. Acceptance criteria
 
@@ -92,8 +92,11 @@ dev or operator integration; never change another checkout to bypass the gate.
 
 ## 9. Handoff
 
-- Completed: T-13-01 through T-13-03 and all acceptance criteria.
-- Remaining: T-13-04 guarded integration, final handoff/P13 and cleanup.
-- Integration: Ready; dev/P12 is unoccupied and feature contains the unchanged baseline.
-- Next task: Guarded fast-forward and publish final handoff.
-- Cleanup: Clean owned feature; owned integration lock held through publication.
+- Completed: T-13-01 through T-13-04 and all acceptance criteria.
+- Remaining: None assigned. Physical listening/actual DAW and live GitHub execution
+  remain unverified under prior closure, not claimed successes.
+- Integration: Guarded fast-forward reached 51b7f20 from unchanged dev/P12 6c0eaeb;
+  final handoff publication/P13 marks completion. Main and remote were not modified.
+- Next task: Operator may promote dev; no further agent phase is assigned.
+- Cleanup: Finalization detaches the clean owned workspace, deletes only its merged
+  feature and releases its lock; post-command verification is required.
