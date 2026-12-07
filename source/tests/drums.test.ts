@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseMidi, type MidiEvent } from "midi-file";
 import { drumParts, exportMapping, getDrumPart } from "../src/domain/drums";
-import { addLayer, defaults, resize, updateLayer, validateProject } from "../src/domain/model";
+import { addLayer, resize, updateLayer, validateProject } from "../src/domain/model";
+import { fourLayerFixture } from "./four-layer-fixture";
 import { eventGenerator, finiteEvents } from "../src/domain/timeline";
 import { exportMidi } from "../src/midi/export";
 import { parseProject, saveProject } from "../src/ui/persistence";
@@ -35,7 +36,7 @@ describe("confirmed drum map and layer model", () => {
     expect(() => getDrumPart("choke")).toThrow("Unknown drum part");
   });
   it("keeps older v2 projects melodic without changing their mappings, IDs or rhythms", () => {
-    const project = defaults();
+    const project = fourLayerFixture();
     const legacy = JSON.parse(JSON.stringify(project));
     for (const layer of legacy.layers) { delete layer.kind; delete layer.drumPart; }
     const normalized = validateProject(legacy);
@@ -44,7 +45,7 @@ describe("confirmed drum map and layer model", () => {
     expect(exportMidi(normalized)).toEqual(exportMidi(project));
   });
   it("rejects malformed types, missing drum choices and ambiguous/unknown part IDs", () => {
-    const p = defaults(), base = p.layers[0]!;
+    const p = fourLayerFixture(), base = p.layers[0]!;
     for (const patch of [{ kind: null }, { kind: "percussion" }, { drumPart: 36 },
       { drumPart: "choke" }, { drumPart: "__proto__" }, { drumPart: null },
       { kind: "drum", drumPart: undefined }]) {
@@ -52,7 +53,7 @@ describe("confirmed drum map and layer model", () => {
     }
   });
   it("preserves melodic settings, preview pitch, copy IDs and mapping through resize/JSON", () => {
-    let p = defaults();
+    let p = fourLayerFixture();
     const id = p.layers[0]!.id, original = eventGenerator(p)(0)[0]!;
     p = updateLayer(p, id, { kind: "drum", drumPart: "bell" });
     const event = eventGenerator(p)(0)[0]!;
@@ -74,7 +75,7 @@ describe("confirmed drum map and layer model", () => {
 
 describe("independently decoded grouped drum export", () => {
   it("exports every supplied articulation with its exact note and channel 10", () => {
-    const p = defaults();
+    const p = fourLayerFixture();
     for (const part of drumParts) {
       const project = validateProject({ ...p, steps: 1, bars: 1, layers: [{
         ...p.layers[0], kind: "drum", drumPart: part.id, hits: 1, rotation: 0, note: 0, channel: 16,
@@ -89,7 +90,7 @@ describe("independently decoded grouped drum export", () => {
     }
   });
   it("combines drums after separate melodic tracks, preserving triplets, overrides and accents", () => {
-    let p = resize(defaults(), 7);
+    let p = resize(fourLayerFixture(), 7);
     p = updateLayer(p, p.layers[1]!.id, { kind: "drum", drumPart: "kick-left", overrides: { 0: false, 1: true }, accent: 2, velocity: 117 });
     p = updateLayer(p, p.layers[2]!.id, { kind: "drum", drumPart: "snare-flam", gate: 100, overrides: { 1: true } });
     p = { ...p, bars: 7, subdivision: 6 };
@@ -106,7 +107,7 @@ describe("independently decoded grouped drum export", () => {
     expect(exportMidi({ ...p, root: 11, mode: "Locrian", octave: 5 })).toEqual(bytes);
   });
   it("coalesces same-part simultaneous hits using max velocity/gate, with balanced retriggers", () => {
-    const p = defaults();
+    const p = fourLayerFixture();
     const project = validateProject({ ...p, steps: 2, bars: 1, layers: [
       { ...p.layers[0], kind: "drum", drumPart: "kick-right", hits: 1, rotation: 0, velocity: 80, gate: 100 },
       { ...p.layers[1], kind: "drum", drumPart: "kick-right", hits: 2, rotation: 0, velocity: 110, gate: 20 },
@@ -125,7 +126,7 @@ describe("independently decoded grouped drum export", () => {
     expect(sounding).toBe(0);
   });
   it("groups only active drum layers, retains a named silent group and omits muted drums", () => {
-    let p = defaults();
+    let p = fourLayerFixture();
     const id = p.layers[1]!.id;
     p = updateLayer(p, id, { kind: "drum", drumPart: "kick-left", solo: true, hits: 0 });
     expect(parseMidi(exportMidi(p)).tracks.map(name)).toEqual(["Euclidean Rhythm Lab", "Drums"]);
@@ -136,7 +137,7 @@ describe("independently decoded grouped drum export", () => {
     expect(() => exportMidi(p)).toThrow("No active layers");
   });
   it("blocks melodic collisions against effective drum notes in either layer order", () => {
-    const p = defaults();
+    const p = fourLayerFixture();
     const melodic = { ...p.layers[0]!, note: 36, channel: 10 };
     const drum = { ...p.layers[1]!, kind: "drum", drumPart: "kick-right", note: 0, channel: 1 };
     for (const layers of [[melodic, drum], [drum, melodic]])
@@ -144,7 +145,7 @@ describe("independently decoded grouped drum export", () => {
     expect(parseMidi(exportMidi(validateProject({ ...p, layers: [{ ...melodic, channel: 1 }, drum] }))).header.numTracks).toBe(3);
   });
   it("handles all 32 full drum layers at 512 bars in one large track without spread overflow", () => {
-    let p = defaults();
+    let p = fourLayerFixture();
     while (p.layers.length < 32) p = addLayer(p);
     p = validateProject({ ...resize(p, 64), bars: 512, subdivision: 8, layers: p.layers.map((l, i) => ({
       ...l, hits: 64, kind: "drum", drumPart: drumParts[i]!.id,

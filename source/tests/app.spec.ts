@@ -2,16 +2,22 @@ import { expect, test } from "./browser";
 import { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import { parseMidi } from "midi-file";
-import { addLayer, defaults, resize, validateProject } from "../src/domain/model";
+import { addLayer, resize, validateProject } from "../src/domain/model";
+import { fourLayerFixture, openFourLayerFixture } from "./four-layer-fixture";
 import { storageKey } from "../src/ui/persistence";
 import { eventGenerator } from "../src/domain/timeline";
 import { checkSequenceReset } from "./sequence-reset";
+import { checkDefaults } from "./defaults-workflow";
+
+test("fresh and factory defaults use only the 5:4 pair; saved four-layer projects stay intact", async ({ page }) => {
+  await checkDefaults(page);
+});
 
 test("one shared wheel/grid, synchronized overrides and global N", async ({ page, baseURL }) => {
   const external: string[] = [];
   const origin = new URL(baseURL!).origin;
   page.on("request", (request) => { if (!request.url().startsWith(`${origin}/`) && !request.url().startsWith("data:")) external.push(request.url()); });
-  await page.goto("/");
+  await openFourLayerFixture(page);
   await expect(page.getByRole("heading", { name: "Euclidean Rhythm Lab01" })).toBeVisible();
   await expect(page.locator("svg.shared-wheel")).toHaveCount(1);
   await expect(page.locator(".layer-ring")).toHaveCount(4);
@@ -47,7 +53,7 @@ test("one shared wheel/grid, synchronized overrides and global N", async ({ page
 });
 
 test("layer add/duplicate/remove, stop-on-edit, mode, mute/solo and MIDI downloads", async ({ page }) => {
-  await page.goto("/");
+  await openFourLayerFixture(page);
   await page.getByRole("button", { name: "+ Add layer", exact: true }).click();
   await expect(page.locator(".layer-ring")).toHaveCount(5);
   await page.getByLabel("Layer name", { exact: true }).fill("Lead");
@@ -85,9 +91,9 @@ test("layer add/duplicate/remove, stop-on-edit, mode, mute/solo and MIDI downloa
 });
 
 test("validated import, failed import preservation, reset confirmation and corrupted storage", async ({ page }) => {
-  await page.goto("/");
+  await openFourLayerFixture(page);
   const file = (text: string) => ({ name: "project.json", mimeType: "application/json", buffer: Buffer.from(text) });
-  const p = resize(defaults(), 7);
+  const p = resize(fourLayerFixture(), 7);
   await page.getByLabel("Import JSON", { exact: true }).setInputFiles(file(JSON.stringify(p)));
   await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("7");
   for (const text of ["{", JSON.stringify({ ...p, version: 1 }), JSON.stringify({ ...p, layers: [{ ...p.layers[0], steps: 4 }] }), " ".repeat(1024 * 1024 + 1)]) {
@@ -100,14 +106,15 @@ test("validated import, failed import preservation, reset confirmation and corru
   await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("7");
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Reset defaults", exact: true }).click();
-  await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("16");
+  await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("20");
+  await expect(page.locator(".layer-ring")).toHaveCount(2);
   await page.evaluate((key) => localStorage.setItem(key, "{bad"), storageKey);
   await page.reload();
   await expect(page.locator("#notice")).toContainText("safe defaults");
 });
 
 test("64 steps / 32 layers retain every ring and support zoom and 768px layout", async ({ page }) => {
-  let project = defaults();
+  let project = fourLayerFixture();
   while (project.layers.length < 32) project = addLayer(project);
   project = validateProject({ ...resize(project, 64), layers: project.layers.map((l, i) => ({ ...l, note: i, channel: 1 })) });
   await page.goto("/");
@@ -126,7 +133,7 @@ test("64 steps / 32 layers retain every ring and support zoom and 768px layout",
 });
 
 test("rapid transport, no control rebuild on ticks, and hidden-tab stop", async ({ page }) => {
-  await page.goto("/");
+  await openFourLayerFixture(page);
   await page.getByLabel("BPM", { exact: true }).fill("300");
   await page.getByLabel("BPM", { exact: true }).press("Tab");
   await page.getByLabel("Subdivision", { exact: true }).selectOption("8");
@@ -145,7 +152,7 @@ test("rapid transport, no control rebuild on ticks, and hidden-tab stop", async 
 });
 
 test("zero layers retain N spokes and safe export error; reset overrides restores generated pattern", async ({ page }) => {
-  await page.goto("/");
+  await openFourLayerFixture(page);
   await page.locator(".marker").first().click();
   await page.getByRole("button", { name: "Reset overrides", exact: true }).click();
   await expect(page.locator(".grid-cell").first()).toHaveAttribute("aria-pressed", "true");

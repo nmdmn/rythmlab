@@ -64,14 +64,13 @@ export function newLayer(steps: number, id = crypto.randomUUID()): Layer {
     velocity: 100, accent: 0, gate: 45, mute: false, solo: false };
 }
 export function defaults(): Project {
+  const steps = 20;
   const layers = [
-    { name: "Guitar guide", hits: 3, note: 28, channel: 1, rotation: 0 },
-    { name: "Kick", hits: 7, note: 36, channel: 10, rotation: 0 },
-    { name: "Snare", hits: 2, note: 38, channel: 10, rotation: 4 },
-    { name: "Synth", hits: 2, note: 40, channel: 2, rotation: 0 },
-  ].map((settings) => ({ ...newLayer(16), ...settings,
+    { name: "Melodic 5", hits: 5, note: 60, channel: 1, rotation: 0 },
+    { name: "Melodic 4", hits: 4, note: 60, channel: 2, rotation: 0 },
+  ].map((settings) => ({ ...newLayer(steps), ...settings,
     drumPart: drumParts.find((part) => part.note === settings.note)?.id ?? "kick-right" }));
-  return { version: 2, bpm: 84, subdivision: 4, steps: 16, root: 0, octave: 4,
+  return { version: 2, bpm: 84, subdivision: 4, steps, root: 0, octave: 4,
     mode: "Ionian", volume: 0.7, duration: 30, metronome: false,
     metronomeVolume: 0.4, bars: 8, layers };
 }

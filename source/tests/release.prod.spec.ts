@@ -7,6 +7,11 @@ import { finiteEvents } from "../src/domain/timeline";
 import { storageKey } from "../src/ui/persistence";
 import { checkDrumWorkflow } from "./drum-workflow";
 import { checkSequenceReset } from "./sequence-reset";
+import { checkDefaults } from "./defaults-workflow";
+
+test("production fresh/factory defaults and historical project preservation", async ({ page }) => {
+  await checkDefaults(page);
+});
 
 test("production workflow uses built local assets and exports exactly the shared timeline", async ({ page }) => {
   const external: string[] = [], errors: string[] = [];

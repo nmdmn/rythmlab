@@ -1,7 +1,8 @@
 import { expect, test } from "./browser";
 import { checkDrumWorkflow } from "./drum-workflow";
 import { Buffer } from "node:buffer";
-import { defaults, resize } from "../src/domain/model";
+import { resize } from "../src/domain/model";
+import { fourLayerFixture } from "./four-layer-fixture";
 import { storageKey } from "../src/ui/persistence";
 
 test("drum selectors persist exact mapped parts and download one combined track", async ({ page }) => {
@@ -13,7 +14,7 @@ test("bad drum imports preserve current state; older v2 projects stay melodic", 
   await page.getByLabel("Steps", { exact: true }).fill("7");
   await page.getByLabel("Steps", { exact: true }).press("Tab");
   const before = await page.evaluate((key) => localStorage.getItem(key), storageKey);
-  const project = defaults();
+  const project = fourLayerFixture();
   const file = (text: string) => ({ name: "project.json", mimeType: "application/json", buffer: Buffer.from(text) });
   for (const patch of [{ kind: "unknown" }, { kind: "drum", drumPart: "choke" }, { kind: "drum", drumPart: null },
     { kind: "drum", drumPart: undefined }]) {

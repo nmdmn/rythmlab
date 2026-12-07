@@ -14,7 +14,6 @@ export async function checkSequenceReset(page: Page): Promise<void> {
   await page.getByLabel("Preview key", { exact: true }).selectOption("4");
   await page.getByLabel("Preview mode", { exact: true }).selectOption("Phrygian");
   await page.getByLabel("Preview octave", { exact: true }).selectOption("5");
-  await page.getByRole("button", { name: "Select Kick", exact: true }).click();
   await page.getByLabel("Layer type", { exact: true }).selectOption("drum");
   await page.locator("summary").click();
   await page.getByLabel("Master volume", { exact: true }).fill("0.35");
@@ -30,7 +29,7 @@ export async function checkSequenceReset(page: Page): Promise<void> {
     await dialog.dismiss();
   });
   await page.getByRole("button", { name: "Reset sequence", exact: true }).click();
-  await expect(page.locator(".layer-ring")).toHaveCount(4);
+  await expect(page.locator(".layer-ring")).toHaveCount(2);
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(before);
   await page.getByRole("button", { name: "▶ Play", exact: true }).click();
   await expect(page.locator("#transport-status")).toContainText("Playing");
@@ -69,7 +68,7 @@ export async function checkSequenceReset(page: Page): Promise<void> {
   await expect(page.locator(".grid-cell")).toHaveCount(7);
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Reset defaults", exact: true }).click();
-  await expect(page.locator(".layer-ring")).toHaveCount(4);
-  await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("16");
+  await expect(page.locator(".layer-ring")).toHaveCount(2);
+  await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("20");
   await expect(page.getByLabel("BPM", { exact: true })).toHaveValue("84");
 }

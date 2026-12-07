@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { activeLayers, addLayer, defaults, removeLayer, resetSequence, resize, updateLayer, validateProject } from "../src/domain/model";
+import { activeLayers, addLayer, removeLayer, resetSequence, resize, updateLayer, validateProject } from "../src/domain/model";
+import { fourLayerFixture } from "./four-layer-fixture";
 import { actualPattern, fitBars, pattern, toggleCell } from "../src/domain/rhythm";
 import { frequency, modes, pitches } from "../src/domain/scale";
 import { eventGenerator, finiteEvents } from "../src/domain/timeline";
@@ -16,7 +17,7 @@ describe("Euclidean domain", () => {
     }
   });
   it("normalizes shared N atomically without resurrecting overrides", () => {
-    const p = defaults(), id = p.layers[0]!.id;
+    const p = fourLayerFixture(), id = p.layers[0]!.id;
     const edited = updateLayer(p, id, { hits: 15, rotation: 15, overrides: { 15: true, 2: false } });
     const small = resize(edited, 7);
     expect(small.layers[0]).toMatchObject({ hits: 7, rotation: 1, overrides: { 2: false } });
@@ -26,7 +27,7 @@ describe("Euclidean domain", () => {
     expect(fitBars(16, 4)).toBe(1);
   });
   it("keeps stable IDs, absolute overrides and independent copies", () => {
-    let p = defaults();
+    let p = fourLayerFixture();
     const original = p.layers[0]!;
     const kickId = p.layers[1]!.id;
     p = toggleCell(p, original.id, 0);
@@ -40,7 +41,7 @@ describe("Euclidean domain", () => {
     expect(p.layers.at(-1)!.overrides).toEqual({ 0: false });
   });
   it("uses mute-wins solo rules, preserving cycle length and pitch positions", () => {
-    let p = defaults();
+    let p = fourLayerFixture();
     p = updateLayer(p, p.layers[0]!.id, { mute: true, solo: true });
     expect(activeLayers(p)).toHaveLength(0);
     p = updateLayer(p, p.layers[1]!.id, { solo: true, hits: 16 });
@@ -55,7 +56,7 @@ describe("Euclidean domain", () => {
     expect(frequency(69)).toBe(440);
   });
   it("accents actual hits including overrides, resets accent ordinal each cycle", () => {
-    let p = defaults();
+    let p = fourLayerFixture();
     const id = p.layers[0]!.id;
     p = validateProject({ ...p, steps: 4, layers: [{ ...p.layers[0], hits: 4, rotation: 0, accent: 2, velocity: 120, overrides: { 1: false } }] });
     const generate = eventGenerator(p);
@@ -63,14 +64,14 @@ describe("Euclidean domain", () => {
     expect([...finiteEvents(p, 5)].every((e) => e.layerId === id)).toBe(true);
   });
   it("rejects malformed, duplicate-ID and legacy state; accepts zero layers", () => {
-    const p = defaults();
+    const p = fourLayerFixture();
     for (const patch of [{ version: 1 }, { steps: 0 }, { bpm: NaN }, { mode: "__proto__" }, { layers: [p.layers[0], p.layers[0]] },
       { layers: [{ ...p.layers[0], steps: 7 }] }, { layers: [{ ...p.layers[0], overrides: { "-1": true } }] }])
       expect(() => validateProject({ ...p, ...patch })).toThrow();
     expect(validateProject({ ...p, layers: [] }).layers).toEqual([]);
   });
   it("resets all layers and timing immutably, preserving every other global setting", () => {
-    let project = validateProject({ ...resize(defaults(), 7), bpm: 137, subdivision: 8,
+    let project = validateProject({ ...resize(fourLayerFixture(), 7), bpm: 137, subdivision: 8,
       root: 4, octave: 5, mode: "Phrygian", volume: 0.35, duration: 65,
       metronome: true, metronomeVolume: 0.2, bars: 3 });
     project = updateLayer(project, project.layers[0]!.id, { kind: "drum", drumPart: "bell" });

@@ -6,6 +6,7 @@ import { expect } from "./browser";
 import { validateProject } from "../src/domain/model";
 import { finiteEvents } from "../src/domain/timeline";
 import { storageKey } from "../src/ui/persistence";
+import { openFourLayerFixture } from "./four-layer-fixture";
 
 const trackName = (track: MidiEvent[]) => {
   const event = track.find((event) => event.type === "trackName");
@@ -18,7 +19,7 @@ async function downloadMidi(page: Page) {
 }
 /** The same UI/download scenario runs against source dev and built production assets. */
 export async function checkDrumWorkflow(page: Page): Promise<void> {
-  await page.goto("/");
+  await openFourLayerFixture(page);
   await expect(page.getByLabel("Layer type", { exact: true })).toHaveValue("melodic");
   await page.getByRole("button", { name: "Select Kick", exact: true }).click();
   await page.getByLabel("Layer type", { exact: true }).selectOption("drum");

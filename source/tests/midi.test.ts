@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseMidi, type MidiEvent } from "midi-file";
-import { addLayer, defaults, resize, updateLayer, validateProject } from "../src/domain/model";
+import { addLayer, resize, updateLayer, validateProject } from "../src/domain/model";
+import { fourLayerFixture } from "./four-layer-fixture";
 import { finiteEvents } from "../src/domain/timeline";
 import { exportMidi, vlq } from "../src/midi/export";
 
@@ -10,7 +11,7 @@ const absolute = (events: MidiEvent[]) => {
 };
 describe("independently decoded SMF", () => {
   it("encodes conductor, Unicode names, channels, note extremes and exact ends", () => {
-    const p = defaults();
+    const p = fourLayerFixture();
     p.layers = [{ ...p.layers[0]!, name: "ギター É", note: 0, channel: 16 },
       { ...p.layers[1]!, note: 127, channel: 1 }];
     const midi = parseMidi(exportMidi(p));
@@ -25,7 +26,7 @@ describe("independently decoded SMF", () => {
     for (const events of midi.tracks) expect(absolute(events).at(-1)).toMatchObject({ type: "endOfTrack", tick: p.bars * 1920 });
   });
   it("matches the common timeline with triplets, N=7, overrides, accents and 100% gates", () => {
-    let p = resize(defaults(), 7);
+    let p = resize(fourLayerFixture(), 7);
     p = validateProject({ ...p, bars: 7, subdivision: 6, layers: [{ ...p.layers[0], gate: 100, accent: 2, overrides: { 0: false, 1: true } }] });
     const bytes = exportMidi(p), parsed = parseMidi(bytes);
     const events = absolute(parsed.tracks[1]!);
@@ -44,7 +45,7 @@ describe("independently decoded SMF", () => {
     expect(exportMidi({ ...p, root: 11, mode: "Locrian", octave: 5 })).toEqual(bytes);
   });
   it("blocks colliding active mappings and zero selection, preserves silent named tracks", () => {
-    let p = defaults();
+    let p = fourLayerFixture();
     p = updateLayer(p, p.layers[1]!.id, { note: 28, channel: 1 });
     expect(() => exportMidi(p)).toThrow("Duplicate MIDI mapping");
     p = updateLayer(p, p.layers[1]!.id, { mute: true });
@@ -55,7 +56,7 @@ describe("independently decoded SMF", () => {
     expect(() => exportMidi({ ...p, bars: 513 })).toThrow();
   });
   it("exports maximum 512 bars / 32 layers without stack argument overflow", () => {
-    let p = defaults();
+    let p = fourLayerFixture();
     while (p.layers.length < 32) p = addLayer(p);
     p = validateProject({ ...p, bars: 512, subdivision: 8, steps: 64,
       layers: p.layers.map((l, i) => ({ ...l, hits: 64, note: i, channel: 1 })) });

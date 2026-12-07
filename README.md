@@ -154,6 +154,15 @@ no hidden background playback. Perceptual sound acceptance remains unverified.
 
 ## Using the lab
 
+New projects contain only **Melodic 5** and **Melodic 4**: five and four evenly
+spaced hits over a shared **20-step** cycle, an exact **5:4 cross-rhythm** (not 5/4
+meter). Both export C4/MIDI 60 on separate channels 1 and 2; preview pitches follow
+the selected scale. The original four factory layers are removed. Saved/imported
+projects are unchanged; use **Reset defaults** to replace an existing setup.
+Tempo remains 84 BPM at 1/16 notes. **Fit cycle** selects five bars in 4/4, containing
+four complete cycles (20 versus 16 hits); the default fixed eight-bar export can
+end partway through a cycle.
+
 1. Choose global BPM, subdivision and **Steps** (1–64). Every layer shares this N-step
    cycle, including empty/muted layers; a cycle does not reset at bar boundaries.
 2. Select a layer in the legend. Adjust hits/rotation, velocity, accents and gate.
