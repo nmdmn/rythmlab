@@ -14,7 +14,14 @@ Phase schema and gates: [planning rules](_shared/planning.md).
 - Constraints: implementation in `source/`; confirmed strict TypeScript/Vite/vanilla DOM/CSS/native Web Audio,
   Vitest and later Playwright Chromium; Node 24.17.0/npm 11.13.0. MIT retained. Localhost only. Preserve template workflows.
 
-**Integration mode:** `operator-controlled` (operator confirmed 2026-12-07).
+**Integration mode:** `guarded-automatic` (operator explicitly opted in 2026-12-07
+after Phase 0 acceptance). The same session is assigned Phases 1–5 sequentially,
+each starting only after its predecessor is integrated. Routine acceptance review
+is delegated to this session; record a model verdict in `plan/check.md`. Preserve
+technical checks, integration locking and main protection. Listening/actual DAW
+verification remain release evidence, not something an automated review can invent.
+Operator additionally requires an annotated `phase-<id>` tag on `dev` after each
+finished phase's integration and handoff commit; never overwrite existing tags.
 
 ## Phase summary
 
@@ -35,9 +42,9 @@ later phases remain unassigned and blocked on integrated predecessors.
 
 ## Next milestone
 
-Phase 0 is accepted and Ready to merge. Integration requires separate operator
-authorization and combined-result validation; Phase 1 is not assigned. The draft roadmap
-is not evidence of later implementation.
+Integrate Phase 0 with full validation, then execute the assigned roadmap sequentially
+using guarded automatic integration. Stop for genuine failures or unavailable required
+release evidence; no approval prompts or promotion to main.
 
 ## Template provenance
 

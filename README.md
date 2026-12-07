@@ -106,9 +106,10 @@ clock and resources, independently of visual updates.
 ## Workflow and license
 
 Start at [AGENTS.md](AGENTS.md). Work is phase-assigned, isolated and sequential.
-Integration is **operator-controlled**: no automatic merge, next phase or promotion
-to `main`. The primary checkout remains at the supplied baseline until the operator
-chooses otherwise; current Phase 0 work lives in its recorded feature worktree.
+Integration is **guarded-automatic**, explicitly authorized after Phase 0 acceptance.
+The same session continues assigned phases sequentially, with recorded technical and
+model review checks. No promotion to `main` is authorized. The primary checkout remains
+at the supplied baseline; work and integration use the recorded owned worktree.
 
 [MIT license](LICENSE), copyright © 2026 Ádám Faragó, confirmed for this project.
 The bundled documentation checker retains its separate

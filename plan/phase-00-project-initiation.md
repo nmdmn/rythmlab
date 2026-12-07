@@ -42,7 +42,7 @@ phases, and an isolated agent workspace with verified Git history.
 | D-00-04 | Repository state and initial committed baseline | No repository or parent repository existed. Authorized `git init -b main`; explicit 36-file supplied baseline committed as `f8898a39b913082adb12d22b029e51a97dc575be`; `dev` created from it | No |
 | D-00-05 | Unique workspace ID, exclusive phase ownership and workspace location | `session-20261207-db0a` owns Phase 0 on `feature/project-initiation` in the worktree above; session `ses_db0a77eb5ffeQi0UgTyKq4dZEP`; title `session-20261207-db0a@Euclidean Rhythm Lab` | No |
 | D-00-06 | License, attribution, copyright years and distribution expectations | Operator confirmed existing MIT, Ádám Faragó 2026; unchanged supplied current-year notice; preserve Jake Van Clief 2026 MIT tool notice. No remote publication or distribution in Phase 0 | No |
-| D-00-07 | Integration mode and authorization | Operator confirmed `operator-controlled`; no automatic merge, main promotion or later-phase execution | No |
+| D-00-07 | Integration mode and authorization | Initially operator-controlled; operator subsequently explicitly enabled guarded-automatic integration, delegated routine acceptance review and assigned sequential continuation through Phase 5 on 2026-12-07. Main remains operator-only | No |
 
 ## 4. Deliverables
 
@@ -155,3 +155,8 @@ and record its tested commit and `dev` baseline as required by
   verify integrated commit and publish Merged into dev afterward. Do not start Phase 1.
 - Cleanup: Owned feature and worktree retained; no integration lock created. Both
   owned validation servers stopped and ports verified free; no unrelated process touched.
+
+Subsequent authorization (2026-12-07): operator requested automatic dev integration
+without further acceptance prompts and assigned continuation through the roadmap.
+This supersedes the pending-authorization handoff above, not historical evidence.
+Next: guarded Phase 0 integration, then Phase 1 in the same owned workspace.
