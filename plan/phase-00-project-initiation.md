@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 0 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/project-initiation |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -161,3 +161,10 @@ Subsequent authorization (2026-12-07): operator requested automatic dev integrat
 without further acceptance prompts and assigned continuation through the roadmap.
 This supersedes the pending-authorization handoff above, not historical evidence.
 Next: guarded Phase 0 integration, then Phase 1 in the same owned workspace.
+
+Integration completed: dev fast-forwarded to `972f4dd1c051e4e20a8b8236802db0a5a671bc14`
+after full combined validation at `0e74c12` and metadata-only evidence publication.
+Main remains `f8898a3`. Publish this handoff, annotate `P0` on the resulting dev
+commit, detach, delete only the merged owned feature and release the owned lock.
+Next assigned task: Phase 1 verifies committed dev and starts T-01-01. Previous
+pending-authorization handoff paragraphs are historical and superseded.

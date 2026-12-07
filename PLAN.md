@@ -20,14 +20,15 @@ each starting only after its predecessor is integrated. Routine acceptance revie
 is delegated to this session; record a model verdict in `plan/check.md`. Preserve
 technical checks, integration locking and main protection. Listening/actual DAW
 verification remain release evidence, not something an automated review can invent.
-Operator additionally requires an annotated `phase-<id>` tag on `dev` after each
-finished phase's integration and handoff commit; never overwrite existing tags.
+Operator additionally requires an annotated `P0`, `P1`, etc. tag on `dev` after each
+finished phase's integration and handoff commit, with a couple of descriptive
+sentences about the phase; never overwrite existing tags.
 
 ## Phase summary
 
 | Phase | Details | Dependencies | Status | Agent / branch | Verified progress | Next task | Blockers |
 |---|---|---|---|---|---|---|---|
-| 0 — Project initiation | [Phase 0](plan/phase-00-project-initiation.md) | None | Ready to merge | session-20261207-db0a / feature/project-initiation | Foundation 978bea9 validated; operator accepted Phase 0 | Operator authorizes integration if desired | None; documented dev-only audit limitation |
+| 0 — Project initiation | [Phase 0](plan/phase-00-project-initiation.md) | None | Merged into dev | session-20261207-db0a / feature/project-initiation | Integrated 972f4dd; full validation and operator acceptance recorded | Assigned Phase 1 verifies dev and starts | None; documented dev-only audit limitation |
 | 1 — Rhythm domain | [Phase 1](plan/phase-01-rhythm-domain.md) | 0 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
 | 2 — Audio engine and sound diagnosis | [Phase 2](plan/phase-02-audio-engine.md) | 1 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
