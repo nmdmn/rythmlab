@@ -1,0 +1,346 @@
+import { Transport } from "../audio/transport";
+import { activeLayers, addLayer, defaults, removeLayer, resize, subdivisions, updateLayer,
+  validateProject, type Layer, type Project } from "../domain/model";
+import { actualPattern, fitBars, toggleCell } from "../domain/rhythm";
+import { modes, noteNames, pitchLabel, pitches } from "../domain/scale";
+import { downloadMidi } from "../midi/export";
+import { downloadProject, importLimit, loadProject, parseProject, saveProject } from "./persistence";
+
+const palette = ["#92efc7", "#e7b66c", "#b9a2ff", "#83c9ff", "#f495ab", "#d4e784"];
+const color = (id: string): string => {
+  let hash = 0;
+  for (const c of id) hash = ((hash * 31 + c.charCodeAt(0)) >>> 0);
+  return palette[hash % palette.length]!;
+};
+const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] => {
+  const node = document.createElement(tag); node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+  return node;
+}
+export function mountApp(root: HTMLElement): () => void {
+  let loaded: ReturnType<typeof loadProject>;
+  try { loaded = loadProject(localStorage); }
+  catch { loaded = { project: defaults(), warning: "Local storage unavailable. Export JSON to keep your work." }; }
+  let project = loaded.project;
+  let selected = project.layers[0]?.id ?? "";
+  let zoom = 1;
+  let playhead: SVGLineElement | undefined, centerText: SVGTextElement | undefined;
+  let center = 0, currentCell = 0, absoluteStep = 0;
+  let disposed = false;
+  root.innerHTML = `
+    <header class="masthead">
+      <div><p class="eyebrow">POLYRHYTHMIC STUDIES / LOCAL INSTRUMENT</p><h1>Euclidean Rhythm Lab<span class="version">01</span></h1></div>
+      <div class="local-badge"><span></span> LOCAL · NO CLOUD</div>
+    </header>
+    <section class="transport-panel" aria-label="Transport and global settings">
+      <div class="transport-top"><div class="transport-buttons"><button id="play" class="primary" type="button" aria-pressed="false">▶ Play</button><button id="stop" type="button">■ Stop</button></div>
+        <p id="transport-status" role="status">Stopped · step zero.</p><span class="meter-badge">4 / 4</span></div>
+      <div id="global-controls" class="control-strip"></div>
+      <details class="sound-options"><summary>Sound &amp; export settings</summary><div id="sound-controls" class="control-strip"></div></details>
+    </section>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <div class="workspace">
+      <section class="wheel-panel panel" aria-labelledby="wheel-title">
+        <div class="panel-heading"><div><p class="eyebrow">01 / SHARED CYCLE</p><h2 id="wheel-title">One cycle. Every layer.</h2></div><p id="cycle-stats" class="stats"></p></div>
+        <div class="wheel-tools"><label>Inspection zoom <input id="zoom" type="range" min="1" max="5" step="0.25" value="1" aria-label="Inspection zoom"></label><button id="overview-button" type="button" class="quiet">Full wheel</button></div>
+        <div class="wheel-scroll" tabindex="0" aria-label="Scrollable wheel inspection"><div id="wheel"></div></div>
+        <div class="wheel-foot"><p>Filled = hit · hollow = rest · dashed outline = manual override<br>All rings share the same step count. Click a marker to edit.</p><div class="overview"><canvas id="overview" width="100" height="100" aria-label="Noninteractive full-wheel overview"></canvas><span>OVERVIEW</span></div></div>
+        <div id="empty-wheel"></div>
+      </section>
+      <aside class="inspector panel" aria-label="Layers and selected layer">
+        <div class="panel-heading"><div><p class="eyebrow">02 / LAYERS</p><h2>Voices &amp; patterns</h2></div><button id="add-layer" type="button">+ Add layer</button></div>
+        <div id="layer-list" class="layer-list"></div><div id="layer-controls"></div>
+      </aside>
+    </div>
+    <section class="panel grid-panel" aria-labelledby="grid-title">
+      <div class="panel-heading"><div><p class="eyebrow">03 / ABSOLUTE STEP OVERRIDES</p><h2 id="grid-title">Shared step grid</h2></div><p class="hint">Arrow keys navigate · Enter / Space toggles</p></div>
+      <div id="grid" class="grid-scroll"></div>
+    </section>
+    <footer class="project-bar"><div><strong>Keep the experiment.</strong><span>Saved locally on edit. JSON carries the whole project.</span></div><div class="project-actions"><button id="save-json" type="button">Export JSON</button><label class="file-button">Import JSON<input id="import-json" type="file" accept=".json,application/json" aria-label="Import JSON"></label><button id="reset" type="button" class="quiet">Reset defaults</button></div></footer>
+    <p class="disclaimer">Preview: tonal clicks in the selected scale. MIDI: your independent note/channel mappings. No instrument samples, background playback or network services.</p>
+  `;
+  const find = <T extends HTMLElement = HTMLElement>(selector: string): T => {
+    const node = root.querySelector<T>(selector);
+    if (!node) throw new Error(`Missing interface region ${selector}`);
+    return node;
+  };
+  const notice = (message: string, error = false): void => {
+    const node = find("#notice"); node.textContent = message;
+    node.classList.toggle("error", error); node.hidden = !message;
+  };
+  const transport = new Transport({
+    status: (state, message) => {
+      find("#transport-status").textContent = message;
+      find("#play").setAttribute("aria-pressed", String(state !== "stopped"));
+      root.classList.toggle("is-playing", state === "playing");
+    },
+    step: (cell, step) => updatePlayhead(cell, step),
+  });
+  function safely(action: () => void): void {
+    try { action(); } catch (error) { notice(error instanceof Error ? error.message : String(error), true); }
+  }
+  function change(next: Project): void {
+    const validated = validateProject(next);
+    const wasPlaying = transport.diagnostics.status !== "stopped";
+    transport.stop();
+    project = validated;
+    if (!project.layers.some((l) => l.id === selected)) selected = project.layers[0]?.id ?? "";
+    let warning = "";
+    try { saveProject(localStorage, project); } catch { warning = "Local save failed. Export JSON to keep this project."; }
+    render();
+    notice([wasPlaying ? "Playback stopped and reset to step zero because settings changed." : "", warning].filter(Boolean).join(" "), !!warning);
+  }
+  function button(text: string, action: () => void, className = ""): HTMLButtonElement {
+    const node = element("button", className, text); node.type = "button";
+    node.addEventListener("click", () => safely(action)); return node;
+  }
+  function numberControl(label: string, value: number, min: number, max: number,
+    action: (value: number) => void, step = 1): HTMLLabelElement {
+    const wrapper = element("label", "control");
+    wrapper.append(element("span", "", label));
+    const input = element("input"); input.type = "number"; input.value = String(value);
+    input.min = String(min); input.max = String(max); input.step = String(step);
+    input.setAttribute("aria-label", label); input.dataset.key = label;
+    input.addEventListener("change", () => {
+      if (!input.reportValidity()) { input.value = String(value); return; }
+      safely(() => action(Number(input.value)));
+    });
+    wrapper.append(input); return wrapper;
+  }
+  function selectControl(label: string, value: string, values: readonly (readonly [string, string])[],
+    action: (value: string) => void): HTMLLabelElement {
+    const wrapper = element("label", "control"); wrapper.append(element("span", "", label));
+    const select = element("select"); select.setAttribute("aria-label", label); select.dataset.key = label;
+    for (const [key, text] of values) { const option = element("option", "", text); option.value = key; select.append(option); }
+    select.value = value; select.addEventListener("change", () => safely(() => action(select.value)));
+    wrapper.append(select); return wrapper;
+  }
+  function toggle(label: string, pressed: boolean, action: () => void): HTMLButtonElement {
+    const node = button(label, action, `toggle${pressed ? " engaged" : ""}`);
+    node.setAttribute("aria-pressed", String(pressed)); node.dataset.key = label; return node;
+  }
+  function globals(): void {
+    find("#global-controls").replaceChildren(
+      numberControl("BPM", project.bpm, 20, 300, (bpm) => change({ ...project, bpm })),
+      selectControl("Subdivision", String(project.subdivision), subdivisions.map((d) => [String(d), ({ 2: "1/8", 3: "1/8 triplet", 4: "1/16", 6: "1/16 triplet", 8: "1/32" })[d]]),
+        (d) => change({ ...project, subdivision: Number(d) as Project["subdivision"] })),
+      numberControl("Steps", project.steps, 1, 64, (steps) => change(resize(project, steps))),
+      selectControl("Preview key", String(project.root), noteNames.map((name, i) => [String(i), name]),
+        (root) => change({ ...project, root: Number(root) })),
+      selectControl("Preview mode", project.mode, Object.keys(modes).map((mode) => [mode, mode === "Ionian" ? "Ionian (major)" : mode]),
+        (mode) => change({ ...project, mode: mode as Project["mode"] })),
+      selectControl("Preview octave", String(project.octave), [3, 4, 5].map((n) => [String(n), String(n)]),
+        (octave) => change({ ...project, octave: Number(octave) })),
+    );
+    find("#sound-controls").replaceChildren(
+      numberControl("Master volume", project.volume, 0, 1, (volume) => change({ ...project, volume }), 0.05),
+      numberControl("Click duration (ms)", project.duration, 10, 65, (duration) => change({ ...project, duration })),
+      toggle("Metronome", project.metronome, () => change({ ...project, metronome: !project.metronome })),
+      numberControl("Metronome volume", project.metronomeVolume, 0, 1, (metronomeVolume) => change({ ...project, metronomeVolume }), 0.05),
+      numberControl("Export bars", project.bars, 1, 512, (bars) => change({ ...project, bars })),
+      button(`Fit cycle · ${fitBars(project.steps, project.subdivision)} bars`, () => change({ ...project, bars: fitBars(project.steps, project.subdivision) })),
+      button("↓ Export MIDI", () => { downloadMidi(project); notice("MIDI exported using active layers and independent MIDI mappings."); }, "accent-button"),
+    );
+  }
+  function layerControls(layer: Layer | undefined): void {
+    const container = find("#layer-controls"); container.replaceChildren();
+    if (!layer) { container.append(element("p", "empty-message", "No layers. Add a voice to begin.")); return; }
+    const fieldset = element("fieldset", "layer-fields");
+    fieldset.append(element("legend", "", `Edit · ${layer.name}`));
+    const nameLabel = element("label", "control wide"); nameLabel.append(element("span", "", "Layer name"));
+    const name = element("input"); name.value = layer.name; name.maxLength = 120;
+    name.setAttribute("aria-label", "Layer name"); name.dataset.key = "Layer name";
+    name.addEventListener("change", () => safely(() => change(updateLayer(project, layer.id, { name: name.value }))));
+    nameLabel.append(name); fieldset.append(nameLabel);
+    const update = (patch: Partial<Layer>) => change(updateLayer(project, layer.id, patch));
+    for (const [label, key, min, max] of [
+      ["Hits", "hits", 0, project.steps], ["Rotation", "rotation", 0, project.steps - 1],
+      ["MIDI note", "note", 0, 127], ["MIDI channel", "channel", 1, 16],
+      ["Velocity", "velocity", 1, 127], ["Accent every", "accent", 0, 64], ["Gate (%)", "gate", 1, 100],
+    ] as const) fieldset.append(numberControl(label, layer[key], min, max, (value) => update({ [key]: value })));
+    const assigned = pitches(project.root, project.octave, project.mode, project.layers.length)[project.layers.indexOf(layer)]!;
+    const preview = element("p", "pitch-info wide", `Preview pitch ${pitchLabel(assigned)} · MIDI ${assigned}. Export note ${layer.note} is independent.`);
+    const counts = element("p", "hint wide", `Generated ${layer.hits} · actual ${actualPattern(layer, project.steps).filter(Boolean).length} hits. Accent 0 = off; otherwise every A-th actual hit from the first.`);
+    fieldset.append(preview, counts);
+    const actions = element("div", "layer-actions wide");
+    actions.append(toggle("Mute", layer.mute, () => update({ mute: !layer.mute })),
+      toggle("Solo", layer.solo, () => update({ solo: !layer.solo })),
+      button("Duplicate layer", () => { const next = addLayer(project, layer.id); selected = next.layers.at(-1)!.id; change(next); }),
+      button("Reset overrides", () => update({ overrides: {} })),
+      button("Remove layer", () => change(removeLayer(project, layer.id)), "danger"));
+    container.append(fieldset, actions);
+  }
+  function layers(): void {
+    const list = find("#layer-list"); list.replaceChildren();
+    const active = new Set(activeLayers(project).map((l) => l.id));
+    const assigned = pitches(project.root, project.octave, project.mode, project.layers.length);
+    project.layers.forEach((layer, i) => {
+      const state = layer.mute ? "muted" : active.has(layer.id) ? "active" : "not soloed";
+      const node = button("", () => { selected = layer.id; render(); }, `layer-card${layer.id === selected ? " selected" : ""}`);
+      node.dataset.key = `select-${layer.id}`; node.style.setProperty("--layer-color", color(layer.id));
+      node.setAttribute("aria-label", `Select ${layer.name}`); node.setAttribute("aria-pressed", String(layer.id === selected));
+      node.append(element("span", "swatch", String(i + 1)), element("strong", "", layer.name),
+        element("span", "layer-summary", `${layer.hits} → ${actualPattern(layer, project.steps).filter(Boolean).length} hits · ${pitchLabel(assigned[i]!)} · ${state}`));
+      list.append(node);
+    });
+    layerControls(project.layers.find((l) => l.id === selected));
+    const add = find<HTMLButtonElement>("#add-layer"); add.disabled = project.layers.length >= 32;
+  }
+  function wheel(): void {
+    const host = find("#wheel"); host.replaceChildren();
+    const inner = Math.max(90, project.steps * 3.5);
+    const outer = inner + Math.max(0, project.layers.length - 1) * 28;
+    center = outer + 45;
+    const size = center * 2;
+    const wheelSvg = svg("svg", { viewBox: `0 0 ${size} ${size}`, role: "group", "aria-label": "Shared circular sequencer" });
+    wheelSvg.classList.add("shared-wheel");
+    const active = new Set(activeLayers(project).map((l) => l.id));
+    for (let i = 0; i < project.steps; i++) {
+      const angle = 2 * Math.PI * i / project.steps - Math.PI / 2;
+      wheelSvg.append(svg("line", { x1: center + Math.cos(angle) * (inner - 25), y1: center + Math.sin(angle) * (inner - 25),
+        x2: center + Math.cos(angle) * (outer + 17), y2: center + Math.sin(angle) * (outer + 17), class: "spoke", "data-spoke": i }));
+      const label = svg("text", { x: center + Math.cos(angle) * (outer + 30), y: center + Math.sin(angle) * (outer + 30) + 4,
+        class: "step-number", "text-anchor": "middle" });
+      label.textContent = String(i + 1); wheelSvg.append(label);
+    }
+    project.layers.forEach((layer, index) => {
+      const radius = inner + index * 28, hits = actualPattern(layer, project.steps);
+      const ring = svg("g", { class: `layer-ring${active.has(layer.id) ? "" : " inactive"}${layer.id === selected ? " selected-ring" : ""}`, "data-layer": layer.id });
+      ring.style.setProperty("--layer-color", color(layer.id));
+      ring.append(svg("circle", { cx: center, cy: center, r: radius, class: "ring-guide" }));
+      hits.forEach((hit, cell) => {
+        const angle = 2 * Math.PI * cell / project.steps - Math.PI / 2;
+        const marker = svg("circle", { cx: center + radius * Math.cos(angle), cy: center + radius * Math.sin(angle),
+          r: 7, class: `marker${hit ? " hit" : ""}${Object.hasOwn(layer.overrides, cell) ? " manual" : ""}`,
+          role: "button", tabindex: -1, "aria-label": `${layer.name}, step ${cell + 1}, ${hit ? "hit" : "rest"}`,
+          "aria-pressed": String(hit), "data-cell": cell, "data-layer": layer.id });
+        marker.addEventListener("click", () => safely(() => change(toggleCell(project, layer.id, cell))));
+        ring.append(marker);
+      });
+      wheelSvg.append(ring);
+    });
+    playhead = svg("line", { x1: center, y1: center - inner + 34, x2: center, y2: 22, class: "playhead", "pointer-events": "none" });
+    wheelSvg.append(playhead);
+    centerText = svg("text", { x: center, y: center + 3, "text-anchor": "middle", class: "center-step" });
+    wheelSvg.append(centerText);
+    const centerLabel = svg("text", { x: center, y: center + 24, "text-anchor": "middle", class: "center-label" });
+    centerLabel.textContent = "SHARED STEP"; wheelSvg.append(centerLabel);
+    host.append(wheelSvg); host.style.width = `${zoom * 100}%`;
+    find(".wheel-scroll").classList.toggle("inspecting", zoom > 1);
+    find("#empty-wheel").replaceChildren(...(project.layers.length ? [] : [button("+ Add the first layer", () => change(addLayer(project)), "primary")]));
+    const canvas = find<HTMLCanvasElement>("#overview"), context = canvas.getContext("2d");
+    if (context) {
+      context.clearRect(0, 0, 100, 100);
+      context.lineWidth = 0.6;
+      project.layers.forEach((layer, i) => {
+        const radius = (inner + i * 28) / center * 46;
+        context.strokeStyle = color(layer.id);
+        context.beginPath(); context.arc(50, 50, radius, 0, Math.PI * 2); context.stroke();
+        actualPattern(layer, project.steps).forEach((hit, cell) => {
+          if (!hit) return;
+          const angle = 2 * Math.PI * cell / project.steps - Math.PI / 2;
+          context.fillStyle = color(layer.id); context.beginPath();
+          context.arc(50 + Math.cos(angle) * radius, 50 + Math.sin(angle) * radius, 1, 0, Math.PI * 2); context.fill();
+        });
+      });
+    }
+  }
+  function grid(): void {
+    const table = element("table"); table.setAttribute("aria-label", "Shared step grid");
+    const head = element("thead"), headings = element("tr");
+    headings.append(element("th", "row-name", "Layer / step"));
+    for (let cell = 0; cell < project.steps; cell++) headings.append(element("th", "", String(cell + 1)));
+    head.append(headings); table.append(head);
+    const body = element("tbody"), active = new Set(activeLayers(project).map((l) => l.id));
+    project.layers.forEach((layer, row) => {
+      const tr = element("tr", `${active.has(layer.id) ? "" : "inactive"}${selected === layer.id ? " selected-row" : ""}`);
+      tr.dataset.layer = layer.id; tr.style.setProperty("--layer-color", color(layer.id));
+      const name = element("th", "row-name");
+      name.scope = "row"; name.append(button(`${row + 1}. ${layer.name}`, () => { selected = layer.id; render(); }));
+      tr.append(name);
+      actualPattern(layer, project.steps).forEach((hit, cell) => {
+        const td = element("td"), node = button(hit ? "●" : "·", () => change(toggleCell(project, layer.id, cell)),
+          `grid-cell${hit ? " hit" : ""}${Object.hasOwn(layer.overrides, cell) ? " manual" : ""}`);
+        node.setAttribute("aria-label", `${layer.name}, step ${cell + 1}, ${hit ? "hit" : "rest"}`);
+        node.setAttribute("aria-pressed", String(hit)); node.dataset.cell = String(cell);
+        node.dataset.key = `cell-${layer.id}-${cell}`; node.dataset.row = String(row);
+        node.tabIndex = row === 0 && cell === 0 ? 0 : -1;
+        node.addEventListener("keydown", (event) => {
+          let nextRow = row, nextCell = cell;
+          if (event.key === "ArrowRight") nextCell = (cell + 1) % project.steps;
+          else if (event.key === "ArrowLeft") nextCell = (cell + project.steps - 1) % project.steps;
+          else if (event.key === "ArrowDown") nextRow = (row + 1) % project.layers.length;
+          else if (event.key === "ArrowUp") nextRow = (row + project.layers.length - 1) % project.layers.length;
+          else if (event.key === "Home") nextCell = 0;
+          else if (event.key === "End") nextCell = project.steps - 1;
+          else return;
+          event.preventDefault();
+          const target = table.querySelector<HTMLButtonElement>(`button[data-row="${nextRow}"][data-cell="${nextCell}"]`);
+          if (target) { node.tabIndex = -1; target.tabIndex = 0; target.focus(); }
+        });
+        td.append(node); tr.append(td);
+      });
+      body.append(tr);
+    });
+    table.append(body); find("#grid").replaceChildren(table);
+  }
+  function updatePlayhead(cell: number, step: number): void {
+    currentCell = cell; absoluteStep = step;
+    if (!playhead || !centerText) return;
+    playhead.setAttribute("transform", `rotate(${cell * 360 / project.steps} ${center} ${center})`);
+    centerText.textContent = `${cell + 1} / ${project.steps}`;
+    for (const node of root.querySelectorAll(".is-current")) node.classList.remove("is-current");
+    for (const node of root.querySelectorAll(`[data-cell="${cell}"]`)) node.classList.add("is-current");
+    for (const node of root.querySelectorAll<SVGLineElement>("[data-spoke]"))
+      node.classList.toggle("beat", (step - cell + Number(node.dataset.spoke)) % project.subdivision === 0);
+  }
+  function render(): void {
+    const focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.key : undefined;
+    globals(); layers(); wheel(); grid(); updatePlayhead(currentCell, absoluteStep);
+    const assigned = pitches(project.root, project.octave, project.mode, project.layers.length);
+    find("#cycle-stats").textContent = `${project.steps} steps · ${activeLayers(project).length}/${project.layers.length} active · fits ${fitBars(project.steps, project.subdivision)} bars${new Set(assigned).size < assigned.length ? " · preview pitches repeat" : ""}`;
+    if (focus) {
+      const target = Array.from(root.querySelectorAll<HTMLElement>("[data-key]")).find((node) => node.dataset.key === focus);
+      if (target?.classList.contains("grid-cell")) {
+        for (const cell of root.querySelectorAll<HTMLButtonElement>(".grid-cell")) cell.tabIndex = -1;
+        target.tabIndex = 0;
+      }
+      target?.focus({ preventScroll: true });
+    }
+  }
+  find("#play").addEventListener("click", () => { notice(""); void transport.start(project); });
+  find("#stop").addEventListener("click", () => transport.stop());
+  find("#add-layer").addEventListener("click", () => safely(() => {
+    const next = addLayer(project); selected = next.layers.at(-1)!.id; change(next);
+  }));
+  find<HTMLInputElement>("#zoom").addEventListener("input", (event) => {
+    zoom = Number((event.target as HTMLInputElement).value); find("#wheel").style.width = `${zoom * 100}%`;
+    find(".wheel-scroll").classList.toggle("inspecting", zoom > 1);
+  });
+  find("#overview-button").addEventListener("click", () => {
+    zoom = 1; find<HTMLInputElement>("#zoom").value = "1"; find("#wheel").style.width = "100%";
+    find(".wheel-scroll").classList.remove("inspecting");
+    find(".wheel-scroll").scrollTo({ left: 0, top: 0 });
+  });
+  find("#save-json").addEventListener("click", () => safely(() => downloadProject(project)));
+  find<HTMLInputElement>("#import-json").addEventListener("change", (event) => {
+    const input = event.target as HTMLInputElement, file = input.files?.[0];
+    if (!file) return;
+    if (file.size > importLimit) { notice("Project exceeds the 1 MiB import limit.", true); input.value = ""; return; }
+    void file.text().then((text) => {
+      if (disposed) return;
+      safely(() => { const parsed = parseProject(text); change(parsed); notice("Project imported and saved locally."); });
+    }).catch(() => notice("Project file could not be read; current project is unchanged.", true)).finally(() => { input.value = ""; });
+  });
+  find("#reset").addEventListener("click", () => {
+    if (window.confirm("Reset this project to defaults? Export JSON first if you want to keep it."))
+      safely(() => change(defaults()));
+  });
+  render(); notice(loaded.warning, !!loaded.warning);
+  return () => { disposed = true; void transport.dispose(); };
+}

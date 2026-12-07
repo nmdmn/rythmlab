@@ -46,7 +46,9 @@ to a script or model, it must write `check.md` beside the output, beginning with
 ## Current deployment
 
 Euclidean Rhythm Lab has a drafted project roadmap and [product contract](plan/product-spec.md).
-Phase 0 is assigned to `session-20261207-db0a`; decisions are confirmed and a minimal
-foundation is accepted and Ready to merge on `feature/project-initiation`. Consult PLAN and Phase 0
-for current evidence and the review gate; later product features are not implemented.
+Phases 0–3 are integrated and tagged; Phase 4 implements the local wheel/grid,
+controls and persistence in the same owned workspace. Consult PLAN and the assigned
+phase for current evidence. Guarded automatic integration and sequential continuation
+are explicitly authorized; routine review is delegated. Actual listening and DAW
+import remain Phase 5 release evidence, never assumed from automated checks.
 Template conversion evidence is historical in [the maintenance record](plan/template-maintenance.md).

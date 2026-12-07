@@ -2,13 +2,11 @@
 
 A local browser-based composition instrument for THALL/progressive metal: multiple
 Euclidean layers on a shared circular step grid, pitched clicks and DAW-ready MIDI.
-**Current implementation: domain, audio engine and MIDI encoder.** The page still shows
-the foundation notice; the validated shared-cycle model, Euclidean patterns, pitch
-assignment and common event timeline are implemented and tested independently.
-The audio clock and click synthesis are browser-tested but not yet wired to controls.
-Type 1 MIDI export is independently decoder-tested, including the maximum project.
-The wheel, controls and persistence are planned. See [PLAN](PLAN.md) and the
-[product contract](plan/product-spec.md).
+The local instrument is implemented: one concentric wheel and shared grid, independent
+layer hit/rotation patterns, scale-based click preview, multitrack MIDI export and
+validated local persistence. See [PLAN](PLAN.md) and the [product contract](plan/product-spec.md).
+Real listening and import into the operator's actual DAW remain release checks;
+synthetic audio and independent MIDI decoding do not replace them.
 
 ## Requirements and setup
 
@@ -55,8 +53,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm test` runs the foundation smoke fixture now; later phases add actual domain
-and audio tests. Documentation lint uses the existing root `.markdownlint.json`
+`npm test` runs domain, audio lifecycle, MIDI decoder and persistence fixtures.
+Documentation lint uses the existing root `.markdownlint.json`
 policy and includes the workspace contract, but excludes real checkouts and dependencies.
 
 From the checkout root:
@@ -71,6 +69,9 @@ Playwright was introduced in Phase 2 for real-browser OfflineAudioContext tests;
 Phase 4 extends it with interface scenarios. Browser installation requires network
 access once; downloaded browsers are cached outside the repository. Synthetic tests will not establish audio quality:
 operator listening and actual DAW import are required in later phases.
+The browser suite owns its local dev server; stop any manually running project server
+before running it. It runs one worker to avoid cross-tab output-device interruptions
+invalidating active-clock observations.
 
 At initiation, `npm audit` reports four low-severity advisories in the development-only
 Markdown linter chain (KaTeX / `GHSA-238p-pmpm-9mq7`). `npm audit --omit=dev` reports
@@ -80,16 +81,21 @@ not a claim that the project is security-certified.
 
 ## Configuration and troubleshooting
 
-No backend, accounts, credentials or environment variables are required. No runtime
-configuration is implemented yet. Future controls and persistence follow the product
-contract; no transport state is persisted. Web MIDI, samples, VST and full DAW features
-are excluded.
+No backend, accounts, credentials or environment variables are required. All settings
+are in the interface; `localStorage` key `euclidean-rhythm-lab` stores schema version 2
+on edit, never transport state. Web MIDI, samples, VST and full DAW features are excluded.
 
 - If setup rejects your engine, use the exact Node/npm versions above.
 - If a port is occupied, stop the conflicting process yourself; the project does not
   kill other processes or silently use a different port.
-- No sound or export controls are expected in Phase 0. The archived prototype is
-  reference only, not the application or evidence that the reported sound issue is fixed.
+- If audio is suspended/interrupted, return to the visible tab and press Play directly.
+  Start at low master volume and verify your output device. Errors appear in transport status.
+- If MIDI export reports duplicate mappings, give active layers distinct note/channel
+  pairs or mute one. Preview pitch is intentionally separate from MIDI export note.
+- Invalid saved data falls back visibly to safe defaults. Invalid/oversized imports leave
+  the current project unchanged; legacy independent-length projects are rejected, not converted.
+- If local storage is unavailable/full, export JSON to keep your work. The app has no cloud backup.
+- The archived prototype is reference only, not evidence that the reported sound issue is fixed.
 
 Audio policy: one lazy context resumes from a direct Play gesture. Scheduling uses
 the audio clock, 25ms polling / 100ms lookahead and a 50ms lead; missed steps are
@@ -97,10 +103,40 @@ skipped with a visible underrun report. Stop cancels pending starts, fades the o
 bus and releases voices. Tab hiding or audio interruption stops playback; there is
 no hidden background playback. Perceptual sound acceptance remains unverified.
 
+## Using the lab
+
+1. Choose global BPM, subdivision and **Steps** (1–64). Every layer shares this N-step
+   cycle, including empty/muted layers; a cycle does not reset at bar boundaries.
+2. Select a layer in the legend. Adjust hits/rotation, velocity, accents and gate.
+   The inspector distinguishes generated and actual hit counts. Click wheel markers or
+   grid cells to create absolute-cell overrides; **Reset overrides** restores generation.
+3. Use **Add layer**, **Duplicate layer** or **Remove layer** (0–32 layers). Mute wins;
+   when any layer is soloed, only unmuted soloed layers are active.
+4. Choose preview key/mode/octave. Play always restarts at step zero; Stop resets.
+   Musical/settings edits also stop/reset with a visible notice. Selection and zoom
+   do not stop playback. There is no pause/seek or hidden-background playback.
+5. Expand **Sound & export settings** for master/click/metronome controls, export
+   bars (1–512), **Fit cycle**, and MIDI download. MIDI uses each layer's independent
+   note/channel, not its scale-based preview pitch. It exports active layers only,
+   including named silent tracks, no metronome or instrument patches.
+6. Use **Export JSON** for backups and **Import JSON** for validated version-2 projects
+   up to 1 MiB. Reset requires confirmation. Export MIDI for your DAW/drum map separately.
+
+The wheel orders layers inner-to-outer and steps clockwise from twelve o'clock.
+Use inspection zoom/scroll at high densities; a noninteractive full-wheel canvas
+overview stays visible and **Full wheel** resets zoom. The grid offers equivalent
+keyboard editing: Tab into it, arrow keys/Home/End to navigate, Enter/Space to toggle.
+Filled/hollow markers and dashed override outlines distinguish states without color alone.
+
 ## Architecture and layout
 
-- `source/src/main.ts`, `app.ts`, `style.css`: minimal vanilla DOM/CSS entry and foundation notice.
-- `source/tests/foundation.test.ts`: Vitest smoke test.
+- `source/src/main.ts`, `style.css`, `ui/`: vanilla DOM/CSS entry, shared wheel/grid,
+  controls, accessible interactions and validated persistence.
+- `source/src/domain/`: pure shared-cycle model, patterns, scales and event generator.
+- `source/src/audio/`: audio-clock transport and short click synthesis.
+- `source/src/midi/`: dependency-free Type 1 MIDI encoding and download adapter.
+- `source/tests/`: Vitest fixtures and Playwright audio/interface scenarios. The
+  obsolete foundation-only notice/fixture was replaced by real domain and UI checks.
 - `source/`: all application code, dependency lockfile, TypeScript/Vite configuration
   and tooling; no framework-required source-layout exceptions.
 - `source/_tools/`: retained Python link checker and regression tests.

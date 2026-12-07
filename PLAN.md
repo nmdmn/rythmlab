@@ -32,7 +32,7 @@ sentences about the phase; never overwrite existing tags.
 | 1 — Rhythm domain | [Phase 1](plan/phase-01-rhythm-domain.md) | 0 | Merged into dev | session-20261207-db0a / feature/rhythm-domain | Integrated 58149d7; ebc5ce1 fully validated | Phase 2 verifies dev and starts | None |
 | 2 — Audio engine and sound diagnosis | [Phase 2](plan/phase-02-audio-engine.md) | 1 | Merged into dev | session-20261207-db0a / feature/audio-engine | Integrated 17f64ef; full technical validation passed | Phase 3 verifies dev and starts | None; listening retained at release gate |
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Merged into dev | session-20261207-db0a / feature/midi-export | Integrated 2483680; MIDI decoder validation passed | Phase 4 verifies dev and starts | None |
-| 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
+| 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | In progress | session-20261207-db0a / feature/web-interface | P3 verified at cb6621d | Build shared wheel, controls and persistence | None |
 | 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
 
 ## Status and ownership
