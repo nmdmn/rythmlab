@@ -42,7 +42,38 @@ npm run preview
 
 Open `http://127.0.0.1:4173`; stop with Ctrl-C. Preview also uses loopback and a
 strict port. `dist/` is generated and ignored. Keep the local server running;
-opening the HTML as a `file://` URL is not supported. No hosted deployment is provided.
+opening the HTML as a `file://` URL is not supported. Optional GitHub Pages deployment
+is provided by the main-only workflow below; normal local ports are unchanged.
+
+## GitHub Pages deployment
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds and deploys
+**pushes to `main`**. Manual runs also require selecting `main`; other branches
+cannot deploy. One-time repository setup:
+
+1. Publish the repository to GitHub with Actions enabled and a plan/repository
+   eligible for GitHub Pages. No GitHub remote is configured by this package.
+2. In **Settings → Pages → Build and deployment**, select **GitHub Actions** as Source.
+3. Promote reviewed changes to `main` yourself and push, or run **Build and deploy
+   GitHub Pages** manually from the Actions tab with `main` selected.
+4. The successful deploy job exposes the site URL in the `github-pages` environment.
+   Any repository/environment approval rules still apply and must allow `main`.
+
+The workflow uses the pinned Node version from `source/.nvmrc`, npm 11.13.0,
+`npm ci`, unit tests and the typechecked production build. Official actions are
+pinned to commit SHAs. Only `source/dist` is uploaded; the deployment uses GitHub's
+built-in token/OIDC, with no custom deployment secrets. Build permissions are read-only;
+Pages write/OIDC permissions exist only on the dependent deployment job.
+
+The Pages configuration's `base_path` is passed to Vite, supporting repository
+sites (`/repo-name/`), root sites and configured custom domains without hardcoding
+an owner/repository URL. Pages is not enabled automatically and no live GitHub run
+or published URL has been verified locally.
+
+Application data still stays in the browser. The Pages origin has separate local
+storage from localhost; use JSON export/import to move a project. No project data
+is uploaded by deployment or synchronized to a server. Hosted Pages needs network
+access to fetch site assets; no service-worker/offline-hosting guarantee is added.
 
 ## Validation
 
@@ -198,6 +229,8 @@ Filled/hollow markers and dashed override outlines distinguish states without co
 - `worktrees/`: trackable onboarding contract and ignored isolated checkouts.
 - Root documentation, `LICENSE`, `.gitignore` and `.markdownlint.json` are intentional
   repository-level metadata, not alternate application roots.
+- `.github/workflows/pages.yml` is a required root tooling-layout exception because
+  GitHub discovers workflows only under the repository root `.github/workflows/`.
 
 Confirmed architecture: strict TypeScript, Vite, vanilla DOM/CSS, native Web Audio,
 Vitest and later Playwright Chromium. Future pure domain modules must not import DOM

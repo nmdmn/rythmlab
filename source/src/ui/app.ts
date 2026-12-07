@@ -36,7 +36,7 @@ export function mountApp(root: HTMLElement): () => void {
   root.innerHTML = `
     <header class="masthead">
       <div><p class="eyebrow">POLYRHYTHMIC STUDIES / LOCAL INSTRUMENT</p><h1>Euclidean Rhythm Lab<span class="version">01</span></h1></div>
-      <div class="local-badge"><span></span> LOCAL · NO CLOUD</div>
+      <div class="local-badge"><span></span> LOCAL DATA · NO ACCOUNTS</div>
     </header>
     <section class="transport-panel" aria-label="Transport and global settings">
       <div class="transport-top"><div class="transport-buttons"><button id="play" class="primary" type="button" aria-pressed="false">▶ Play</button><button id="stop" type="button">■ Stop</button></div>
