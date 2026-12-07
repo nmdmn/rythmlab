@@ -29,7 +29,10 @@ Global BPM integer 20–300 (default 84), 4/4, subdivision steps per quarter = 2
 Global steps N 1–64 (default 16), shared by every layer; no per-layer step field or control.
 Layer: stable ID, name, hits K 0–N, rotation 0–N−1, overrides keyed by
 absolute zero-based cell (boolean), MIDI note 0–127, channel 1–16, velocity 1–127,
-accent every A hits (0–64, 0 off), gate 1–100%, mute, solo. Limit 32 layers; allow zero.
+accent every A hits (0–64, 0 off), gate 1–100%, mute, solo; kind (melodic/drum) and
+validated drumPart identifier from the [confirmed drum map](drum-map.md).
+Limit 32 layers; allow zero. Existing projects and new default layers remain melodic
+until explicitly changed; numeric melodic note/channel settings are retained while drum.
 Default layers: Guitar guide E(3,16) note 28 ch1; Kick E(7,16) note36 ch10;
 Snare E(2,16) note38 ch10 rotation4; Synth E(2,16) note40 ch2. Velocity100, gate45%,
 rotation0 except snare, accents off. Defaults retain prototype hit counts and MIDI mappings, but use the shared 16-step cycle.
@@ -85,12 +88,18 @@ required to judge click character. Allow tuning envelope based on operator feedb
 ## MIDI contract
 
 SMF Type 1, 480 PPQ, conductor track tempo (round 60e6/BPM), 4/4 meta and named tracks.
-One track per active layer, same event generator as preview, no metronome export. Tick at step s =
+One track per active melodic layer, followed by one **Drums** track for all active
+drum layers on channel 10, using the [confirmed map](drum-map.md), C1=MIDI36.
+The same event generator resolves effective export note/channel without changing
+scale-based preview clicks. No metronome export. Tick at step s =
 s*480/d (all supported d divide 480); off=min(end,on+max(1,round(stepTicks*gate/100))).
 Sort note-off before note-on at same tick; no stuck notes; end-of-track at bars*1920.
 UTF-8 track names, proper VLQ deltas and chunk lengths, explicit channel index ch−1.
-Warn/block overlapping same-channel/same-note active layers (v1 blocks duplicate mapping on export,
-with actionable message; preview still works). Export empty active layers as named silent tracks;
+Block duplicate effective note/channel mappings involving melodic layers, with an
+actionable message; preview still works. Within the combined drum track, simultaneous
+same-part hits coalesce using maximum velocity and longest gate. Distinct articulations
+and noncoincident onsets are retained; note-offs precede same-tick note-ons. Export empty
+active melodic layers as named silent tracks, and an active silent drum group as one Drums track;
 block if no active layers. Download `.mid` via Blob, revoke URL. No program changes or synth patches.
 Test with independent decoder, including tempo, channels, note 0/127, 100% gates, triplets, mute/solo,
 manual edits and exact track end. Verify DAW import manually using operator's actual DAW/drum map.
@@ -102,7 +111,11 @@ a shared linear grid. Follow [shared wheel UI contract](shared-wheel-ui.md). Exp
 one live step indicator, active status, cycle stats.
 Keyboard-accessible controls, visible focus, aria-pressed for cells, no color-only information.
 Responsive to 768px; scroll long grids. No full DOM rebuild every audio tick. LocalStorage schema
-version 2 (global N only; reject legacy independent-length projects with explanatory warning; no silent conversion), validated load with safe defaults and visible warning on invalid data; save settings on
+version 2 (global N only; reject legacy independent-length projects with explanatory warning; no silent conversion).
+Phase 6 adds kind/drumPart fields compatibly: old v2 layers without them normalize
+to melodic without changing their IDs, patterns or numeric note/channel mappings;
+explicit invalid kinds/parts are rejected. Validated load uses safe defaults and a
+visible warning on invalid data; save settings on
 edit, no transport state. JSON project import/export with schema validation and size cap 1 MiB;
 invalid import leaves current state unchanged. Reset defaults requires confirmation. No external calls.
 

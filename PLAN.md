@@ -27,6 +27,9 @@ Final closure override: after disclosure of the missing physical listening/DAW
 observations, operator explicitly instructed merging the final step and closing
 the project. Phase 5 may close with those checks unverified (not passed); repeat
 automated validation and preserve the real-device checklist as follow-up guidance.
+New assignment after closure: operator requested drum-layer articulation selection
+and grouped drum MIDI export; C1=36 was explicitly confirmed. Phase 6 reopens only
+that scope, under the same guarded integration/review and descriptive tag policy.
 
 ## Phase summary
 
@@ -38,18 +41,20 @@ automated validation and preserve the real-device checklist as follow-up guidanc
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Merged into dev | session-20261207-db0a / feature/midi-export | Integrated 2483680; MIDI decoder validation passed | Phase 4 verifies dev and starts | None |
 | 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Merged into dev | session-20261207-db0a / feature/web-interface | Integrated d045746; full UI validation passed | Phase 5 verifies dev and starts | None |
 | 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Merged into dev | session-20261207-db0a / feature/release-validation | Integrated 5307553; 54a97a0 fully validated; closure override recorded | None assigned; project closed | None; listening/actual DAW remain unverified |
+| 6 — Drum layers and grouped MIDI export | [Phase 6](plan/phase-06-drum-mapping.md) | 5 | In progress | session-20261207-db0a / feature/drum-mapping | C1=36 confirmed; dev/P5 d13059a verified | Implement drum mapping and grouping | None |
 
 ## Status and ownership
 
 Follow [planning rules](_shared/planning.md) and [integration](_shared/integration.md).
 All phases are sequential and were assigned to the recorded session for guarded
-continuation. All phases are integrated into dev; Phase 5 closes by operator override
-with documented unverified physical/DAW checks. No concurrent implementation was launched.
+continuation. Phases 0–5 are integrated; Phase 6 is newly assigned after closure.
+Phase 5 closes by operator override with documented unverified physical/DAW checks.
+No concurrent implementation was launched.
 
 ## Next milestone
 
-Project closed: Phases 0–5 are integrated, with descriptive annotated completion
-tags P0–P5 on their dev handoffs. Physical listening/actual DAW checks remain
+Implement, validate and integrate Phase 6, then annotate P6. Phases 0–5 retain
+their descriptive completion tags. Physical listening/actual DAW checks remain
 unverified under the explicit operator closure override; follow-up procedures are in
 [the release checklist](plan/release-checklist.md).
 No approval prompts, fabricated release evidence or agent promotion to main.
