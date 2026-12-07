@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 9 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/five-four-defaults |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -52,7 +52,7 @@ evenly spaced hits over a common 20-step cycle, without rewriting saved projects
 - [x] T-09-01 — Replace factory layers with the melodic pair, preserving all other globals apart from shared N=20.
 - [x] T-09-02 — Test exact rhythms, MIDI, fresh/factory UI and persisted-project preservation; adjust explicit old factory expectations without dropping regression coverage.
 - [x] T-09-03 — Run full combined validation and publish tested-commit/delegated review.
-- [ ] T-09-04 — After acceptance, guarded-integrate into dev, publish handoff, annotate P9 and verify cleanup.
+- [x] T-09-04 — After acceptance, guarded-integrate into dev, publish handoff, annotate P9 and verify cleanup.
 
 ## 6. Acceptance criteria
 
@@ -95,8 +95,11 @@ the test, followed by passing full suites. No runtime import change was needed.
 
 ## 9. Handoff
 
-- Completed: T-09-01 through T-09-03 and all acceptance checks.
-- Remaining: T-09-04 integration, descriptive P9 and cleanup.
-- Integration: Ready; fully tested feature contains unchanged dev 803a520.
-- Next task: Guarded fast-forward and publish final handoff.
-- Cleanup: Same owned workspace retained; owned integration lock held through handoff.
+- Completed: T-09-01 through T-09-04 and all acceptance checks.
+- Remaining: None assigned. Listening/actual DAW and live GitHub deployment remain
+  unverified under prior closure, not new implementation blockers.
+- Integration: Guarded fast-forward reached 55582d4 from unchanged dev 803a520;
+  final handoff publication/P9 marks completion. Main was not modified.
+- Next task: Operator may promote dev; use Reset defaults to replace an existing setup.
+- Cleanup: Finalization detaches the clean owned workspace, deletes only the merged
+  owned feature and releases its integration lock; post-command verification is required.
