@@ -65,8 +65,15 @@ input[type=number] { font-family: ui-monospace, monospace; }
 .wheel-scroll.inspecting { max-height: 640px; }
 #wheel { min-width: 330px; }
 .shared-wheel { display: block; width: 100%; height: auto; padding: 12px; }
-.spoke { stroke: #2b3d32; stroke-width: 1; }
-.spoke.beat { stroke: #526457; stroke-dasharray: 2 4; }
+.global-ring-guide { fill: none; stroke: #4a6656; stroke-width: 1; }
+.global-beat-segment { fill: none; stroke: #7aa68d; stroke-width: 16; stroke-linecap: butt; opacity: .24; }
+.global-beat-segment.active-beat { stroke: #b6f4ce; opacity: .55; }
+.spoke { stroke: #8ca896; stroke-width: 1.5; }
+.spoke.beat { stroke: #d3efde; stroke-width: 2.5; }
+.global-tick.is-current { stroke: #fff; stroke-width: 4; }
+.global-beat-label { fill: #a6c1af; font: 13px ui-monospace, monospace; }
+.global-beat-label.active-beat { fill: #ecfff1; font-weight: bold; }
+.global-position { fill: #a2cbb1; font: 10px ui-monospace, monospace; }
 .ring-guide { fill: none; stroke: var(--layer-color); stroke-width: 1; opacity: .22; }
 .marker { fill: #141d17; stroke: var(--layer-color); stroke-width: 1.5; cursor: pointer; }
 .marker.hit { fill: var(--layer-color); }

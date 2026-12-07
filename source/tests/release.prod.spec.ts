@@ -10,6 +10,12 @@ import { checkSequenceReset } from "./sequence-reset";
 import { checkDefaults } from "./defaults-workflow";
 import { checkLayerCycles } from "./layer-cycles-workflow";
 import { checkTimelineGrid } from "./timeline-grid-workflow";
+import { checkWheel } from "./wheel-workflow";
+
+test("production outer global ring matrix, local phases and boundary setups", async ({ page }) => {
+  test.setTimeout(60_000);
+  await checkWheel(page);
+});
 
 test("production repeated timeline comparison, linked edits and absolute playback", async ({ page }) => {
   await checkTimelineGrid(page);

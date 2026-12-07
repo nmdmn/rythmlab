@@ -202,10 +202,21 @@ Each phrase repeats four times in the 28-sixteenth-note bar. Other layers can us
 different step lengths on the same clock. This enables that rhythmic structure;
 it is not a transcription of *The Sound of Muzak*.
 
-Each ring shows its own local cycle with a separate moving pointer. Wheel spokes
-and center show the global bar; different ring angles represent local phase, not
-aligned absolute time. New layers start at one bar (capped at 64); duplicates retain
-their source length.
+The **outer ring** is always one global bar: one numbered arc per quarter-note beat,
+each containing the selected number of subdivision ticks. In **7/4 at 1/16** it
+shows **7 groups × 4 ticks = 28 positions**. Eighth triplets use 3 ticks per beat;
+sixteenth triplets use 6, eighths use 2 and thirty-seconds use 8. This is derived
+from the current settings for every supported meter **1/4–16/4**, not fixed to 7/4.
+Other meter denominators are not currently supported.
+
+The outer pointer completes one revolution per bar and highlights the current beat
+and tick. Every **inner ring** is a layer's local cycle with its own moving pointer:
+a 7-step layer completes four revolutions inside a 7/4 sixteenth-note bar.
+Nondivisor lengths continue across bar boundaries without resetting. The center
+shows bar position, current beat/subdivision and the selected meter/resolution.
+Different inner-ring angles represent local phase, not aligned absolute time.
+New layers start at one bar (capped at 64); duplicates retain their source length.
+Global time remains visible with no layers; zoom and overview support dense setups.
 
 The **Aligned groove grid** below repeats every layer over the **same timeline**.
 For example, in 7/4 at sixteenths, a **7-step / 3-hit** layer repeats four times

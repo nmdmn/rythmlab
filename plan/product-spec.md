@@ -121,6 +121,11 @@ columns. Edits to any repeat update the underlying local override and every
 occurrence; copies are view-only, never additional stored layers/events. Follow
 [shared wheel UI contract](shared-wheel-ui.md). Explicit preview pitch vs MIDI note labels,
 global bar indicator and local cycle pointers, active status, cycle stats.
+The global indicator is an explicit outer ring with beatsPerBar numbered
+quarter-note arcs and beatsPerBar*subdivision ticks, grouped exactly by the
+selected subdivision (including triplets). Its pointer/highlight follows bar phase.
+All editable layer rings lie inside it and follow their own absolute-step phase;
+global ticks never imply a shared local length. Keep global time visible when empty.
 Keyboard-accessible controls, visible focus, aria-pressed for cells, no color-only information.
 Responsive to 768px; scroll long grids. No full DOM rebuild every audio tick. LocalStorage schema
 version 3 (per-layer N, global beatsPerBar). Strictly validated v2 shared-N projects
