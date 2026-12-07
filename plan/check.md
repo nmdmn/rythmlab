@@ -26,9 +26,15 @@ production runs and final full combined validation passed. No lock bypass used.
 Four known low-severity dev-only advisories remain. No audio/MIDI/schema/default
 change or physical listening/actual DAW/live GitHub deployment success is claimed.
 
-**Integration deferred:** the primary operator checkout still holds dev. Leave
+**Earlier integration deferred:** the primary operator checkout held dev. Leave
 the clean feature Ready to merge, release only this session's lock, and retain
 P0–P11 without creating P12 until actual integration and final handoff.
+
+On the operator's subsequent “merge now” request, dev was verified unoccupied and
+unchanged at P11. Full combined validation was repeated under the owned integration
+lock at `9bb6d8fc16239059357e3e912ebb28eae3ae73b0`: all 77 automated tests,
+install/typecheck/build/docs/111 links/schema/actionlint/whitespace and zero-vulnerability
+production audit pass. **Integration review pass**; earlier checkout blocker resolved.
 
 ## Phase 11 shared-timeline review — 2026-12-07 (historical)
 

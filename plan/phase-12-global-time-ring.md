@@ -80,6 +80,7 @@ blocks integration, not implementation acceptance; never bypass that safeguard.
 |---|---|---|---|---|
 | 2026-12-07 | Assignment / D-12-01 | feature/global-time-ring / 98f6e498cd8488ba7ed2aeec9d1d763cb674862d | User request, status/worktree inspection | Assignment/dependency and isolated feature verified; primary checkout holds dev |
 | 2026-12-07 | T-12-01/02/03, A-12-01 through A-12-04, V-12-01/02 and combined V-12-03 | feature/global-time-ring / 15255b0243ff4605a432b897f2e6004db7ce5ffc | All documented commands under owned validation lock; actionlint 1.7.12; [delegated review](check.md) | 46 unit, 16 dev-browser, 9 production-browser and 6 Python tests pass; install/typecheck/build/docs/110 links/schema/actionlint/whitespace and zero-vulnerability production audit pass against unchanged dev/P11 |
+| 2026-12-07 | V-12-01/02/03, B-12-01 resolution and integration review | feature/global-time-ring / 9bb6d8fc16239059357e3e912ebb28eae3ae73b0 | Operator “merge now”; worktree/baseline inspection and all documented commands under owned integration lock | dev now unoccupied and unchanged at P11; all 77 automated tests, install/typecheck/build/docs/111 links/schema/actionlint/whitespace and production audit pass |
 
 Production screenshot inspected at
 `/private/var/folders/03/db7k34zd4kv80yrd_74g398h0000gn/T/opencode/global-time-ring-7-4.png`:
@@ -94,16 +95,13 @@ Four known low-severity dev-only advisories remain; production audit is zero.
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
 |---|---|---|---|
-| B-12-01 | T-12-04 integration only | dev checked out in primary operator workspace | Operator integrates there or frees dev; agent never changes that checkout |
+| None | Not applicable | B-12-01 resolved: operator freed dev; no other checkout modified by agent | Not applicable |
 
 ## 9. Handoff
 
 - Completed: T-12-01 through T-12-03 and all acceptance criteria.
 - Remaining: T-12-04 dev integration, final handoff and descriptive P12 tag.
-- Integration: Ready but deferred by B-12-01; primary checkout still holds unchanged
-  dev/P11 98f6e49. No other checkout, main or remote changed.
-- Next task: Operator can run `git merge --ff-only feature/global-time-ring` in
-  their dev checkout, or free dev for guarded integration; then reconcile final
-  phase/PLAN handoff and annotate P12. Do not start a new phase automatically.
-- Cleanup: Clean owned feature retained for handoff. Finalization releases the
-  owned validation lock and verifies test/screenshot servers stopped; P12 not created.
+- Integration: Ready; newly unoccupied dev/P11 98f6e49 is unchanged and contained in
+  the fully revalidated feature. Operator explicitly requested merging now.
+- Next task: Guarded fast-forward, final phase/PLAN handoff and descriptive P12.
+- Cleanup: Clean owned feature; owned integration lock held through publication.
