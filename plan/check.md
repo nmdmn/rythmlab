@@ -1,7 +1,36 @@
 pass
 <!-- markdownlint-disable-file MD041 -->
 
-## Current Phase 11 shared-timeline review — 2026-12-07
+## Current Phase 12 global-ring review — 2026-12-07
+
+**Pass**, tested `15255b0243ff4605a432b897f2e6004db7ce5ffc` against unchanged
+dev/P11 `98f6e498cd8488ba7ed2aeec9d1d763cb674862d` under the owned validation lock.
+Delegated session review confirms an explicit global outer bar ring, n beat arcs/
+labels and n*d subdivision ticks across all 80 supported n/4 and subdivision
+combinations. Triplets use 3/6 ticks per beat, not a hardcoded four.
+All editable layer rings/pointers remain strictly inside the global ring.
+
+Unit fixtures cover local lengths 1–64, phase over bar/long-playback wraps,
+finite unclipped empty/max-density geometry and independent nondivisor phases.
+Both dev and production exercise all 80 settings through real controls, dynamic
+edits/reset, mute/solo, one-step/empty/32-layer/128-global-tick setups, 768px layout,
+zoom/overview and stable wheel/transport/inspector nodes during playback.
+The 7/4 sixteenth-note example was also visually inspected in a production screenshot.
+
+All 46 unit, 16 dev-browser, 9 production-browser and 6 Python tests pass, plus
+clean install, typecheck/build, Markdown lint, 110 links/inputs, phase schema,
+actionlint, whitespace and production audit (zero vulnerabilities).
+A concurrent owned screenshot-preview process initially blocked production-suite
+startup via Vite's process lock; that process was stopped, then sequential
+production runs and final full combined validation passed. No lock bypass used.
+Four known low-severity dev-only advisories remain. No audio/MIDI/schema/default
+change or physical listening/actual DAW/live GitHub deployment success is claimed.
+
+**Integration deferred:** the primary operator checkout still holds dev. Leave
+the clean feature Ready to merge, release only this session's lock, and retain
+P0–P11 without creating P12 until actual integration and final handoff.
+
+## Phase 11 shared-timeline review — 2026-12-07 (historical)
 
 **Pass**, tested `ad7981340532924573cedb66f8619b81868a653e` against dev/P10
 `7c2802d4a5086f80ed98874db6bf19a81dbea3e6` under the owned integration lock.

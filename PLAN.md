@@ -59,7 +59,7 @@ with independent layer circles inside, tested across all supported settings.
 | 9 — Five-to-four melodic defaults | [Phase 9](plan/phase-09-five-four-defaults.md) | 8 | Merged into dev | session-20261207-db0a / feature/five-four-defaults | Integrated 55582d4; 16189c2 fully validated | None assigned; phase complete | None |
 | 10 — Independent layer cycles and global meter | [Phase 10](plan/phase-10-layer-cycles.md) | 9 | Merged into dev | session-20261207-db0a / feature/layer-cycles | Integrated 4d47659; 60230b3 fully validated | None assigned; phase complete | None |
 | 11 — Shared timeline grid | [Phase 11](plan/phase-11-shared-timeline-grid.md) | 10 | Merged into dev | session-20261207-db0a / feature/shared-timeline-grid | Integrated 7d4df30; ad79813 fully validated | None assigned; phase complete | None |
-| 12 — Outer global-time ring | [Phase 12](plan/phase-12-global-time-ring.md) | 11 | In progress | session-20261207-db0a / feature/global-time-ring | All-supported-settings scope and dev/P11 verified | Implement/test global beat ring and inner layer phases | Integration only: primary checkout holds dev |
+| 12 — Outer global-time ring | [Phase 12](plan/phase-12-global-time-ring.md) | 11 | Ready to merge | session-20261207-db0a / feature/global-time-ring | 15255b0 fully validated; all 80 supported settings and layer phases pass | Operator merges feature or frees dev, then final handoff/P12 | Integration only: primary checkout holds dev |
 
 ## Status and ownership
 
@@ -71,7 +71,8 @@ No concurrent implementation was launched.
 
 ## Next milestone
 
-Implement/validate Phase 12, then guarded-integrate only if dev is unoccupied.
+Phase 12 passes implementation acceptance; integrate only after dev is available
+or the operator fast-forwards their checkout from feature/global-time-ring.
 P0–P11 remain intact; P12 follows completed integration, never premature tagging.
 To execute Pages deployment, the operator enables Pages Source=GitHub Actions
 and promotes/pushes main (or dispatches the workflow on main). No live GitHub run

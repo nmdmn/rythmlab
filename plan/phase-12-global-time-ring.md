@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 12 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/global-time-ring |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -49,17 +49,17 @@ beats and the selected subdivisions, with independent layer cycles strictly insi
 
 ## 5. Tasks
 
-- [ ] T-12-01 — Implement grouped global ring and independent layer geometry/phase.
-- [ ] T-12-02 — Test supported matrix, boundary/density states, labels and no tick-time rebuild.
-- [ ] T-12-03 — Full combined validation and delegated review on recorded commit.
+- [x] T-12-01 — Implement grouped global ring and independent layer geometry/phase.
+- [x] T-12-02 — Test supported matrix, boundary/density states, labels and no tick-time rebuild.
+- [x] T-12-03 — Full combined validation and delegated review on recorded commit.
 - [ ] T-12-04 — Guarded-integrate if dev is available; publish handoff/P12 and verify cleanup, otherwise preserve feature with exact operator handoff.
 
 ## 6. Acceptance criteria
 
-- [ ] A-12-01 — For all 80 supported n/d combinations, outer ring has n beat segments/labels and n*d ordered ticks, exactly d per group, strong beat boundaries and correct text. 7/4 sixteenths shows 7 groups × 4 ticks.
-- [ ] A-12-02 — Every layer is inside the global ring, with exactly N editable markers and an independent pointer. Phase uses absolute steps for N=1..64, preserves nondivisor continuation, and resets on Stop/edits.
-- [ ] A-12-03 — 0 layers still show global time; 32 layers/64 steps and max 128 global cells have finite unclipped logical geometry with retained zoom/overview and 768px layout. No control/wheel rebuild per audio tick.
-- [ ] A-12-04 — Dev/production browser fixtures verify outer grouping, dynamic meter/subdivision changes, mute/solo/empty/dense setup, reset and phase behavior. Full regressions pass without audio/MIDI/schema change.
+- [x] A-12-01 — For all 80 supported n/d combinations, outer ring has n beat segments/labels and n*d ordered ticks, exactly d per group, strong beat boundaries and correct text. 7/4 sixteenths shows 7 groups × 4 ticks.
+- [x] A-12-02 — Every layer is inside the global ring, with exactly N editable markers and an independent pointer. Phase uses absolute steps for N=1..64, preserves nondivisor continuation, and resets on Stop/edits.
+- [x] A-12-03 — 0 layers still show global time; 32 layers/64 steps and max 128 global cells have finite unclipped logical geometry with retained zoom/overview and 768px layout. No control/wheel rebuild per audio tick.
+- [x] A-12-04 — Dev/production browser fixtures verify outer grouping, dynamic meter/subdivision changes, mute/solo/empty/dense setup, reset and phase behavior. Full regressions pass without audio/MIDI/schema change.
 
 All criteria must pass before **Ready to merge**. Another checkout holding dev
 blocks integration, not implementation acceptance; never bypass that safeguard.
@@ -79,6 +79,16 @@ blocks integration, not implementation acceptance; never bypass that safeguard.
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Assignment / D-12-01 | feature/global-time-ring / 98f6e498cd8488ba7ed2aeec9d1d763cb674862d | User request, status/worktree inspection | Assignment/dependency and isolated feature verified; primary checkout holds dev |
+| 2026-12-07 | T-12-01/02/03, A-12-01 through A-12-04, V-12-01/02 and combined V-12-03 | feature/global-time-ring / 15255b0243ff4605a432b897f2e6004db7ce5ffc | All documented commands under owned validation lock; actionlint 1.7.12; [delegated review](check.md) | 46 unit, 16 dev-browser, 9 production-browser and 6 Python tests pass; install/typecheck/build/docs/110 links/schema/actionlint/whitespace and zero-vulnerability production audit pass against unchanged dev/P11 |
+
+Production screenshot inspected at
+`/private/var/folders/03/db7k34zd4kv80yrd_74g398h0000gn/T/opencode/global-time-ring-7-4.png`:
+seven numbered quarter-note arcs with four ticks each, layer rings inside, separate
+pointers and matching overview. Center subdivision prefix was subsequently clarified
+to SUB to distinguish its ordinal from meter. Initial concurrent screenshot preview
+blocked a production test startup via Vite process locking; owned preview stopped
+and sequential reruns/final combined checks passed without bypassing the lock.
+Four known low-severity dev-only advisories remain; production audit is zero.
 
 ### Blockers
 
@@ -88,8 +98,12 @@ blocks integration, not implementation acceptance; never bypass that safeguard.
 
 ## 9. Handoff
 
-- Completed: Scope/baseline verified.
-- Remaining: T-12-01 through T-12-04.
-- Integration: Not started; currently blocked by B-12-01.
-- Next task: Implement outer beat ring and testable geometry/phase.
-- Cleanup: Owned feature active; no integration lock held.
+- Completed: T-12-01 through T-12-03 and all acceptance criteria.
+- Remaining: T-12-04 dev integration, final handoff and descriptive P12 tag.
+- Integration: Ready but deferred by B-12-01; primary checkout still holds unchanged
+  dev/P11 98f6e49. No other checkout, main or remote changed.
+- Next task: Operator can run `git merge --ff-only feature/global-time-ring` in
+  their dev checkout, or free dev for guarded integration; then reconcile final
+  phase/PLAN handoff and annotate P12. Do not start a new phase automatically.
+- Cleanup: Clean owned feature retained for handoff. Finalization releases the
+  owned validation lock and verifies test/screenshot servers stopped; P12 not created.
