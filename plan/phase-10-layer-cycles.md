@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 10 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/layer-cycles |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -54,7 +54,7 @@ bar, with consistent preview, independent cycle indicators and correct MIDI.
 - [x] T-10-01 — Specify and implement model/migration, local cycle and meter-aware audio/MIDI.
 - [x] T-10-02 — Move controls and visualize local cycles without per-tick control rebuilds.
 - [x] T-10-03 — Validate exact timing, compatibility and full regressions; publish delegated review.
-- [ ] T-10-04 — Guarded-integrate, publish handoff, annotate P10 and verify cleanup.
+- [x] T-10-04 — Guarded-integrate, publish handoff, annotate P10 and verify cleanup.
 
 ## 6. Acceptance criteria
 
@@ -98,8 +98,12 @@ Listening/actual DAW and live GitHub deployment remain unverified under prior cl
 
 ## 9. Handoff
 
-- Completed: T-10-01 through T-10-03 and all acceptance criteria.
-- Remaining: T-10-04 integration, final handoff/P10 and cleanup.
-- Integration: Ready; feature contains unchanged dev/P9 c7ef0dd.
-- Next task: Guarded fast-forward and publish final handoff.
-- Cleanup: Clean owned feature; owned integration lock held through publication.
+- Completed: T-10-01 through T-10-04 and all acceptance criteria.
+- Remaining: None assigned. Physical listening/actual DAW and live GitHub execution
+  remain unverified under prior closure, not claimed successes.
+- Integration: Guarded fast-forward reached 4d47659 from unchanged dev/P9 c7ef0dd;
+  final handoff publication/P10 marks completion. Main was not modified.
+- Next task: Operator may promote dev. To program the requested structure, choose
+  7/4, subdivision 1/16 and Steps 7 on the relevant kick/snare layers.
+- Cleanup: Finalization detaches the clean owned workspace, deletes only its merged
+  feature and releases its lock; post-command verification is required.
