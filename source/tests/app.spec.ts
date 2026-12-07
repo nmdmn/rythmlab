@@ -9,6 +9,11 @@ import { eventGenerator } from "../src/domain/timeline";
 import { checkSequenceReset } from "./sequence-reset";
 import { checkDefaults } from "./defaults-workflow";
 import { checkLayerCycles } from "./layer-cycles-workflow";
+import { checkTimelineGrid } from "./timeline-grid-workflow";
+
+test("repeated 7/3 and 28/7 rows align, link edits and follow absolute playback", async ({ page }) => {
+  await checkTimelineGrid(page);
+});
 
 test("7/16 layer cycles inside 7/4, local Steps, migration and decoded drum MIDI", async ({ page }) => {
   await checkLayerCycles(page);
@@ -39,7 +44,7 @@ test("one wheel, synchronized local overrides and independent layer Steps", asyn
   await page.getByLabel("Steps", { exact: true }).fill("7");
   await page.getByLabel("Steps", { exact: true }).press("Tab");
   await expect(page.locator(".spoke")).toHaveCount(16);
-  await expect(page.locator(".grid-cell")).toHaveCount(55);
+  await expect(page.locator(".grid-cell")).toHaveCount(64);
   await expect(page.locator("input[aria-label='Steps']")).toHaveCount(1);
   await expect(page.locator(".center-step")).toHaveText("1 / 16");
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey);

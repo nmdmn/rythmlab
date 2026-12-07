@@ -29,7 +29,7 @@ export async function checkLayerCycles(page: Page): Promise<void> {
   await page.getByLabel("Layer type", { exact: true }).selectOption("drum");
   await page.getByLabel("Drum part", { exact: true }).selectOption("snare");
   await expect(page.locator(".spoke")).toHaveCount(28);
-  await expect(page.locator(".grid-cell")).toHaveCount(14);
+  await expect(page.locator(".grid-cell")).toHaveCount(56);
   await expect(page.locator(".local-playhead")).toHaveCount(2);
   await expect(page.locator(".meter-badge")).toHaveText("7 / 4");
   await expect(page.locator(".center-step")).toHaveText("1 / 28");
@@ -57,17 +57,17 @@ export async function checkLayerCycles(page: Page): Promise<void> {
   await page.getByLabel("Steps", { exact: true }).fill("5");
   await page.getByLabel("Steps", { exact: true }).press("Tab");
   await expect(page.locator("#notice")).toContainText("stopped and reset");
-  await expect(page.locator(".grid-cell")).toHaveCount(12);
+  await expect(page.locator(".grid-cell")).toHaveCount(56);
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey);
   expect(saved.layers.map((l: { steps: number }) => l.steps)).toEqual([7, 5]);
   await page.reload();
   await expect(page.getByLabel("Time signature", { exact: true })).toHaveValue("7");
   await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("7");
-  await expect(page.locator(".grid-cell")).toHaveCount(12);
-  // Arrow navigation across unequal rows clamps to an existing cell.
+  await expect(page.locator(".grid-cell")).toHaveCount(56);
+  // Arrow navigation keeps the same absolute column across different local lengths.
   await page.locator(".grid-cell").nth(6).focus();
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator(".grid-cell").last()).toBeFocused();
+  await expect(page.locator("#grid tbody tr").nth(1).locator(".grid-cell").nth(6)).toBeFocused();
   // A v2 load migrates in memory only, retaining the exact original storage bytes.
   const old = JSON.stringify(historicalV2());
   await page.evaluate(({ key, old }) => localStorage.setItem(key, old), { key: storageKey, old });

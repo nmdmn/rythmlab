@@ -6,6 +6,7 @@ import { modes, noteNames, pitchLabel, pitches } from "../domain/scale";
 import { drumParts, getDrumPart } from "../domain/drums";
 import { downloadMidi } from "../midi/export";
 import { downloadProject, importLimit, loadProject, parseProject, saveProject } from "./persistence";
+import { gridCells, gridWindow } from "./timeline-grid";
 
 const palette = ["#92efc7", "#e7b66c", "#b9a2ff", "#83c9ff", "#f495ab", "#d4e784"];
 const color = (id: string): string => {
@@ -32,6 +33,7 @@ export function mountApp(root: HTMLElement): () => void {
   let zoom = 1;
   let playhead: SVGLineElement | undefined, centerText: SVGTextElement | undefined;
   let center = 0, currentCell = 0, absoluteStep = 0;
+  let gridStart = 0;
   let disposed = false;
   root.innerHTML = `
     <header class="masthead">
@@ -59,7 +61,7 @@ export function mountApp(root: HTMLElement): () => void {
       </aside>
     </div>
     <section class="panel grid-panel" aria-labelledby="grid-title">
-      <div class="panel-heading"><div><p class="eyebrow">03 / LOCAL STEP OVERRIDES</p><h2 id="grid-title">Layer cycle grid</h2></div><p class="hint">Each row loops at its own length · Arrow keys navigate · Enter / Space toggles</p></div>
+      <div class="panel-heading"><div><p class="eyebrow">03 / SHARED TIMELINE</p><h2 id="grid-title">Aligned groove grid</h2><p id="grid-range" class="hint"></p></div><p class="hint">↻ = pattern restart · Every repeat edits the same pattern<br>Arrow keys navigate · Enter / Space toggles</p></div>
       <div id="grid" class="grid-scroll"></div>
     </section>
     <footer class="project-bar"><div><strong>Keep the experiment.</strong><span>Saved locally on edit. JSON carries the whole project.</span></div><div class="project-actions"><button id="save-json" type="button">Export JSON</button><label class="file-button">Import JSON<input id="import-json" type="file" accept=".json,application/json" aria-label="Import JSON"></label><button id="reset-sequence" type="button" class="danger">Reset sequence</button><button id="reset" type="button" class="quiet">Reset defaults</button></div></footer>
@@ -280,11 +282,22 @@ export function mountApp(root: HTMLElement): () => void {
     }
   }
   function grid(): void {
-    const table = element("table"); table.setAttribute("aria-label", "Layer cycle grid");
+    const host = find("#grid");
+    const focus = document.activeElement instanceof HTMLElement && host.contains(document.activeElement)
+      ? document.activeElement.dataset.key : undefined;
+    const window = gridWindow(project, absoluteStep), { columns } = window;
+    gridStart = window.start;
+    find("#grid-range").textContent = `Steps ${gridStart + 1}–${gridStart + columns} · ${columns / barSteps(project)} bar${columns === barSteps(project) ? "" : "s"} · Playback follows the timeline`;
+    const table = element("table"); table.setAttribute("aria-label", "Shared timeline grid");
+    table.dataset.start = String(gridStart); table.dataset.columns = String(columns);
     const head = element("thead"), headings = element("tr");
-    headings.append(element("th", "row-name", "Layer / step"));
-    const columns = Math.max(0, ...project.layers.map((layer) => layer.steps));
-    for (let cell = 0; cell < columns; cell++) headings.append(element("th", "", String(cell + 1)));
+    headings.append(element("th", "row-name", "Layer / timeline step"));
+    for (let column = 0; column < columns; column++) {
+      const step = gridStart + column;
+      const heading = element("th", step % barSteps(project) === 0 ? "bar-start" : step % project.subdivision === 0 ? "beat-start" : "", String(step + 1));
+      heading.scope = "col"; heading.title = `Bar ${Math.floor(step / barSteps(project)) + 1}, step ${step % barSteps(project) + 1}`;
+      headings.append(heading);
+    }
     head.append(headings); table.append(head);
     const body = element("tbody"), active = new Set(activeLayers(project).map((l) => l.id));
     project.layers.forEach((layer, row) => {
@@ -293,46 +306,56 @@ export function mountApp(root: HTMLElement): () => void {
       const name = element("th", "row-name");
       name.scope = "row"; name.append(button(`${row + 1}. ${layer.name}`, () => { selected = layer.id; render(); }));
       tr.append(name);
-      actualPattern(layer).forEach((hit, cell) => {
-        const td = element("td"), node = button(hit ? "●" : "·", () => change(toggleCell(project, layer.id, cell)),
-          `grid-cell${hit ? " hit" : ""}${Object.hasOwn(layer.overrides, cell) ? " manual" : ""}`);
-        node.setAttribute("aria-label", `${layer.name}, step ${cell + 1}, ${hit ? "hit" : "rest"}`);
+      gridCells(layer, gridStart, columns).forEach(({ column, step, cell, hit, manual, cycleStart }) => {
+        const td = element("td", cycleStart ? "cycle-start" : "");
+        const node = button(hit ? "●" : "·", () => change(toggleCell(project, layer.id, cell)),
+          `grid-cell${hit ? " hit" : ""}${manual ? " manual" : ""}`);
+        const label = `${layer.name}, timeline step ${step + 1}, pattern step ${cell + 1}${cycleStart ? ", cycle start" : ""}, ${hit ? "hit" : "rest"}${manual ? ", manual override" : ""}`;
+        node.setAttribute("aria-label", label); node.title = label;
         node.setAttribute("aria-pressed", String(hit)); node.dataset.cell = String(cell);
-        node.dataset.length = String(layer.steps);
-        node.dataset.key = `cell-${layer.id}-${cell}`; node.dataset.row = String(row);
-        node.tabIndex = row === 0 && cell === 0 ? 0 : -1;
+        node.dataset.column = String(column); node.dataset.step = String(step);
+        node.dataset.key = `cell-${layer.id}-${column}`; node.dataset.row = String(row);
+        node.tabIndex = row === 0 && column === 0 ? 0 : -1;
+        if (cycleStart) {
+          const flag = element("span", "cycle-flag", "↻"); flag.setAttribute("aria-hidden", "true");
+          td.append(flag);
+        }
         node.addEventListener("keydown", (event) => {
-          let nextRow = row, nextCell = cell;
-          if (event.key === "ArrowRight") nextCell = (cell + 1) % layer.steps;
-          else if (event.key === "ArrowLeft") nextCell = (cell + layer.steps - 1) % layer.steps;
+          let nextRow = row, nextColumn = column;
+          if (event.key === "ArrowRight") nextColumn = (column + 1) % columns;
+          else if (event.key === "ArrowLeft") nextColumn = (column + columns - 1) % columns;
           else if (event.key === "ArrowDown") nextRow = (row + 1) % project.layers.length;
           else if (event.key === "ArrowUp") nextRow = (row + project.layers.length - 1) % project.layers.length;
-          else if (event.key === "Home") nextCell = 0;
-          else if (event.key === "End") nextCell = layer.steps - 1;
+          else if (event.key === "Home") nextColumn = 0;
+          else if (event.key === "End") nextColumn = columns - 1;
           else return;
           event.preventDefault();
-          nextCell = Math.min(nextCell, project.layers[nextRow]!.steps - 1);
-          const target = table.querySelector<HTMLButtonElement>(`button[data-row="${nextRow}"][data-cell="${nextCell}"]`);
+          const target = table.querySelector<HTMLButtonElement>(`button[data-row="${nextRow}"][data-column="${nextColumn}"]`);
           if (target) { node.tabIndex = -1; target.tabIndex = 0; target.focus(); }
         });
         td.append(node); tr.append(td);
       });
-      if (layer.steps < columns) {
-        const padding = element("td"); padding.colSpan = columns - layer.steps;
-        padding.setAttribute("aria-label", "Cycle repeats"); tr.append(padding);
-      }
       body.append(tr);
     });
-    table.append(body); find("#grid").replaceChildren(table);
+    table.append(body); host.replaceChildren(table);
+    if (focus) {
+      const target = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-key]")).find((node) => node.dataset.key === focus);
+      if (target) {
+        for (const cell of host.querySelectorAll<HTMLButtonElement>(".grid-cell")) cell.tabIndex = -1;
+        target.tabIndex = 0; target.focus({ preventScroll: true });
+      }
+    }
   }
   function updatePlayhead(cell: number, step: number): void {
     currentCell = cell; absoluteStep = step;
     if (!playhead || !centerText) return;
+    if (gridWindow(project, step).start !== gridStart) grid();
     playhead.setAttribute("transform", `rotate(${cell * 360 / barSteps(project)} ${center} ${center})`);
     centerText.textContent = `${cell + 1} / ${barSteps(project)}`;
     for (const node of root.querySelectorAll(".is-current")) node.classList.remove("is-current");
-    for (const node of root.querySelectorAll<HTMLElement | SVGElement>("[data-cell][data-length]"))
+    for (const node of root.querySelectorAll<SVGElement>(".marker[data-cell][data-length]"))
       if (Number(node.dataset.cell) === step % Number(node.dataset.length)) node.classList.add("is-current");
+    for (const node of root.querySelectorAll(`.grid-cell[data-column="${step - gridStart}"]`)) node.classList.add("is-current");
     for (const pointer of root.querySelectorAll<SVGLineElement>(".local-playhead")) {
       const length = Number(pointer.dataset.length);
       pointer.setAttribute("transform", `rotate(${(step % length) * 360 / length} ${center} ${center})`);

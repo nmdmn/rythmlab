@@ -9,6 +9,11 @@ import { checkDrumWorkflow } from "./drum-workflow";
 import { checkSequenceReset } from "./sequence-reset";
 import { checkDefaults } from "./defaults-workflow";
 import { checkLayerCycles } from "./layer-cycles-workflow";
+import { checkTimelineGrid } from "./timeline-grid-workflow";
+
+test("production repeated timeline comparison, linked edits and absolute playback", async ({ page }) => {
+  await checkTimelineGrid(page);
+});
 
 test("production independent 7/16 cycles inside 7/4 and v2 migration", async ({ page }) => {
   await checkLayerCycles(page);

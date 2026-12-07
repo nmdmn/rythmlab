@@ -202,10 +202,22 @@ Each phrase repeats four times in the 28-sixteenth-note bar. Other layers can us
 different step lengths on the same clock. This enables that rhythmic structure;
 it is not a transcription of *The Sound of Muzak*.
 
-Each ring/row shows its own local cycle, with a separate moving pointer/highlight.
-Wheel spokes and center show the global bar. Different ring angles represent local
-cycle phase, not aligned absolute time. New layers start at one bar (capped at 64);
-duplicates retain their source length.
+Each ring shows its own local cycle with a separate moving pointer. Wheel spokes
+and center show the global bar; different ring angles represent local phase, not
+aligned absolute time. New layers start at one bar (capped at 64); duplicates retain
+their source length.
+
+The **Aligned groove grid** below repeats every layer over the **same timeline**.
+For example, in 7/4 at sixteenths, a **7-step / 3-hit** layer repeats four times
+(12 hits) alongside a **28-step / 7-hit** layer (7 hits), across 28 aligned columns.
+**↻** marks each layer's cycle restart; header marks distinguish bars and beats.
+Editing any repeated cell updates the underlying local override, all matching
+copies and the wheel—not a separate per-repeat pattern.
+
+The grid shows enough whole bars to include the longest layer (at most 128 columns),
+not a potentially huge combined cycle. During playback it follows subsequent windows
+without restarting patterns; the step range identifies the visible absolute time.
+One column lights up across all rows. Stop or a musical edit returns to step zero.
 
 Projects now export schema **v3**. Valid v2 projects migrate in memory to equal
 layer lengths in 4/4, preserving IDs, notes, patterns and overrides. Loading alone
