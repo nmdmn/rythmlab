@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 6 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/drum-mapping |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -52,20 +52,23 @@ drum rhythms into one named Drums track, while preserving independent melodic tr
 
 ## 5. Tasks
 
-- [ ] T-06-01 — Implement exact map, validated additive model fields and common-timeline routing.
-- [ ] T-06-02 — Group drum events into one track; coalesce simultaneous same-part hits safely and preserve melodic export rules.
-- [ ] T-06-03 — Add selectors and persistence/usage documentation; verify switching, duplication, invalid imports and preview distinction.
-- [ ] T-06-04 — Run full combined validation, record tested commit and delegated review, guarded-integrate into dev and annotate P6.
+- [x] T-06-01 — Implement exact map, validated additive model fields and common-timeline routing.
+- [x] T-06-02 — Group drum events into one track; coalesce simultaneous same-part hits safely and preserve melodic export rules.
+- [x] T-06-03 — Add selectors and persistence/usage documentation; verify switching, duplication, invalid imports and preview distinction.
+- [x] T-06-04 — Run full combined validation and record tested commit and delegated review.
+- [ ] T-06-05 — After acceptance, guarded-integrate into dev, publish handoff, annotate P6 and verify cleanup.
 
 ## 6. Acceptance criteria
 
-- [ ] A-06-01 — All 33 mappings match supplied names/pitches and confirmed MIDI numbers, including distinct choke targets; invalid type/part rejected; old v2 data preserves IDs/rhythms/numeric mappings as melodic.
-- [ ] A-06-02 — Independent decoder proves exactly one Drums track on channel 10, exact note/tick/gate/velocity values, melodic track independence, mute/solo and silent-group behavior; duplicate same-part hits coalesce with balanced off/on ordering and no stuck notes.
-- [ ] A-06-03 — UI exposes all choices only for drum layers, displays C1=36 and effective export note/ch10, preserves melodic settings when switched back, round-trips storage/JSON and leaves state unchanged on malformed imports. Edits stop playback; wheel/grid and pitched-click preview semantics unchanged.
-- [ ] A-06-04 — Full unit, dev/production browser, build, typecheck, docs/link/schema and tooling checks pass on a recorded commit; no unverified physical audio/DAW claim; guarded integration and descriptive P6 tag verified.
+- [x] A-06-01 — All 33 mappings match supplied names/pitches and confirmed MIDI numbers, including distinct choke targets; invalid type/part rejected; old v2 data preserves IDs/rhythms/numeric mappings as melodic.
+- [x] A-06-02 — Independent decoder proves exactly one Drums track on channel 10, exact note/tick/gate/velocity values, melodic track independence, mute/solo and silent-group behavior; duplicate same-part hits coalesce with balanced off/on ordering and no stuck notes.
+- [x] A-06-03 — UI exposes all choices only for drum layers, displays C1=36 and effective export note/ch10, preserves melodic settings when switched back, round-trips storage/JSON and leaves state unchanged on malformed imports. Edits stop playback; wheel/grid and pitched-click preview semantics unchanged.
+- [x] A-06-04 — Full unit, dev/production browser, build, typecheck, docs/link/schema and tooling checks pass on a recorded commit; owned workspace and delegated review verified; no unverified physical audio/DAW claim.
 
 All criteria must pass before **Ready to merge**. Guarded-automatic integration is
 authorized; **Merged into dev** additionally requires verified publication and cleanup.
+Integration/P6 verification is the post-acceptance T-06-05 / V-06-05 check, not a
+claim that integration already occurred before the Ready to merge gate.
 
 ## 7. Validation
 
@@ -84,6 +87,8 @@ authorized; **Merged into dev** additionally requires verified publication and c
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Assignment / D-06-01, D-06-02 | feature/drum-mapping / d13059a3904e014dcbb3f7d667819e6c02b002da | Operator drum request and octave response; branch/worktree/dev inspection | Scope assigned and C1=36 explicitly confirmed; feature starts at integrated dev/P5 in same owned workspace |
+| 2026-12-07 | T-06-01 through T-06-04 / A-06-01 through A-06-04 / V-06-01 through V-06-04 | feature/drum-mapping / 4477f1ba27873380e4ece6268d82b59af2a7e5e8; dev baseline d13059a3904e014dcbb3f7d667819e6c02b002da | Full combined validation under owned lock: clean install, typecheck, unit/build/dev-browser/production-browser/docs/link/Python/whitespace and production audit; delegated code/model/UI review | All pass: 26 unit tests, 11 dev-browser and 4 production-browser scenarios, 6 Python tests; 31 docs plus workspace contract lint clean; 29 files/100 links-inputs, zero broken. Literal fixtures cover all 33 notes; independent decoding verifies grouped drums, coalescing/retriggers, muted/silent groups, melodic collision protection and 32-layer/512-bar single-track stress. Browser downloads verify selector/state/JSON, old-v2 compatibility and stop-on-edit. No actual DAW/device success claimed |
+| 2026-12-07 | Failed-check correction and source review | feature/drum-mapping / core f2d7e49, UI 4477f1b | Initial typecheck; normalized callback annotation; reviewed explicit staged code/test/doc diffs and git diff --cached --check | Initial kind literal widened to string in inferred normalized layer return; explicitly typed callback as Layer. Subsequent strict typecheck/build and every regression suite pass. No unrelated/generated/secret files staged; dependency pins unchanged |
 
 ### Blockers
 
@@ -93,8 +98,10 @@ authorized; **Merged into dev** additionally requires verified publication and c
 
 ## 9. Handoff
 
-- Completed: Assignment, octave confirmation and verified owned workspace.
-- Remaining: T-06-01 through T-06-04 and acceptance checks.
-- Integration: Not started; feature from dev d13059a.
-- Next task: Implement T-06-01 using the exact confirmed map.
-- Cleanup: Existing owned workspace retained; no integration lock held.
+- Completed: T-06-01 through T-06-04, all acceptance criteria and delegated review;
+  full combined validation at 4477f1b against dev d13059a.
+- Remaining: T-06-05 integration, publication/tagging and cleanup verification.
+- Integration: Ready to merge; no dev divergence; main is operator-controlled.
+- Next task: Guarded fast-forward, publish Merged into dev, annotate descriptive P6
+  and verify owned-resource cleanup. Do not start another phase.
+- Cleanup: Owned integration lock held; all test servers stopped automatically.

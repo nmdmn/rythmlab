@@ -1,7 +1,22 @@
 pass
 <!-- markdownlint-disable-file MD041 -->
 
-## Current Phase 5 release review — 2026-12-07
+## Current Phase 6 drum-layer review — 2026-12-07
+
+**Pass**, tested `4477f1ba27873380e4ece6268d82b59af2a7e5e8` against dev/P5
+`d13059a3904e014dcbb3f7d667819e6c02b002da`. Scope/ownership and delegated review
+verified; exact operator-confirmed C1=36 map, backward-compatible type/part validation,
+shared export mapping, single channel-10 Drums track and melodic separation reviewed.
+Same-part coalescing preserves maximum velocity/gate and balanced retriggers.
+
+Full combined checks pass: 26 unit, 11 dev-browser, 4 production-browser and 6
+Python tests; clean installation, typecheck/build, docs lint, 100 links/inputs and
+production audit. Literal fixtures cover all 33 entries, and UI tests independently
+decode downloaded MIDI on dev and production builds. Existing projects stay melodic;
+no drum sample/perceptual listening/actual DAW success is claimed. Guarded integration
+and descriptive P6 tag are the next post-acceptance operation.
+
+## Phase 5 release review — 2026-12-07 (historical)
 
 Tested `6ae0d73a1a87e3c369975f26c1fc798a21595678` against dev/P4
 `0a3ee8ad1988f4f33e1abd1c19c7c0c90d820cee`. All automated checks pass:

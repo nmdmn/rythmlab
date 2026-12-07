@@ -41,7 +41,7 @@ that scope, under the same guarded integration/review and descriptive tag policy
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Merged into dev | session-20261207-db0a / feature/midi-export | Integrated 2483680; MIDI decoder validation passed | Phase 4 verifies dev and starts | None |
 | 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Merged into dev | session-20261207-db0a / feature/web-interface | Integrated d045746; full UI validation passed | Phase 5 verifies dev and starts | None |
 | 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Merged into dev | session-20261207-db0a / feature/release-validation | Integrated 5307553; 54a97a0 fully validated; closure override recorded | None assigned; project closed | None; listening/actual DAW remain unverified |
-| 6 — Drum layers and grouped MIDI export | [Phase 6](plan/phase-06-drum-mapping.md) | 5 | In progress | session-20261207-db0a / feature/drum-mapping | C1=36 confirmed; dev/P5 d13059a verified | Implement drum mapping and grouping | None |
+| 6 — Drum layers and grouped MIDI export | [Phase 6](plan/phase-06-drum-mapping.md) | 5 | Ready to merge | session-20261207-db0a / feature/drum-mapping | 4477f1b passes full combined validation and delegated review | Guarded integration and descriptive P6 tag | None |
 
 ## Status and ownership
 
