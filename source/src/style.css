@@ -71,6 +71,8 @@ input[type=number] { font-family: ui-monospace, monospace; }
 .spoke { stroke: #8ca896; stroke-width: 1.5; }
 .spoke.beat { stroke: #d3efde; stroke-width: 2.5; }
 .global-tick.is-current { stroke: #fff; stroke-width: 4; }
+.global-tick.alignment-tick { stroke-dasharray: 2 2; opacity: .6; }
+.global-tick.alignment-tick.is-current { opacity: 1; }
 .global-beat-label { fill: #a6c1af; font: 13px ui-monospace, monospace; }
 .global-beat-label.active-beat { fill: #ecfff1; font-weight: bold; }
 .global-position { fill: #a2cbb1; font: 10px ui-monospace, monospace; }

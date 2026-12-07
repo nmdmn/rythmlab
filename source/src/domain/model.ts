@@ -3,6 +3,8 @@ import { drumParts, getDrumPart, type DrumPartId } from "./drums";
 
 export const subdivisions = [2, 3, 4, 6, 8] as const;
 export type Subdivision = (typeof subdivisions)[number];
+export const denominators = [1, 2, 4, 8, 16] as const;
+export type Denominator = (typeof denominators)[number];
 export interface Layer {
   id: string;
   steps: number;
@@ -21,10 +23,11 @@ export interface Layer {
   solo: boolean;
 }
 export interface Project {
-  version: 3;
+  version: 4;
   bpm: number;
   subdivision: Subdivision;
   beatsPerBar: number;
+  denominator: Denominator;
   root: number;
   octave: number;
   mode: Mode;
@@ -71,17 +74,20 @@ export function defaults(): Project {
     { name: "Melodic 4", hits: 4, note: 60, channel: 2, rotation: 0 },
   ].map((settings) => ({ ...newLayer(steps), ...settings,
     drumPart: drumParts.find((part) => part.note === settings.note)?.id ?? "kick-right" }));
-  return { version: 3, bpm: 84, subdivision: 4, beatsPerBar: 4, root: 0, octave: 4,
+  return { version: 4, bpm: 84, subdivision: 4, beatsPerBar: 4, denominator: 4, root: 0, octave: 4,
     mode: "Ionian", volume: 0.7, duration: 30, metronome: false,
     metronomeVolume: 0.4, bars: 8, layers };
 }
 /** Strict boundary validator. Returns fresh, allow-listed data, never an input reference. */
 export function validateProject(input: unknown): Project {
   const p = record(input);
-  if (p.version !== 2 && p.version !== 3) throw new Error("Unsupported project version. Legacy v1 projects cannot be loaded.");
+  if (p.version !== 2 && p.version !== 3 && p.version !== 4) throw new Error("Unsupported project version. Legacy v1 projects cannot be loaded.");
   const legacy = p.version === 2;
   if ((legacy && "beatsPerBar" in p) || (!legacy && "steps" in p))
     throw new Error("Mixed project schemas are unsupported.");
+  if (p.version !== 4 && "denominator" in p) throw new Error("Mixed project schemas are unsupported.");
+  const denominator = p.version === 4 ? p.denominator : 4;
+  if (!denominators.includes(denominator as Denominator)) throw new Error("Time signature denominator must be 1, 2, 4, 8 or 16.");
   const sharedSteps = legacy ? integer(p.steps, 1, 64) : undefined;
   const beatsPerBar = legacy ? 4 : integer(p.beatsPerBar, 1, 16);
   if (!Array.isArray(p.layers) || p.layers.length > 32) throw new Error("Expected 0–32 layers.");
@@ -114,13 +120,14 @@ export function validateProject(input: unknown): Project {
   });
   if (!subdivisions.includes(p.subdivision as Subdivision)) throw new Error("Invalid subdivision.");
   if (typeof p.mode !== "string" || !Object.hasOwn(modes, p.mode)) throw new Error("Invalid scale mode.");
-  return { version: 3, beatsPerBar, layers, bpm: integer(p.bpm, 20, 300),
+  return { version: 4, beatsPerBar, denominator: denominator as Denominator, layers, bpm: integer(p.bpm, 20, 300),
     subdivision: p.subdivision as Subdivision, root: integer(p.root, 0, 11),
     octave: integer(p.octave, 3, 5), mode: p.mode as Mode, volume: decimal(p.volume, 0, 1),
     duration: integer(p.duration, 10, 65), metronome: bool(p.metronome),
     metronomeVolume: decimal(p.metronomeVolume, 0, 1), bars: integer(p.bars, 1, 512) };
 }
-export const barSteps = (project: Project): number => project.beatsPerBar * project.subdivision;
+/** May be fractional: a meter never changes or rounds the layer-step clock. */
+export const barSteps = (project: Project): number => project.beatsPerBar * 4 * project.subdivision / project.denominator;
 /** Explicit batch utility; the UI only resizes the selected layer. */
 export function resize(project: Project, steps: number, id?: string): Project {
   integer(steps, 1, 64);
@@ -138,7 +145,7 @@ export function addLayer(project: Project, copyId?: string): Project {
   if (project.layers.length >= 32) throw new Error("Maximum 32 layers.");
   const original = copyId === undefined ? undefined : project.layers.find((l) => l.id === copyId);
   if (copyId !== undefined && !original) throw new Error("Layer not found.");
-  const layer = original ? { ...original, id: crypto.randomUUID(), name: `${original.name.slice(0, 113)} copy` } : newLayer(Math.min(64, barSteps(project)));
+  const layer = original ? { ...original, id: crypto.randomUUID(), name: `${original.name.slice(0, 113)} copy` } : newLayer(Math.max(1, Math.min(64, Math.ceil(barSteps(project)))));
   return validateProject({ ...project, layers: [...project.layers, layer] });
 }
 export function removeLayer(project: Project, id: string): Project {

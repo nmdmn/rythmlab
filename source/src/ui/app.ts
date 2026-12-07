@@ -1,5 +1,5 @@
 import { Transport } from "../audio/transport";
-import { activeLayers, addLayer, barSteps, defaults, removeLayer, resetSequence, resize, subdivisions, updateLayer,
+import { activeLayers, addLayer, barSteps, defaults, denominators, removeLayer, resetSequence, resize, subdivisions, updateLayer,
   validateProject, type Layer, type Project } from "../domain/model";
 import { actualPattern, fitProjectBars, toggleCell } from "../domain/rhythm";
 import { modes, noteNames, pitchLabel, pitches } from "../domain/scale";
@@ -8,6 +8,7 @@ import { downloadMidi } from "../midi/export";
 import { downloadProject, importLimit, loadProject, parseProject, saveProject } from "./persistence";
 import { gridCells, gridWindow } from "./timeline-grid";
 import { cyclePosition, subdivisionLabel, wheelGeometry } from "./wheel";
+import { meterPhase } from "../domain/meter";
 
 const palette = ["#92efc7", "#e7b66c", "#b9a2ff", "#83c9ff", "#f495ab", "#d4e784"];
 const color = (id: string): string => {
@@ -53,7 +54,7 @@ export function mountApp(root: HTMLElement): () => void {
         <div class="panel-heading"><div><p class="eyebrow">01 / INDEPENDENT CYCLES</p><h2 id="wheel-title">One clock. Independent layers.</h2></div><p id="cycle-stats" class="stats"></p></div>
         <div class="wheel-tools"><label>Inspection zoom <input id="zoom" type="range" min="1" max="5" step="0.25" value="1" aria-label="Inspection zoom"></label><button id="overview-button" type="button" class="quiet">Full wheel</button></div>
         <div class="wheel-scroll" tabindex="0" aria-label="Scrollable wheel inspection"><div id="wheel"></div></div>
-        <div class="wheel-foot"><p>Outer ring = global bar · numbered arcs = quarter-note beats · ticks = selected subdivision<br>Inner rings = independent layer cycles · filled = hit · hollow = rest · dashed = override. Click a layer marker to edit.</p><div class="overview"><canvas id="overview" width="100" height="100" aria-label="Noninteractive full-wheel overview"></canvas><span>OVERVIEW</span></div></div>
+        <div class="wheel-foot"><p id="wheel-explanation"></p><div class="overview"><canvas id="overview" width="100" height="100" aria-label="Noninteractive full-wheel overview"></canvas><span>OVERVIEW</span></div></div>
         <div id="empty-wheel"></div>
       </section>
       <aside class="inspector panel" aria-label="Layers and selected layer">
@@ -84,6 +85,7 @@ export function mountApp(root: HTMLElement): () => void {
       root.classList.toggle("is-playing", state === "playing");
     },
     step: (cell, step) => updatePlayhead(cell, step),
+    position: (quarter) => updateGlobalPosition(quarter),
   });
   function safely(action: () => void): void {
     try { action(); } catch (error) { notice(error instanceof Error ? error.message : String(error), true); }
@@ -104,16 +106,30 @@ export function mountApp(root: HTMLElement): () => void {
     node.addEventListener("click", () => safely(action)); return node;
   }
   function numberControl(label: string, value: number, min: number, max: number,
-    action: (value: number) => void, step = 1): HTMLLabelElement {
+    action: (value: number) => void, step = 1, allowed?: readonly number[]): HTMLLabelElement {
     const wrapper = element("label", "control");
     wrapper.append(element("span", "", label));
-    const input = element("input"); input.type = "number"; input.value = String(value);
+    const input = element("input"); input.type = "number"; input.value = String(value); input.required = true;
     input.min = String(min); input.max = String(max); input.step = String(step);
     input.setAttribute("aria-label", label); input.dataset.key = label;
     input.addEventListener("change", () => {
-      if (!input.reportValidity()) { input.value = String(value); return; }
+      input.setCustomValidity(allowed && !allowed.includes(Number(input.value)) ? `Allowed values: ${allowed.join(", ")}.` : "");
+      if (!input.reportValidity()) {
+        input.value = String(value); input.setCustomValidity("");
+        if (allowed) notice(`${label}: allowed values are ${allowed.join(", ")}. Project unchanged.`, true);
+        return;
+      }
       safely(() => action(Number(input.value)));
     });
+    if (allowed) {
+      input.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+        event.preventDefault();
+        const index = allowed.indexOf(Number(input.value));
+        const next = allowed[Math.max(0, Math.min(allowed.length - 1, index + (event.key === "ArrowUp" ? 1 : -1)))]!;
+        safely(() => action(next));
+      });
+    }
     wrapper.append(input); return wrapper;
   }
   function selectControl(label: string, value: string, values: readonly (readonly [string, string])[],
@@ -129,14 +145,14 @@ export function mountApp(root: HTMLElement): () => void {
     node.setAttribute("aria-pressed", String(pressed)); node.dataset.key = label; return node;
   }
   function globals(): void {
-    find(".meter-badge").textContent = `${project.beatsPerBar} / 4`;
+    find(".meter-badge").textContent = `${project.beatsPerBar} / ${project.denominator}`;
     find("#global-controls").replaceChildren(
       numberControl("BPM", project.bpm, 20, 300, (bpm) => change({ ...project, bpm })),
       selectControl("Subdivision", String(project.subdivision), subdivisions.map((d) => [String(d), subdivisionLabel(d)]),
         (d) => change({ ...project, subdivision: Number(d) as Project["subdivision"] })),
-      selectControl("Time signature", String(project.beatsPerBar),
-        Array.from({ length: 16 }, (_, i) => [String(i + 1), `${i + 1}/4`] as const),
-        (beats) => change({ ...project, beatsPerBar: Number(beats) })),
+      numberControl("Time signature numerator", project.beatsPerBar, 1, 16, (beatsPerBar) => change({ ...project, beatsPerBar })),
+      numberControl("Time signature denominator", project.denominator, 1, 16,
+        (denominator) => change({ ...project, denominator: denominator as Project["denominator"] }), 1, denominators),
       selectControl("Preview key", String(project.root), noteNames.map((name, i) => [String(i), name]),
         (root) => change({ ...project, root: Number(root) })),
       selectControl("Preview mode", project.mode, Object.keys(modes).map((mode) => [mode, mode === "Ionian" ? "Ionian (major)" : mode]),
@@ -227,7 +243,7 @@ export function mountApp(root: HTMLElement): () => void {
     wheelSvg.classList.add("shared-wheel");
     const active = new Set(activeLayers(project).map((l) => l.id));
     const global = svg("g", { class: "global-time-ring", role: "group",
-      "aria-label": `Global bar ${project.beatsPerBar}/4: ${project.beatsPerBar} quarter-note beats, ${project.subdivision} subdivisions per beat (${subdivisionLabel(project.subdivision)}), ${geometry.steps} steps`,
+      "aria-label": `Global bar ${project.beatsPerBar}/${project.denominator}: ${project.beatsPerBar} denominator-note beats, ${geometry.ticksPerBeat} timing ticks per beat (${subdivisionLabel(project.subdivision)} layer grid), ${geometry.steps} ticks`,
       "data-radius": globalRadius, "data-steps": geometry.steps });
     global.append(svg("circle", { cx: center, cy: center, r: globalRadius, class: "global-ring-guide" }));
     for (const { beat, label, path } of geometry.beats) {
@@ -271,9 +287,12 @@ export function mountApp(root: HTMLElement): () => void {
     centerText = svg("text", { x: center, y: center + 3, "text-anchor": "middle", class: "center-step" });
     wheelSvg.append(centerText);
     const centerLabel = svg("text", { x: center, y: center + 24, "text-anchor": "middle", class: "center-label" });
-    centerLabel.textContent = `${project.beatsPerBar}/4 · ${subdivisionLabel(project.subdivision)}`; wheelSvg.append(centerLabel);
+    centerLabel.textContent = `${project.beatsPerBar}/${project.denominator} · ${subdivisionLabel(project.subdivision)}`; wheelSvg.append(centerLabel);
     const status = svg("text", { x: center, y: center - 23, "text-anchor": "middle", class: "global-position" });
     wheelSvg.append(status);
+    find("#wheel-explanation").textContent = `Outer ring = ${project.beatsPerBar}/${project.denominator} bar · numbered arcs = 1/${project.denominator} beats · ${geometry.ticksPerBeat} timing ticks/beat. ` +
+      (geometry.stepStride > 1 ? `Alignment grid: layer steps occur every ${geometry.stepStride} ticks; dashed ticks only mark time. ` : "Ticks follow the layer subdivision. ") +
+      "Inner rings = independent layer cycles · filled = hit · hollow = rest · dashed marker = override. BPM counts quarter notes.";
     host.append(wheelSvg); host.style.width = `${zoom * 100}%`;
     find(".wheel-scroll").classList.toggle("inspecting", zoom > 1);
     find("#empty-wheel").replaceChildren(...(project.layers.length ? [] : [button("+ Add the first layer", () => change(addLayer(project)), "primary")]));
@@ -316,7 +335,9 @@ export function mountApp(root: HTMLElement): () => void {
     headings.append(element("th", "row-name", "Layer / timeline step"));
     for (let column = 0; column < columns; column++) {
       const step = gridStart + column;
-      const heading = element("th", step % barSteps(project) === 0 ? "bar-start" : step % project.subdivision === 0 ? "beat-start" : "", String(step + 1));
+      const onBar = step * project.denominator % (project.beatsPerBar * 4 * project.subdivision) === 0;
+      const onBeat = step * project.denominator % (4 * project.subdivision) === 0;
+      const heading = element("th", onBar ? "bar-start" : onBeat ? "beat-start" : "", String(step + 1));
       heading.scope = "col"; heading.title = `Bar ${Math.floor(step / barSteps(project)) + 1}, step ${step % barSteps(project) + 1}`;
       headings.append(heading);
     }
@@ -369,15 +390,10 @@ export function mountApp(root: HTMLElement): () => void {
     }
   }
   function updatePlayhead(cell: number, step: number): void {
-    const phase = cyclePosition(step, barSteps(project));
-    cell = phase.cell; currentCell = cell; absoluteStep = step;
+    currentCell = cell; absoluteStep = step;
     if (!playhead || !centerText) return;
     if (gridWindow(project, step).start !== gridStart) grid();
-    playhead.setAttribute("transform", `rotate(${phase.degrees} ${center} ${center})`);
-    playhead.dataset.cell = String(cell);
-    centerText.textContent = `${cell + 1} / ${barSteps(project)}`;
     find("#wheel").dataset.absoluteStep = String(step);
-    root.querySelector(".global-position")!.textContent = `BEAT ${Math.floor(cell / project.subdivision) + 1} · SUB ${cell % project.subdivision + 1}/${project.subdivision}`;
     for (const node of root.querySelectorAll(".is-current")) node.classList.remove("is-current");
     for (const node of root.querySelectorAll<SVGElement>(".marker[data-cell][data-length]"))
       if (Number(node.dataset.cell) === step % Number(node.dataset.length)) node.classList.add("is-current");
@@ -388,17 +404,30 @@ export function mountApp(root: HTMLElement): () => void {
       pointer.setAttribute("transform", `rotate(${local.degrees} ${center} ${center})`);
       pointer.dataset.cell = String(local.cell);
     }
-    for (const tick of root.querySelectorAll<SVGLineElement>(".global-tick"))
-      tick.classList.toggle("is-current", Number(tick.dataset.spoke) === cell);
+    updateGlobalPosition(step / project.subdivision);
+  }
+  function updateGlobalPosition(quarter: number): void {
+    if (!playhead || !centerText) return;
+    const phase = meterPhase(project, quarter);
+    playhead.setAttribute("transform", `rotate(${phase.degrees} ${center} ${center})`);
+    playhead.dataset.cell = String(phase.cell);
+    find("#wheel").dataset.quarter = String(quarter);
+    centerText.textContent = `${phase.cell + 1} / ${phase.barTicks}`;
+    root.querySelector(".global-position")!.textContent = `BEAT ${phase.beat + 1} · ${phase.stepStride === 1 ? "SUB" : "TICK"} ${phase.cell % phase.ticksPerBeat + 1}/${phase.ticksPerBeat}`;
+    for (const tick of root.querySelectorAll<SVGLineElement>(".global-tick")) {
+      const cell = Number(tick.dataset.spoke);
+      tick.classList.toggle("is-current", cell === phase.cell);
+      tick.classList.toggle("alignment-tick", (phase.bar * phase.barTicks + cell) % phase.stepStride !== 0);
+    }
     for (const beat of root.querySelectorAll<SVGElement>(".global-time-ring [data-beat]:not(.global-tick)"))
-      beat.classList.toggle("active-beat", Number(beat.dataset.beat) === Math.floor(cell / project.subdivision));
+      beat.classList.toggle("active-beat", Number(beat.dataset.beat) === phase.beat);
   }
   function render(): void {
     const focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.key : undefined;
     globals(); layers(); wheel(); grid(); updatePlayhead(currentCell, absoluteStep);
     const assigned = pitches(project.root, project.octave, project.mode, project.layers.length);
     const fit = fitProjectBars(project);
-    find("#cycle-stats").textContent = `${project.beatsPerBar}/4 · ${barSteps(project)} steps/bar · ${activeLayers(project).length}/${project.layers.length} active · ${fit === undefined ? "cycles exceed 512 bars" : `fits ${fit} bars`}${new Set(assigned).size < assigned.length ? " · preview pitches repeat" : ""}`;
+    find("#cycle-stats").textContent = `${project.beatsPerBar}/${project.denominator} · ${barSteps(project)} layer steps/bar · ${activeLayers(project).length}/${project.layers.length} active · ${fit === undefined ? "cycles exceed 512 bars" : `fits ${fit} bars`}${new Set(assigned).size < assigned.length ? " · preview pitches repeat" : ""}`;
     if (focus) {
       const target = Array.from(root.querySelectorAll<HTMLElement>("[data-key]")).find((node) => node.dataset.key === focus);
       if (target?.classList.contains("grid-cell")) {

@@ -8,7 +8,7 @@ Phase schema and gates: [planning rules](_shared/planning.md).
 
 ## Scope and constraints
 
-- In scope: independent layer step counts/hits/rotation on one circular sequencer, global quarter-note meter, scale-based preview, reliable Web Audio transport,
+- In scope: independent layer step counts/hits/rotation on one circular sequencer, global numerator/power-of-two-denominator meter, scale-based preview, reliable Web Audio transport,
   MIDI export, local project persistence and offline runtime.
 - Out of scope: backend, hosted service, VST, real instrument samples, Web MIDI and full DAW.
 - Constraints: implementation in `source/`; confirmed strict TypeScript/Vite/vanilla DOM/CSS/native Web Audio,

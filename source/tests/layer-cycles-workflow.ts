@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { parseMidi } from "midi-file";
-import { expect } from "./browser";
+import { expect, setNumerator } from "./browser";
 import { storageKey } from "../src/ui/persistence";
 import { historicalV2 } from "./four-layer-fixture";
 import { defaults } from "../src/domain/model";
@@ -11,7 +11,7 @@ import { Buffer } from "node:buffer";
 export async function checkLayerCycles(page: Page): Promise<void> {
   await page.goto("/");
   await expect(page.locator("#global-controls").getByLabel("Steps", { exact: true })).toHaveCount(0);
-  await page.getByLabel("Time signature", { exact: true }).selectOption("7");
+  await setNumerator(page, "7");
   await page.getByLabel("Steps", { exact: true }).fill("7");
   await page.getByLabel("Steps", { exact: true }).press("Tab");
   await page.getByLabel("Hits", { exact: true }).fill("1");
@@ -61,7 +61,7 @@ export async function checkLayerCycles(page: Page): Promise<void> {
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey);
   expect(saved.layers.map((l: { steps: number }) => l.steps)).toEqual([7, 5]);
   await page.reload();
-  await expect(page.getByLabel("Time signature", { exact: true })).toHaveValue("7");
+  await expect(page.getByLabel("Time signature numerator", { exact: true })).toHaveValue("7");
   await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("7");
   await expect(page.locator(".grid-cell")).toHaveCount(56);
   // Arrow navigation keeps the same absolute column across different local lengths.
@@ -74,7 +74,7 @@ export async function checkLayerCycles(page: Page): Promise<void> {
   await page.reload();
   await expect(page.locator(".grid-cell")).toHaveCount(64);
   expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(old);
-  await expect(page.getByLabel("Time signature", { exact: true })).toHaveValue("4");
+  await expect(page.getByLabel("Time signature numerator", { exact: true })).toHaveValue("4");
   const project = defaults();
   project.layers = [61, 59, 53].map((steps, index) => ({ ...project.layers[0]!, id: `fit-${index}`, steps }));
   await page.getByLabel("Import JSON", { exact: true }).setInputFiles({

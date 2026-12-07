@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { Buffer } from "node:buffer";
-import { expect } from "./browser";
+import { expect, setNumerator } from "./browser";
 import { defaults, newLayer, subdivisions, type Project } from "../src/domain/model";
 import { storageKey } from "../src/ui/persistence";
 
@@ -8,7 +8,7 @@ export async function checkWheel(page: Page): Promise<void> {
   await page.goto("/");
   // Use real controls across all 80 supported setups, not only a selected example.
   for (let beats = 1; beats <= 16; beats++) {
-    await page.getByLabel("Time signature", { exact: true }).selectOption(String(beats));
+    await setNumerator(page, String(beats));
     for (const d of subdivisions) {
       await page.getByLabel("Subdivision", { exact: true }).selectOption(String(d));
       const state = await page.locator("svg.shared-wheel").evaluate((wheel) => {
@@ -30,7 +30,7 @@ export async function checkWheel(page: Page): Promise<void> {
       expect(state.labels).toEqual(Array.from({ length: beats }, (_, i) => String(i + 1)));
       expect(state.ticks).toEqual(Array.from({ length: beats * d }, (_, i) => [Math.floor(i / d), i % d]));
       expect(state.strong).toBe(beats); expect(state.current).toBe(1); expect(state.outside).toBe(true);
-      expect(state.description).toContain(`${d} subdivisions per beat`);
+      expect(state.description).toContain(`${d} timing ticks per beat`);
       expect(state.step).toBe(`1 / ${beats * d}`);
     }
   }
@@ -86,7 +86,7 @@ export async function checkWheel(page: Page): Promise<void> {
   await expect(page.locator(".global-tick")).toHaveCount(42);
   await expect(page.locator(".global-position")).toHaveText("BEAT 1 · SUB 1/6");
   await expect(page.locator(".global-playhead")).toHaveAttribute("data-cell", "0");
-  await page.getByLabel("Time signature", { exact: true }).selectOption("3");
+  await setNumerator(page, "3");
   await expect(page.locator(".global-tick")).toHaveCount(18);
   await expect(page.locator(".global-beat-label")).toHaveCount(3);
   await expect(page.locator(".marker")).toHaveCount(12);

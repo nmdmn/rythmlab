@@ -1,4 +1,5 @@
-import { barSteps, type Project, type Subdivision } from "../domain/model";
+import { type Project, type Subdivision } from "../domain/model";
+import { meterTiming } from "../domain/meter";
 
 export const subdivisionLabel = (subdivision: Subdivision): string =>
   ({ 2: "1/8", 3: "1/8 triplet", 4: "1/16", 6: "1/16 triplet", 8: "1/32" })[subdivision];
@@ -12,7 +13,7 @@ export const wheelPoint = (center: number, radius: number, angle: number) =>
 
 /** Separate scales: the outside is one bar, each inside ring is a local cycle. */
 export function wheelGeometry(project: Project) {
-  const steps = barSteps(project), count = project.layers.length;
+  const timing = meterTiming(project), steps = timing.barTicks, count = project.layers.length;
   const spread = Math.max(0, count - 1) * 28;
   const inner = Math.max(90, ...project.layers.map((layer) => layer.steps * 3.5), steps * 4.5 - spread - 48);
   const radii = project.layers.map((_layer, index) => inner + index * 28);
@@ -28,12 +29,12 @@ export function wheelGeometry(project: Project) {
       path: `M ${a.x} ${a.y} A ${globalRadius} ${globalRadius} 0 ${end - start > Math.PI ? 1 : 0} 1 ${b.x} ${b.y}` };
   });
   const ticks = Array.from({ length: steps }, (_, cell) => {
-    const beat = Math.floor(cell / project.subdivision), subdivision = cell % project.subdivision;
+    const beat = Math.floor(cell / timing.ticksPerBeat), subdivision = cell % timing.ticksPerBeat;
     const angle = 2 * Math.PI * cell / steps - Math.PI / 2;
     return { cell, beat, subdivision, angle,
       from: wheelPoint(center, globalRadius - (subdivision === 0 ? 13 : 6), angle),
       to: wheelPoint(center, globalRadius + (subdivision === 0 ? 13 : 6), angle),
-      label: `Beat ${beat + 1}, subdivision ${subdivision + 1} of ${project.subdivision} (${subdivisionLabel(project.subdivision)}), bar step ${cell + 1} of ${steps}` };
+      label: `Beat ${beat + 1}, ${timing.stepStride === 1 ? "subdivision" : "timing tick"} ${subdivision + 1} of ${timing.ticksPerBeat} (${subdivisionLabel(project.subdivision)} layer grid), bar tick ${cell + 1} of ${steps}` };
   });
-  return { steps, radii, globalRadius, center, size: center * 2, beats, ticks };
+  return { ...timing, steps, radii, globalRadius, center, size: center * 2, beats, ticks };
 }

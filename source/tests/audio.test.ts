@@ -23,6 +23,26 @@ function fakeContext(resume: () => Promise<void> = async () => {}) {
 }
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe("audio clock ownership", () => {
+  it("schedules sixteenth metronome beats independently of slower eighth-note layer steps", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestAnimationFrame", (_cb: FrameRequestCallback) => 1);
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    const fake = fakeContext(), p = defaults();
+    p.bpm = 120; p.beatsPerBar = 3; p.denominator = 16; p.subdivision = 2; p.metronome = true;
+    p.layers = [{ ...p.layers[0]!, steps: 1, hits: 1 }];
+    const transport = new Transport({}, () => fake.context);
+    await transport.start(p);
+    for (let i = 1; i <= 30; i++) { fake.clock.currentTime = i * 0.025; transport.pump(); }
+    const times = (note: number) => fake.tones.filter((t) => Math.abs(t.hz - frequency(note)) < 0.001)
+      .map((t) => Number(t.time.toFixed(5)));
+    expect(times(60)).toEqual([0.05, 0.3, 0.55, 0.8]);
+    expect(times(84)).toEqual([0.05, 0.425, 0.8]);
+    expect(times(79)).toEqual([0.175, 0.3, 0.55, 0.675]);
+    fake.clock.currentTime = 3; fake.tones.length = 0; transport.pump();
+    expect(fake.tones.every((tone) => tone.time >= 3)).toBe(true);
+    await transport.dispose(); await vi.advanceTimersByTimeAsync(20);
+    expect(fake.nodes()).toBe(0);
+  });
   it("uses 7/4 downbeats, a shared clock and independent 7/16 layer onsets", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("requestAnimationFrame", (_cb: FrameRequestCallback) => 1);

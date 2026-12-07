@@ -1,11 +1,13 @@
 import { activeLayers, barSteps, validateProject, type Project } from "../domain/model";
 import { eventGenerator, stepInterval } from "../domain/timeline";
 import { click, type Voice } from "./click";
+import { meterTiming } from "../domain/meter";
 
 export type TransportStatus = "stopped" | "starting" | "playing";
 export interface TransportObserver {
   status?: (status: TransportStatus, message: string) => void;
   step?: (cell: number, absoluteStep: number) => void;
+  position?: (quarter: number) => void;
 }
 interface Session {
   bus: GainNode;
@@ -13,6 +15,7 @@ interface Session {
   origin: number;
   interval: number;
   next: number;
+  nextBeat: number;
   project: Project;
   generate: ReturnType<typeof eventGenerator>;
 }
@@ -63,7 +66,7 @@ export class Transport {
       bus.gain.value = project.volume / Math.max(1, activeLayers(project).length + Number(project.metronome));
       bus.connect(context.destination);
       this.session = { bus, voices: new Set(), origin: context.currentTime + 0.05,
-        interval: stepInterval(project), next: 0, project, generate: eventGenerator(project) };
+        interval: stepInterval(project), next: 0, nextBeat: 0, project, generate: eventGenerator(project) };
       this.report("playing", "Playing · edits stop and reset the transport.");
       this.pump();
       this.timer = setInterval(() => this.pump(), 25);
@@ -89,9 +92,17 @@ export class Transport {
           project.duration, interval, event.velocity / 127, (v) => session.voices.delete(v));
         session.voices.add(voice);
       }
-      if (project.metronome && step % project.subdivision === 0) {
-        const voice = click(context, session.bus, step % barSteps(project) === 0 ? 84 : 79,
-          time, project.duration, interval, project.metronomeVolume, (v) => session.voices.delete(v));
+    }
+    if (project.metronome) {
+      const beatInterval = 60 / project.bpm * meterTiming(project).beatQuarters;
+      if (context.currentTime > origin + (session.nextBeat + 1) * beatInterval) {
+        session.nextBeat = Math.ceil((context.currentTime - origin) / beatInterval);
+        this.observer.status?.("playing", "Audio underrun: missed metronome beats skipped (no catch-up burst).");
+      }
+      while (origin + session.nextBeat * beatInterval < context.currentTime + 0.1) {
+        const beat = session.nextBeat++;
+        const voice = click(context, session.bus, beat % project.beatsPerBar === 0 ? 84 : 79,
+          origin + beat * beatInterval, project.duration, beatInterval, project.metronomeVolume, (v) => session.voices.delete(v));
         session.voices.add(voice);
       }
     }
@@ -103,6 +114,7 @@ export class Transport {
       this.lastStep = step;
       this.observer.step?.(step % barSteps(this.session.project), step);
     }
+    this.observer.position?.(Math.max(0, this.context.currentTime - this.session.origin) * this.session.project.bpm / 60);
     this.frame = requestAnimationFrame(() => this.animate());
   }
   stop(message = "Stopped · step zero."): void {
@@ -127,6 +139,7 @@ export class Transport {
     }
     this.report("stopped", message);
     this.observer.step?.(0, 0);
+    this.observer.position?.(0);
   }
   async dispose(): Promise<void> {
     this.disposed = true; this.stop();

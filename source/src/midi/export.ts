@@ -53,17 +53,17 @@ export function exportMidi(input: Project): Uint8Array {
       throw new Error(`Duplicate MIDI mapping: channel ${channel}, note ${note}. Give melodic layers unique note/channel pairs or mute one. Drum parts use channel 10.`);
     mappings.set(key, layer.kind);
   }
-  const end = project.bars * project.beatsPerBar * 480;
+  const end = project.bars * project.beatsPerBar * 1920 / project.denominator;
   const conductor = [
     nameEvent("Euclidean Rhythm Lab"),
     { tick: 0, order: -1, bytes: meta(81, be(Math.round(60e6 / project.bpm), 3)) },
-    { tick: 0, order: -1, bytes: meta(88, [project.beatsPerBar, 2, 24, 8]) },
+    { tick: 0, order: -1, bytes: meta(88, [project.beatsPerBar, Math.log2(project.denominator), 96 / project.denominator, 8]) },
   ];
   const tracks = new Map(layers.filter((l) => l.kind === "melodic").map((l) => [l.id, [nameEvent(l.name)]]));
   const drumIds = new Set(layers.filter((l) => l.kind === "drum").map((l) => l.id));
   const drumEvents = drumIds.size ? [nameEvent("Drums")] : undefined;
   const generate = eventGenerator(project), stepTicks = 480 / project.subdivision;
-  for (let step = 0; step < project.bars * project.beatsPerBar * project.subdivision; step++) {
+  for (let step = 0; step * stepTicks < end; step++) {
     const drumHits = new Map<number, StepEvent>();
     for (const event of generate(step)) {
       if (drumIds.has(event.layerId)) {

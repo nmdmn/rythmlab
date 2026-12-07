@@ -11,6 +11,12 @@ import { checkDefaults } from "./defaults-workflow";
 import { checkLayerCycles } from "./layer-cycles-workflow";
 import { checkTimelineGrid } from "./timeline-grid-workflow";
 import { checkWheel } from "./wheel-workflow";
+import { checkMeterInputs } from "./meter-workflow";
+
+test("numerator/denominator inputs, 400 meter setups, exact MIDI and v3 migration", async ({ page }) => {
+  test.setTimeout(120_000);
+  await checkMeterInputs(page);
+});
 
 test("global outer ring covers all meters/subdivisions and independent inner layers", async ({ page }) => {
   test.setTimeout(60_000);
@@ -100,7 +106,7 @@ test("layer add/duplicate/remove, stop-on-edit, mode, mute/solo and MIDI downloa
   const jsonDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export JSON", exact: true }).click();
   const exported = JSON.parse(await readFile((await (await jsonDownload).path())!, "utf8"));
-  expect(exported.version).toBe(3); expect(exported).not.toHaveProperty("steps");
+  expect(exported.version).toBe(4); expect(exported).not.toHaveProperty("steps");
   expect(exported.layers[0].steps).toBe(7);
   expect(exported.layers.at(-1).steps).toBe(16);
   await page.reload();

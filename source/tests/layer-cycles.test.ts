@@ -75,7 +75,7 @@ describe("v2 to v3 compatibility", () => {
     const loaded = loadProject({ getItem: () => text });
     expect(loaded.warning).toBe("");
     const p = loaded.project;
-    expect(p).toMatchObject({ version: 3, beatsPerBar: 4 });
+    expect(p).toMatchObject({ version: 4, beatsPerBar: 4, denominator: 4 });
     expect(p).not.toHaveProperty("steps");
     p.layers.forEach((layer, i) => expect(layer).toEqual({ ...old.layers[i], steps: 16 }));
     expect([...finiteEvents(p, 32)].map((e) => [e.layerId, e.step, e.note, e.channel]))
@@ -87,7 +87,7 @@ describe("v2 to v3 compatibility", () => {
     let saved = "";
     saveProject({ setItem: (_key, value) => { saved = value; } }, p);
     expect(parseProject(saved)).toEqual(p);
-    expect(JSON.parse(saved).version).toBe(3);
+    expect(JSON.parse(saved).version).toBe(4);
   });
   it("rejects ambiguous/invalid schemas, meters, local bounds and legacy v1", () => {
     const p = defaults(), old = historicalV2();

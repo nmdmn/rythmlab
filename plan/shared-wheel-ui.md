@@ -6,21 +6,24 @@ share one clock and one wheel, not separate wheel panels. The
 
 ## Layout
 
-- Sticky transport: Play, Stop, BPM, subdivision, global Time signature (1/4–16/4),
+- Sticky transport: Play, Stop, BPM, subdivision, global Time signature numerator
+  (1–16) and denominator (1/2/4/8/16) number boxes,
   preview key/mode/octave, metronome, export bars, bounded Fit cycles and MIDI export.
 - One SVG wheel beside a compact inspector; stack on narrow screens. Each ring
   represents one layer-local cycle, with its own N markers and short moving pointer.
   Rings share a center, not a step length. Clockwise from step one at twelve o'clock.
-- A separate outer global-time ring represents one bar with n quarter-note beat
-  arcs/labels and n*d subdivision ticks, where d is the selected subdivision.
-  Strong boundaries distinguish beats; ticks and a dedicated outer pointer never
+- A separate outer global-time ring represents one n/d bar with n denominator-note
+  beat arcs/labels. Ticks use the exact common lattice of beats and layer subdivision.
+  If finer alignment ticks are needed, label them explicitly and dash those that
+  are not actual layer-step onsets; update onset phase across bars.
+  Strong boundaries distinguish beats; ticks and a continuous outer pointer never
   cross layer rings. Center shows meter and bar step / steps per bar.
   Local pointers advance independently, never resetting at bar boundaries.
   Equal angles across different-length rings are local phase, not simultaneous events.
 - Grid rows share one absolute timeline. Repeat each layer's local pattern across
   the entire window, with equal columns for simultaneous steps and visible local
   cycle boundaries. Show at least one bar and one longest layer rounded to full
-  bars (at most 128 columns), not the all-layer LCM. Label the displayed step range.
+  bars and whole layer steps (at most 512 columns), not the all-layer LCM. Label the displayed step range.
 - Playback follows subsequent windows using absolute phase; highlight only the
   actual timeline column in each row, not every copy of a local cell. Stop resets
   the window to zero; only the grid updates when the window changes.
@@ -32,7 +35,7 @@ share one clock and one wheel, not separate wheel panels. The
 
 For local step i, angle = 2*pi*i/layer.steps - pi/2. Filled = hit, hollow = rest,
 manual override = dashed outline; local pointer and highlighted cells show cycle
-position. Outer ticks use beatsPerBar*subdivision instead. Keep clear explanatory
+position. Outer ticks use the common beat/subdivision lattice instead. Keep clear explanatory
 labels; do not imply that different ring phase angles are a shared time grid.
 
 Clicking a marker/grid cell toggles that layer's local override. Every displayed
@@ -60,6 +63,6 @@ bar boundaries. Changing rhythm while playing stops/resets. Verify old fixture,
 
 ## Scope decision
 
-No independent layer tempos/subdivisions, arbitrary meter denominators or song
+No independent layer tempos/subdivisions, non-power-of-two meter denominators or song
 transcription. Seven layer steps at 1/16 means a repeating 7/16 phrase, not seven
 hits across sixteen steps. Meter and layer lengths remain separate.

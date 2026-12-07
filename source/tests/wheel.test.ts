@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaults, newLayer, subdivisions } from "../src/domain/model";
+import { defaults, denominators, newLayer, subdivisions } from "../src/domain/model";
 import { cyclePosition, subdivisionLabel, wheelGeometry } from "../src/ui/wheel";
 
 describe("outer global time and inner local cycles", () => {
@@ -15,16 +15,16 @@ describe("outer global time and inner local cycles", () => {
         expect(group[0]!.cell).toBe(beat * subdivision);
         expect(geometry.beats[beat]!.path).not.toMatch(/NaN|Infinity/);
         for (const tick of group) {
-          expect(tick.label).toContain(`subdivision ${tick.subdivision + 1} of ${subdivision} (${subdivisionLabel(subdivision)})`);
+          expect(tick.label).toContain(`subdivision ${tick.subdivision + 1} of ${subdivision} (${subdivisionLabel(subdivision)} layer grid)`);
           expect(tick.angle).toBeCloseTo(tick.cell * 2 * Math.PI / (beatsPerBar * subdivision) - Math.PI / 2);
         }
       }
     }
   });
   it("keeps all geometry finite, inside the canvas and global time outside all local rings", () => {
-    for (let beatsPerBar = 1; beatsPerBar <= 16; beatsPerBar++) for (const subdivision of subdivisions)
+    for (let beatsPerBar = 1; beatsPerBar <= 16; beatsPerBar++) for (const subdivision of subdivisions) for (const denominator of denominators)
       for (const lengths of [[], [1], [64], Array(32).fill(64) as number[]]) {
-        const p = { ...defaults(), beatsPerBar, subdivision,
+        const p = { ...defaults(), beatsPerBar, denominator, subdivision,
           layers: lengths.map((steps, index) => newLayer(steps, `layer-${index}`)) };
         const geometry = wheelGeometry(p);
         expect(geometry.radii).toHaveLength(lengths.length);

@@ -11,6 +11,12 @@ import { checkDefaults } from "./defaults-workflow";
 import { checkLayerCycles } from "./layer-cycles-workflow";
 import { checkTimelineGrid } from "./timeline-grid-workflow";
 import { checkWheel } from "./wheel-workflow";
+import { checkMeterInputs } from "./meter-workflow";
+
+test("production meter input matrix, fractional bars, persistence and exact MIDI", async ({ page }) => {
+  test.setTimeout(120_000);
+  await checkMeterInputs(page);
+});
 
 test("production outer global ring matrix, local phases and boundary setups", async ({ page }) => {
   test.setTimeout(60_000);

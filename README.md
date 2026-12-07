@@ -129,7 +129,7 @@ not a claim that the project is security-certified.
 ## Configuration and troubleshooting
 
 No backend, accounts, credentials or environment variables are required. All settings
-are in the interface; `localStorage` key `euclidean-rhythm-lab` stores schema version 3
+are in the interface; `localStorage` key `euclidean-rhythm-lab` stores schema version 4
 on edit, never transport state. Web MIDI, samples, VST and full DAW features are excluded.
 
 - If setup rejects your engine, use the exact Node/npm versions above.
@@ -143,7 +143,8 @@ on edit, never transport state. Web MIDI, samples, VST and full DAW features are
   intentionally separate from MIDI export note.
 - Invalid saved data falls back visibly to safe defaults. Invalid/oversized imports leave
   the current project unchanged; legacy v1 projects are rejected. Shared-step v2
-  projects migrate to v3 with each layer inheriting their original step count.
+  projects migrate with each layer inheriting their original step count; v3 projects
+  retain their n/4 timing. Both normalize to v4 with denominator 4.
 - If local storage is unavailable/full, export JSON to keep your work. The app has no cloud backup.
 - The archived prototype is reference only, not evidence that the reported sound issue is fixed.
 
@@ -164,9 +165,12 @@ Tempo remains 84 BPM at 1/16 notes. **Fit cycles** selects five bars in 4/4, con
 four complete cycles (20 versus 16 hits); the default fixed eight-bar export can
 end partway through a cycle.
 
-1. Choose global BPM, subdivision and **Time signature** (1/4–16/4). Tempo is always
-   quarter-note BPM. Meter sets bar boundaries, metronome downbeats and MIDI signature,
-   not the lengths of layer patterns.
+1. Choose global BPM, subdivision and the two **Time signature numerator** (1–16)
+   and **Time signature denominator** (**1, 2, 4, 8, 16**) number boxes.
+   Denominator arrow keys skip invalid values. Tempo is always quarter-note BPM.
+   A bar lasts numerator × 4 ÷ denominator quarter notes. The metronome clicks
+   denominator-note beats, accenting the bar start (6/8 means six eighth-note clicks,
+   not an automatic dotted-quarter grouping). Layer pattern lengths stay independent.
 2. Select a layer in the legend. Set its **Steps** (1–64), then adjust hits/rotation,
    velocity, accents and gate. Each layer loops independently without resetting at
    bar lines; shortening clamps only that layer and discards out-of-range overrides.
@@ -185,7 +189,7 @@ end partway through a cycle.
    in one shared Drums track. Neither uses the scale-based preview pitch for export.
    Only active layers are exported, including named silent tracks/groups, with no
    metronome or instrument patches.
-6. Use **Export JSON** for backups and **Import JSON** for validated v2/v3 projects
+6. Use **Export JSON** for backups and **Import JSON** for validated v2/v3/v4 projects
    up to 1 MiB. Reset requires confirmation. Export MIDI for your DAW/drum map separately.
 
 **Reset sequence** (beside Reset defaults) removes every layer and sets **120 BPM /
@@ -202,12 +206,16 @@ Each phrase repeats four times in the 28-sixteenth-note bar. Other layers can us
 different step lengths on the same clock. This enables that rhythmic structure;
 it is not a transcription of *The Sound of Muzak*.
 
-The **outer ring** is always one global bar: one numbered arc per quarter-note beat,
-each containing the selected number of subdivision ticks. In **7/4 at 1/16** it
-shows **7 groups × 4 ticks = 28 positions**. Eighth triplets use 3 ticks per beat;
-sixteenth triplets use 6, eighths use 2 and thirty-seconds use 8. This is derived
-from the current settings for every supported meter **1/4–16/4**, not fixed to 7/4.
-Other meter denominators are not currently supported.
+The **outer ring** is always one global bar: one numbered arc per denominator-note
+beat. In **7/4 at 1/16** it shows **7 groups × 4 ticks = 28 positions**; **7/8**
+at the same resolution has **7 × 2 = 14**. The numerator and denominator both
+affect bar duration and MIDI metadata without changing quarter-note BPM.
+
+Some combinations put beat/bar boundaries between layer steps—for example **1/16
+with eighth-note layers**, or **7/8 with eighth triplets**. The outer ring then
+uses the smallest common timing grid. **Dashed alignment ticks are not extra
+layer hits**; the explanation states how many ticks separate actual layer steps.
+Their positions continue across bars rather than restarting or rounding the meter.
 
 The outer pointer completes one revolution per bar and highlights the current beat
 and tick. Every **inner ring** is a layer's local cycle with its own moving pointer:
@@ -215,7 +223,8 @@ a 7-step layer completes four revolutions inside a 7/4 sixteenth-note bar.
 Nondivisor lengths continue across bar boundaries without resetting. The center
 shows bar position, current beat/subdivision and the selected meter/resolution.
 Different inner-ring angles represent local phase, not aligned absolute time.
-New layers start at one bar (capped at 64); duplicates retain their source length.
+New layers start at the ceiling of one bar's layer steps (clamped to 1–64);
+duplicates retain their source length.
 Global time remains visible with no layers; zoom and overview support dense setups.
 
 The **Aligned groove grid** below repeats every layer over the **same timeline**.
@@ -225,14 +234,17 @@ For example, in 7/4 at sixteenths, a **7-step / 3-hit** layer repeats four times
 Editing any repeated cell updates the underlying local override, all matching
 copies and the wheel—not a separate per-repeat pattern.
 
-The grid shows enough whole bars to include the longest layer (at most 128 columns),
-not a potentially huge combined cycle. During playback it follows subsequent windows
+The grid shows enough whole bars to include the longest layer and whole layer
+steps (at most 512 columns), not a potentially huge combined cycle. A fractional-step
+bar may require multiple bars per window; columns remain actual layer steps, not
+the finer alignment ticks. During playback it follows subsequent windows
 without restarting patterns; the step range identifies the visible absolute time.
 One column lights up across all rows. Stop or a musical edit returns to step zero.
 
-Projects now export schema **v3**. Valid v2 projects migrate in memory to equal
-layer lengths in 4/4, preserving IDs, notes, patterns and overrides. Loading alone
-does not rewrite storage; the next edit saves v3. Export JSON backups before editing
+Projects now export schema **v4**. Valid v2 projects migrate in memory to equal
+layer lengths in 4/4; v3 projects retain their original n/4 meter. IDs, notes,
+patterns and overrides are preserved. Loading alone does not rewrite storage;
+the next edit saves v4. Export JSON backups before editing
 if you need files compatible with an older release.
 
 ### Drum layers

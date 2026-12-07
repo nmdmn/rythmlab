@@ -1,4 +1,5 @@
 import { integer, modulo, type Layer, type Project, updateLayer } from "./model";
+import { gcd } from "./meter";
 
 export function pattern(steps: number, hits: number, rotation = 0): boolean[] {
   integer(steps, 1, 64);
@@ -15,16 +16,13 @@ export function toggleCell(project: Project, id: string, cell: number): Project 
   integer(cell, 0, layer.steps - 1);
   return updateLayer(project, id, { overrides: { ...layer.overrides, [cell]: !actualPattern(layer)[cell] } });
 }
-export function gcd(a: number, b: number): number {
-  while (b !== 0) [a, b] = [b, a % b];
-  return a;
-}
 /** LCM in bars, not steps. Bound each multiplication before it can grow large. */
 export function fitProjectBars(project: Project): number | undefined {
-  const bar = project.beatsPerBar * project.subdivision;
+  const barNumerator = project.beatsPerBar * 4 * project.subdivision;
   let bars = 1;
   for (const layer of project.layers) {
-    const needed = layer.steps / gcd(layer.steps, bar);
+    const cycle = layer.steps * project.denominator;
+    const needed = cycle / gcd(cycle, barNumerator);
     const factor = needed / gcd(bars, needed);
     if (bars > 512 / factor) return undefined;
     bars *= factor;

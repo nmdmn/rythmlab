@@ -50,7 +50,7 @@ base[(i−rotation+N) mod N]. Overrides take precedence. E(3,7) = 1001010;
 E(2,5) = 10010; E(0,N) all rests; E(N,N) all hits. Positive rotation shifts right.
 Manual toggle sets override; reset clears overrides; changing layer N updates only that layer,
 discards its out-of-range overrides, clamps K and normalizes rotation; K/rotation changes retain absolute overrides.
-New layers use one bar capped at 64 steps; duplicates retain their source N. Increasing N never resurrects discarded overrides. Show generated and
+New layers use ceil(one bar in layer steps), clamped 1–64; duplicates retain their source N. Increasing N never resurrects discarded overrides. Show generated and
 actual hit counts separately. Duplicate copies settings with fresh ID; deletion never changes other IDs.
 If any layer is soloed, only unmuted soloed layers are active; mute wins. Same rule for export.
 At global step s, every layer uses index s mod its own N; no bar reset. Accent every A-th actual hit starting
@@ -74,7 +74,9 @@ MIDI base=12*(octave+1)+root, assign successive degrees across octaves up to MID
 then wrap; assignment follows layer order including muted layers. Warn when pitches repeat.
 C major octave4 first four = 60,62,64,65. E Phrygian = 64,65,67,69.
 Frequency=440*2^((note−69)/12). Preview pitch is never written to export notes.
-Optional metronome quarter click, downbeat higher pitch, independent toggle and volume.
+Optional metronome denominator-note click, downbeat higher pitch, independent toggle
+and volume. BPM stays quarter-note BPM. Schedule metronome independently of layer
+steps, so beats between layer cells remain exact; no automatic compound-beat grouping.
 Master volume and click duration controls (default 30ms, range 10–65ms), audible but not sustained.
 
 Audio engine: single lazily created AudioContext resumed from direct Play gesture; guard async
@@ -101,8 +103,9 @@ SMF Type 1, 480 PPQ, conductor track tempo (round 60e6/BPM), selected n/d meta a
 One track per active melodic layer, followed by one **Drums** track for all active
 drum layers on channel 10, using the [confirmed map](drum-map.md), C1=MIDI36.
 The same event generator resolves effective export note/channel without changing
-scale-based preview clicks. No metronome export. Tick at step s =
-s*480/d (all supported d divide 480); off=min(end,on+max(1,round(stepTicks*gate/100))).
+scale-based preview clicks. No metronome export. Tick at layer step s =
+s*480/r, where r is the selected steps-per-quarter subdivision (all supported r
+divide 480); off=min(end,on+max(1,round(stepTicks*gate/100))).
 Sort note-off before note-on at same tick; no stuck notes; end-of-track at bars*n*1920/d.
 UTF-8 track names, proper VLQ deltas and chunk lengths, explicit channel index ch−1.
 Block duplicate effective note/channel mappings involving melodic layers, with an
@@ -123,8 +126,10 @@ occurrence; copies are view-only, never additional stored layers/events. Follow
 [shared wheel UI contract](shared-wheel-ui.md). Explicit preview pitch vs MIDI note labels,
 global bar indicator and local cycle pointers, active status, cycle stats.
 The global indicator is an explicit outer ring with beatsPerBar numbered
-quarter-note arcs and beatsPerBar*subdivision ticks, grouped exactly by the
-selected subdivision (including triplets). Its pointer/highlight follows bar phase.
+denominator-note arcs. Use the smallest common lattice of denominator beats and
+the selected quarter-note subdivision; label finer alignment ticks and distinguish
+them from actual layer-step onsets, whose phase may shift across bars.
+Its pointer/highlight follows the continuous audio clock, not only layer-step changes.
 All editable layer rings lie inside it and follow their own absolute-step phase;
 global ticks never imply a shared local length. Keep global time visible when empty.
 Keyboard-accessible controls, visible focus, aria-pressed for cells, no color-only information.

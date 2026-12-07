@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { expect } from "./browser";
+import { expect, setNumerator } from "./browser";
 import { storageKey } from "../src/ui/persistence";
 
 /** Reused against the dev server and production build. */
@@ -11,7 +11,7 @@ export async function checkSequenceReset(page: Page): Promise<void> {
   await page.getByLabel("Subdivision", { exact: true }).selectOption("8");
   await page.getByLabel("Steps", { exact: true }).fill("7");
   await page.getByLabel("Steps", { exact: true }).press("Tab");
-  await page.getByLabel("Time signature", { exact: true }).selectOption("7");
+  await setNumerator(page, "7");
   await page.getByLabel("Preview key", { exact: true }).selectOption("4");
   await page.getByLabel("Preview mode", { exact: true }).selectOption("Phrygian");
   await page.getByLabel("Preview octave", { exact: true }).selectOption("5");
@@ -49,7 +49,7 @@ export async function checkSequenceReset(page: Page): Promise<void> {
   await page.reload();
   await expect(page.locator(".layer-ring")).toHaveCount(0);
   await expect(page.getByLabel("Steps", { exact: true })).toHaveCount(0);
-  await expect(page.getByLabel("Time signature", { exact: true })).toHaveValue("7");
+  await expect(page.getByLabel("Time signature numerator", { exact: true })).toHaveValue("7");
   await expect(page.getByLabel("BPM", { exact: true })).toHaveValue("120");
   await expect(page.getByLabel("Subdivision", { exact: true })).toHaveValue("4");
   const download = page.waitForEvent("download");
