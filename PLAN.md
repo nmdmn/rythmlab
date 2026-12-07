@@ -8,7 +8,7 @@ Phase schema and gates: [planning rules](_shared/planning.md).
 
 ## Scope and constraints
 
-- In scope: independent hit/rotation layers on a single shared step count and circular sequencer, scale-based preview, reliable Web Audio transport,
+- In scope: independent layer step counts/hits/rotation on one circular sequencer, global quarter-note meter, scale-based preview, reliable Web Audio transport,
   MIDI export, local project persistence and offline runtime.
 - Out of scope: backend, hosted service, VST, real instrument samples, Web MIDI and full DAW.
 - Constraints: implementation in `source/`; confirmed strict TypeScript/Vite/vanilla DOM/CSS/native Web Audio,
@@ -36,6 +36,8 @@ Phase 8 adds the explicitly requested GitHub Pages build/deploy-main workflow;
 local development defaults and operator control over main remain unchanged.
 Phase 9 replaces the original four factory layers with only two melodic layers
 in exact 5:4 rhythm over shared N=20, leaving saved projects untouched.
+Phase 10 moves Steps into layers and adds global quarter-note meter, allowing
+a repeating 7/16 layer inside 7/4, with safe migration of existing shared-N projects.
 
 ## Phase summary
 
@@ -51,18 +53,20 @@ in exact 5:4 rhythm over shared N=20, leaving saved projects untouched.
 | 7 — Empty sequence reset | [Phase 7](plan/phase-07-sequence-reset.md) | 6 | Merged into dev | session-20261207-db0a / feature/clear-layers | Integrated 586c6be; df23f23 fully validated | Onboard assigned Pages workflow as Phase 8 | None |
 | 8 — Main-branch GitHub Pages deployment | [Phase 8](plan/phase-08-pages-deployment.md) | 7 | Merged into dev | session-20261207-db0a / feature/pages-deployment | Integrated 3987cfd; 4840003 fully validated with base paths/actionlint | Operator configures Pages Actions and pushes main when ready | None; live GitHub execution unverified |
 | 9 — Five-to-four melodic defaults | [Phase 9](plan/phase-09-five-four-defaults.md) | 8 | Merged into dev | session-20261207-db0a / feature/five-four-defaults | Integrated 55582d4; 16189c2 fully validated | None assigned; phase complete | None |
+| 10 — Independent layer cycles and global meter | [Phase 10](plan/phase-10-layer-cycles.md) | 9 | In progress | session-20261207-db0a / feature/layer-cycles | 7/16 repeating-pattern interpretation confirmed; dev/P9 verified | Implement local cycles, global 7/4 and compatibility | None |
 
 ## Status and ownership
 
 Follow [planning rules](_shared/planning.md) and [integration](_shared/integration.md).
 All phases are sequential and were assigned to the recorded session for guarded
-continuation. Phases 0–9 are integrated; no further agent phase is assigned.
+continuation. Phases 0–9 are integrated; Phase 10 is assigned.
 Phase 5 closes by operator override with documented unverified physical/DAW checks.
 No concurrent implementation was launched.
 
 ## Next milestone
 
-Phase 9 is delivered on dev with descriptive annotated P9; P0–P8 remain intact.
+Implement and validate Phase 10, guarded-integrate into dev and annotate P10.
+P0–P9 remain intact.
 To execute Pages deployment, the operator enables Pages Source=GitHub Actions
 and promotes/pushes main (or dispatches the workflow on main). No live GitHub run
 is claimed; this session does not push/promote main or change GitHub settings.

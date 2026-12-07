@@ -29,9 +29,9 @@ Proposed files: `source/src/domain/{model,rhythm,scale,timeline}.ts`,
 
 ## Rhythm and state semantics
 
-Global BPM integer 20–300 (default 84), 4/4, subdivision steps per quarter = 2,3,4,6,8
+Global BPM integer 20–300 (default 84), meter 1/4–16/4 (default 4/4), subdivision steps per quarter = 2,3,4,6,8
 (eighth, eighth triplet, sixteenth, sixteenth triplet, thirty-second). Default 4.
-Global steps N 1–64 (default 20), shared by every layer; no per-layer step field or control.
+Each layer has its own steps N 1–64 (factory pair both 20); no global Steps control.
 Layer: stable ID, name, hits K 0–N, rotation 0–N−1, overrides keyed by
 absolute zero-based cell (boolean), MIDI note 0–127, channel 1–16, velocity 1–127,
 accent every A hits (0–64, 0 off), gate 1–100%, mute, solo; kind (melodic/drum) and
@@ -47,15 +47,17 @@ existing saved/imported projects are not rewritten or merged with defaults.
 Use legacy-compatible Euclidean rule: base[i] = ((i*K) mod N) < K; rotated[i] =
 base[(i−rotation+N) mod N]. Overrides take precedence. E(3,7) = 1001010;
 E(2,5) = 10010; E(0,N) all rests; E(N,N) all hits. Positive rotation shifts right.
-Manual toggle sets override; reset clears overrides; changing global N atomically updates every layer,
-discards out-of-range overrides, clamps each K and normalizes each rotation; K/rotation changes retain absolute overrides.
-New and duplicated layers inherit global N. Increasing N never resurrects discarded overrides. Show generated and
+Manual toggle sets override; reset clears overrides; changing layer N updates only that layer,
+discards its out-of-range overrides, clamps K and normalizes rotation; K/rotation changes retain absolute overrides.
+New layers use one bar capped at 64 steps; duplicates retain their source N. Increasing N never resurrects discarded overrides. Show generated and
 actual hit counts separately. Duplicate copies settings with fresh ID; deletion never changes other IDs.
 If any layer is soloed, only unmuted soloed layers are active; mute wins. Same rule for export.
-At global step s, every layer uses index s mod N; no bar reset. Accent every A-th actual hit starting
-with first hit within each cycle, +20 capped127. Shared cycle length is N regardless of mute/solo or empty layers;
-fit bars = N/gcd(N,4*d), exact. Example N=7, d=4 fits 7 bars; N=16 fits 1 bar.
-Export fixed bars 1–512, default 8; fixed length may end mid-cycle. Independent-length polymeter is out of scope. State edits while playing:
+At global step s, every layer uses index s mod its own N; no bar reset. Accent every A-th actual hit starting
+with first hit within each local cycle, +20 capped127. Fit cycles finds the least whole bars
+containing complete cycles for all layers (including muted), bounded at 512 bars.
+Empty projects fit one bar. If no fit exists within the limit, disable Fit with a clear message.
+N=7 at d=4 fits 7 bars in 4/4 and one bar in 7/4. Export fixed bars 1–512,
+default 8; fixed length may end mid-cycle. State edits while playing:
 structural/rhythm/tempo/scale edits stop playback and reset to step zero (visible notice); mute/solo
 also stop for v1 consistency. UI-only edits need not stop. Play always restarts; no pause/seek in MVP.
 
@@ -94,13 +96,13 @@ required to judge click character. Allow tuning envelope based on operator feedb
 
 ## MIDI contract
 
-SMF Type 1, 480 PPQ, conductor track tempo (round 60e6/BPM), 4/4 meta and named tracks.
+SMF Type 1, 480 PPQ, conductor track tempo (round 60e6/BPM), selected n/4 meta and named tracks.
 One track per active melodic layer, followed by one **Drums** track for all active
 drum layers on channel 10, using the [confirmed map](drum-map.md), C1=MIDI36.
 The same event generator resolves effective export note/channel without changing
 scale-based preview clicks. No metronome export. Tick at step s =
 s*480/d (all supported d divide 480); off=min(end,on+max(1,round(stepTicks*gate/100))).
-Sort note-off before note-on at same tick; no stuck notes; end-of-track at bars*1920.
+Sort note-off before note-on at same tick; no stuck notes; end-of-track at bars*n*480.
 UTF-8 track names, proper VLQ deltas and chunk lengths, explicit channel index ch−1.
 Block duplicate effective note/channel mappings involving melodic layers, with an
 actionable message; preview still works. Within the combined drum track, simultaneous
@@ -118,7 +120,10 @@ a shared linear grid. Follow [shared wheel UI contract](shared-wheel-ui.md). Exp
 one live step indicator, active status, cycle stats.
 Keyboard-accessible controls, visible focus, aria-pressed for cells, no color-only information.
 Responsive to 768px; scroll long grids. No full DOM rebuild every audio tick. LocalStorage schema
-version 2 (global N only; reject legacy independent-length projects with explanatory warning; no silent conversion).
+version 3 (per-layer N, global beatsPerBar). Strictly validated v2 shared-N projects
+migrate in memory by assigning their N to every layer and using 4/4, retaining IDs,
+patterns and mappings. Do not write migrated storage until edit; JSON export emits v3.
+Reject mixed/ambiguous schemas and legacy v1 independent-length projects.
 Phase 6 adds kind/drumPart fields compatibly: old v2 layers without them normalize
 to melodic without changing their IDs, patterns or numeric note/channel mappings;
 explicit invalid kinds/parts are rejected. Validated load uses safe defaults and a
@@ -128,7 +133,7 @@ invalid import leaves current state unchanged. Reset defaults requires confirmat
 
 Reset sequence is a separate confirmed action: remove all melodic/drum layers,
 set BPM to 120 and subdivision to 4 (1/16 notes), stop/reset playback and save
-the empty project. Keep shared N, scale settings, volumes, click duration,
+the empty project. Keep meter, scale settings, volumes, click duration,
 metronome toggle and export bars. It remains safe when already empty; Reset
 defaults still restores the original full factory project.
 
