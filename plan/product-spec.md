@@ -4,7 +4,9 @@
 
 A local browser-based composition instrument for THALL/progressive metal: multiple
 Euclidean layers on one shared circular step grid, pitched metronome clicks and DAW-ready MIDI.
-No backend, account, cloud, telemetry, VST, external samples, Web MIDI or full DAW.
+No backend, account, cloud APIs, telemetry, VST, external samples, Web MIDI or full DAW.
+Local serving remains the default; optional static GitHub Pages hosting is explicitly
+authorized in Phase 8, without server-side project storage or runtime cloud APIs.
 The archived [legacy prototype](legacy-v1_1.html) is reference only; do not run it as the
 new application or assume its behavior is correct. User reported a sound problem without
 specifying its symptom. Diagnose before claiming a fix.
@@ -14,7 +16,10 @@ specifying its symptom. Diagnose before claiming a fix.
 TypeScript strict, Vite, vanilla DOM/CSS, native Web Audio, Vitest and Playwright Chromium.
 Use an actively supported Node LTS compatible with chosen dependencies; record exact Node/npm
 versions and pin dependencies with a lockfile. No runtime third-party services. All application
-files under `source/`; bind dev/preview to 127.0.0.1, strict port 5173/4173. No public deployment.
+files under `source/`; bind dev/preview to 127.0.0.1, strict port 5173/4173.
+The required root `.github/workflows/pages.yml` is a tooling-layout exception:
+main-only GitHub Pages deployment builds source/dist using the site base path.
+This session never pushes/promotes main or changes repository/Pages settings.
 Pure domain modules do not import DOM or audio. A shared event generator feeds playback and MIDI.
 UI dispatches validated immutable state updates; audio transport owns its clock and resources.
 Proposed files: `source/src/domain/{model,rhythm,scale,timeline}.ts`,
