@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 2 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/audio-engine |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -87,7 +87,11 @@ Repeat full applicable validation on the combined integration result when author
 ## 9. Handoff
 
 - Completed: Technical engine, static diagnosis, offline and lifecycle tests; all current-phase checks pass.
-- Remaining: Guarded integration; subjective listening explicitly retained at release.
-- Integration: Ready to merge d6bb118 against dev 567e902; delegated review passes.
-- Next task: Integrate, publish dev handoff and annotate P2; then verify Phase 3 dependency.
-- Cleanup: Owned feature/worktree; lock held through integration; test server automatically stopped.
+- Remaining: No unchecked technical Phase 2 task; subjective listening explicitly retained at release.
+- Integration: Dev verified at 17f64efc39f959333c84c1acfb789901ddd9c523; tested d6bb118 against 567e902.
+- Next task: Annotate P2 after handoff publication; verify Phase 3 dependency.
+- Cleanup: Detach, delete merged owned feature and release owned lock; retain workspace.
+
+External change observed during integration: main reflog records `merge dev:
+Fast-forward` to `567e902`, not performed by this session. Preserve operator work;
+the original bootstrap hash remains historical, not the current main value.
