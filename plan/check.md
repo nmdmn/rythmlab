@@ -1,7 +1,25 @@
 pass
 <!-- markdownlint-disable-file MD041 -->
 
-## Current Phase 8 Pages-workflow review — 2026-12-07
+## Current Phase 9 melodic-default review — 2026-12-07
+
+**Pass**, tested `16189c2a7ba4ab12ebcb2a2348398c8977adbf90` against dev/P8
+`803a520e2b7e9176d9ab82e502a1e222664c3d2e` under the owned integration lock.
+Delegated agent review confirms only defaults change at runtime: two melodic
+layers, K=5/4 over N=20, distinct channels 1/2 and unchanged other globals.
+Literal masks, uniform gaps and independently decoded MIDI prove exact 5:4 timing;
+historical four-layer fixtures retain prior regression coverage without masking
+fresh/factory tests. Saved/imported projects remain intact on dev and production.
+
+All 32 unit, 13 dev-browser, 6 production-browser and 6 Python tests pass, plus
+clean install, typecheck/build, docs lint, 104 links/inputs, actionlint, schema,
+whitespace and production audit (zero vulnerabilities). The first production test
+run exposed a test-only asynchronous import/reload race; waiting for import and
+persistence before reload fixed it, and both full browser suites now pass.
+Four known low-severity development-only advisories remain. No physical listening,
+actual DAW, main promotion/push or live GitHub deployment is claimed.
+
+## Phase 8 Pages-workflow review — 2026-12-07 (historical)
 
 **Pass**, tested `48400038df4900d94960ad8c4ccbef596cd3bf9e` against dev/P7
 `972ed79b1576d2f4463fa29ca227646e16c717e3`. Review confirms main-only triggers/

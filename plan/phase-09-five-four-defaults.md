@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 9 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/five-four-defaults |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -49,16 +49,16 @@ evenly spaced hits over a common 20-step cycle, without rewriting saved projects
 
 ## 5. Tasks
 
-- [ ] T-09-01 — Replace factory layers with the melodic pair, preserving all other globals apart from shared N=20.
-- [ ] T-09-02 — Test exact rhythms, MIDI, fresh/factory UI and persisted-project preservation; adjust explicit old factory expectations without dropping regression coverage.
-- [ ] T-09-03 — Run full combined validation and publish tested-commit/delegated review.
+- [x] T-09-01 — Replace factory layers with the melodic pair, preserving all other globals apart from shared N=20.
+- [x] T-09-02 — Test exact rhythms, MIDI, fresh/factory UI and persisted-project preservation; adjust explicit old factory expectations without dropping regression coverage.
+- [x] T-09-03 — Run full combined validation and publish tested-commit/delegated review.
 - [ ] T-09-04 — After acceptance, guarded-integrate into dev, publish handoff, annotate P9 and verify cleanup.
 
 ## 6. Acceptance criteria
 
-- [ ] A-09-01 — Factory project has only two melodic layers, K=5/4, rotations zero and N=20. Masks are 10001000100010001000 and 10000100001000010000 with uniform 4/5-cell gaps; other globals unchanged and no old default layers inserted.
-- [ ] A-09-02 — Preview pitch assignment remains independent; pair exports as separate note-60 tracks on channels 1/2 with correct common-timeline onsets. Fit-cycle five-bar export yields 20 vs 16 notes and 4/4 meta. Original 16-step/four-layer saved projects remain exactly intact on load/import.
-- [ ] A-09-03 — Fresh/factory-reset UI shows two rings/20 spokes/40 cells and correct pair controls; saved projects are not overwritten. Reset sequence still empties layers at 120 BPM/1/16 while preserving N. Full existing/new validation passes on a recorded commit.
+- [x] A-09-01 — Factory project has only two melodic layers, K=5/4, rotations zero and N=20. Masks are 10001000100010001000 and 10000100001000010000 with uniform 4/5-cell gaps; other globals unchanged and no old default layers inserted.
+- [x] A-09-02 — Preview pitch assignment remains independent; pair exports as separate note-60 tracks on channels 1/2 with correct common-timeline onsets. Fit-cycle five-bar export yields 20 vs 16 notes and 4/4 meta. Original 16-step/four-layer saved projects remain exactly intact on load/import.
+- [x] A-09-03 — Fresh/factory-reset UI shows two rings/20 spokes/40 cells and correct pair controls; saved projects are not overwritten. Reset sequence still empties layers at 120 BPM/1/16 while preserving N. Full existing/new validation passes on a recorded commit.
 
 All criteria must pass before **Ready to merge**. Guarded integration is authorized;
 **Merged into dev** additionally requires T-09-04 publication/tag and cleanup verification.
@@ -79,6 +79,14 @@ All criteria must pass before **Ready to merge**. Guarded integration is authori
 |---|---|---|---|---|
 | 2026-12-07 | Assignment / D-09-01 through D-09-04 | feature/five-four-defaults / 803a520e2b7e9176d9ab82e502a1e222664c3d2e | Operator request, “delete the four layers” clarification, current defaults and committed dev/workspace inspection | Only two melodic defaults in ratio 5/4 assigned; exact shared 20-step interpretation stated. Remove old factory four, preserve existing saved projects |
 
+Validation evidence: `16189c2a7ba4ab12ebcb2a2348398c8977adbf90` passes
+V-09-01/02 and combined checks under V-09-03 against unchanged dev `803a520`.
+32 unit, 13 dev-browser, 6 production-browser and 6 Python tests pass; install,
+typecheck/build, docs lint, 104 links/inputs, actionlint, schema and production audit
+pass. See [delegated review](check.md). Initial new production fixture failed from
+reloading before async import completed; explicit import/persistence waits fixed
+the test, followed by passing full suites. No runtime import change was needed.
+
 ### Blockers
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
@@ -87,8 +95,8 @@ All criteria must pass before **Ready to merge**. Guarded integration is authori
 
 ## 9. Handoff
 
-- Completed: Scope/rhythm interpretation and workspace verified.
-- Remaining: T-09-01 through T-09-04 and acceptance checks.
-- Integration: Not started; feature from dev 803a520.
-- Next task: Update defaults and add literal rhythm/compatibility fixtures.
-- Cleanup: Same owned workspace retained; no integration lock held.
+- Completed: T-09-01 through T-09-03 and all acceptance checks.
+- Remaining: T-09-04 integration, descriptive P9 and cleanup.
+- Integration: Ready; fully tested feature contains unchanged dev 803a520.
+- Next task: Guarded fast-forward and publish final handoff.
+- Cleanup: Same owned workspace retained; owned integration lock held through handoff.
