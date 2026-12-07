@@ -119,6 +119,12 @@ visible warning on invalid data; save settings on
 edit, no transport state. JSON project import/export with schema validation and size cap 1 MiB;
 invalid import leaves current state unchanged. Reset defaults requires confirmation. No external calls.
 
+Reset sequence is a separate confirmed action: remove all melodic/drum layers,
+set BPM to 120 and subdivision to 4 (1/16 notes), stop/reset playback and save
+the empty project. Keep shared N, scale settings, volumes, click duration,
+metronome toggle and export bars. It remains safe when already empty; Reset
+defaults still restores the original full factory project.
+
 ## Release evidence
 
 All tests/build pass; browser manual audio test with headphones/speakers at low volume and multiple
