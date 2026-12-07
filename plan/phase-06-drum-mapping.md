@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 6 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/drum-mapping |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -56,7 +56,7 @@ drum rhythms into one named Drums track, while preserving independent melodic tr
 - [x] T-06-02 — Group drum events into one track; coalesce simultaneous same-part hits safely and preserve melodic export rules.
 - [x] T-06-03 — Add selectors and persistence/usage documentation; verify switching, duplication, invalid imports and preview distinction.
 - [x] T-06-04 — Run full combined validation and record tested commit and delegated review.
-- [ ] T-06-05 — After acceptance, guarded-integrate into dev, publish handoff, annotate P6 and verify cleanup.
+- [x] T-06-05 — After acceptance, guarded-integrate into dev, publish handoff, annotate P6 and verify cleanup.
 
 ## 6. Acceptance criteria
 
@@ -89,6 +89,7 @@ claim that integration already occurred before the Ready to merge gate.
 | 2026-12-07 | Assignment / D-06-01, D-06-02 | feature/drum-mapping / d13059a3904e014dcbb3f7d667819e6c02b002da | Operator drum request and octave response; branch/worktree/dev inspection | Scope assigned and C1=36 explicitly confirmed; feature starts at integrated dev/P5 in same owned workspace |
 | 2026-12-07 | T-06-01 through T-06-04 / A-06-01 through A-06-04 / V-06-01 through V-06-04 | feature/drum-mapping / 4477f1ba27873380e4ece6268d82b59af2a7e5e8; dev baseline d13059a3904e014dcbb3f7d667819e6c02b002da | Full combined validation under owned lock: clean install, typecheck, unit/build/dev-browser/production-browser/docs/link/Python/whitespace and production audit; delegated code/model/UI review | All pass: 26 unit tests, 11 dev-browser and 4 production-browser scenarios, 6 Python tests; 31 docs plus workspace contract lint clean; 29 files/100 links-inputs, zero broken. Literal fixtures cover all 33 notes; independent decoding verifies grouped drums, coalescing/retriggers, muted/silent groups, melodic collision protection and 32-layer/512-bar single-track stress. Browser downloads verify selector/state/JSON, old-v2 compatibility and stop-on-edit. No actual DAW/device success claimed |
 | 2026-12-07 | Failed-check correction and source review | feature/drum-mapping / core f2d7e49, UI 4477f1b | Initial typecheck; normalized callback annotation; reviewed explicit staged code/test/doc diffs and git diff --cached --check | Initial kind literal widened to string in inferred normalized layer return; explicitly typed callback as Layer. Subsequent strict typecheck/build and every regression suite pass. No unrelated/generated/secret files staged; dependency pins unchanged |
+| 2026-12-07 | T-06-05 / V-06-05 integration handoff | dev / c4c4afb2ce857934cf2275974fabff6476e9c443 | Clean feature and worktree inspection; unchanged dev baseline; git merge --ff-only feature/drum-mapping; actual dev-tip verification | Dev reached intended feature tip after full validation at 4477f1b. Current main d13059a remains untouched by this session. Publish this final handoff, annotate P6 on its dev commit and verify clean/detached workspace, merged feature deletion and owned-lock release before reporting completion |
 
 ### Blockers
 
@@ -98,10 +99,12 @@ claim that integration already occurred before the Ready to merge gate.
 
 ## 9. Handoff
 
-- Completed: T-06-01 through T-06-04, all acceptance criteria and delegated review;
-  full combined validation at 4477f1b against dev d13059a.
-- Remaining: T-06-05 integration, publication/tagging and cleanup verification.
-- Integration: Ready to merge; no dev divergence; main is operator-controlled.
-- Next task: Guarded fast-forward, publish Merged into dev, annotate descriptive P6
-  and verify owned-resource cleanup. Do not start another phase.
-- Cleanup: Owned integration lock held; all test servers stopped automatically.
+- Completed: T-06-01 through T-06-05, all acceptance criteria and delegated review;
+  full combined validation at 4477f1b against dev d13059a and verified dev integration.
+- Remaining: No additional phase assigned. Physical-device/actual DAW behavior remains
+  unverified, not claimed; no samples or alternate cycle lengths added.
+- Integration: Dev verified at c4c4afb2ce857934cf2275974fabff6476e9c443;
+  descriptive P6 is annotated on this published dev handoff commit.
+- Next task: None assigned; stop at this phase boundary.
+- Cleanup: After publication/tagging, detach owned workspace, delete only the merged
+  owned feature and release owned lock; retain workspace. Test servers are stopped.

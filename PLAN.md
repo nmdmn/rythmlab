@@ -41,20 +41,20 @@ that scope, under the same guarded integration/review and descriptive tag policy
 | 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Merged into dev | session-20261207-db0a / feature/midi-export | Integrated 2483680; MIDI decoder validation passed | Phase 4 verifies dev and starts | None |
 | 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Merged into dev | session-20261207-db0a / feature/web-interface | Integrated d045746; full UI validation passed | Phase 5 verifies dev and starts | None |
 | 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Merged into dev | session-20261207-db0a / feature/release-validation | Integrated 5307553; 54a97a0 fully validated; closure override recorded | None assigned; project closed | None; listening/actual DAW remain unverified |
-| 6 — Drum layers and grouped MIDI export | [Phase 6](plan/phase-06-drum-mapping.md) | 5 | Ready to merge | session-20261207-db0a / feature/drum-mapping | 4477f1b passes full combined validation and delegated review | Guarded integration and descriptive P6 tag | None |
+| 6 — Drum layers and grouped MIDI export | [Phase 6](plan/phase-06-drum-mapping.md) | 5 | Merged into dev | session-20261207-db0a / feature/drum-mapping | Integrated c4c4afb; 4477f1b fully validated | None assigned; phase complete | None |
 
 ## Status and ownership
 
 Follow [planning rules](_shared/planning.md) and [integration](_shared/integration.md).
 All phases are sequential and were assigned to the recorded session for guarded
-continuation. Phases 0–5 are integrated; Phase 6 is newly assigned after closure.
+continuation. Phases 0–6 are integrated; Phase 6 completes the newly assigned drum scope.
 Phase 5 closes by operator override with documented unverified physical/DAW checks.
 No concurrent implementation was launched.
 
 ## Next milestone
 
-Implement, validate and integrate Phase 6, then annotate P6. Phases 0–5 retain
-their descriptive completion tags. Physical listening/actual DAW checks remain
+Phase 6 is complete and integrated, with descriptive annotated P6 on its dev handoff;
+Phases 0–5 retain their completion tags. No further phase is assigned. Physical listening/actual DAW checks remain
 unverified under the explicit operator closure override; follow-up procedures are in
 [the release checklist](plan/release-checklist.md).
 No approval prompts, fabricated release evidence or agent promotion to main.
