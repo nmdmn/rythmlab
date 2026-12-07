@@ -1,4 +1,4 @@
-fail: Phase 5 release evidence is incomplete; required physical listening and actual DAW import are unobserved.
+fail: Fresh Phase 5 integration validation is pending after explicit operator closure authorization.
 <!-- markdownlint-disable-file MD041 -->
 
 ## Current Phase 5 release review — 2026-12-07
@@ -9,10 +9,13 @@ Tested `6ae0d73a1a87e3c369975f26c1fc798a21595678` against dev/P4
 typecheck/build, Markdown lint, local links, metadata and production audit.
 P0–P4 are correctly annotated and integrated; complete instrument is on dev.
 
-Release gate remains **fail / Blocked**, not because change approval is pending,
-but because required experiential evidence is unavailable. See
+The operator subsequently instructed “ok now merge the final step into dev, we are
+done”, explicitly authorizing closure after disclosure of the missing experiential
+evidence. Those checks remain unverified, not passed. Fresh automated integration
+validation is pending. See
 [release checklist](release-checklist.md) and [Phase 5](phase-05-release-validation.md).
-No P5 tag, blocked-phase integration or promotion to main is authorized by a test pass.
+The P5 tag will document this operator-directed closure and its unverified limits.
+No promotion to main is authorized.
 
 ## Current Phase 0 review — 2026-12-07
 

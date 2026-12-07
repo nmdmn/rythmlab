@@ -5,9 +5,10 @@ Euclidean layers on a shared circular step grid, pitched clicks and DAW-ready MI
 The local instrument is implemented: one concentric wheel and shared grid, independent
 layer hit/rotation patterns, scale-based click preview, multitrack MIDI export and
 validated local persistence. See [PLAN](PLAN.md) and the [product contract](plan/product-spec.md).
-Real listening and import into the operator's actual DAW remain release checks;
-synthetic audio and independent MIDI decoding do not replace them.
-The exact remaining procedures and observations are in the
+Physical listening and import into the operator's actual DAW remain unverified;
+synthetic audio and independent MIDI decoding do not replace them. The operator
+authorized final closure with these limitations, not a claim that those checks passed.
+Follow-up procedures and observations are in the
 [release checklist](plan/release-checklist.md).
 
 ## Requirements and setup
@@ -72,7 +73,8 @@ git diff --check
 Playwright was introduced in Phase 2 for real-browser OfflineAudioContext tests;
 Phase 4 extends it with interface scenarios. Browser installation requires network
 access once; downloaded browsers are cached outside the repository. Synthetic tests will not establish audio quality:
-operator listening and actual DAW import are required in later phases.
+operator listening and actual DAW import remain unverified follow-up checks under
+the explicit final closure override.
 The browser suite owns its local dev server; stop any manually running project server
 before running it. It runs one worker to avoid cross-tab output-device interruptions
 invalidating active-clock observations. Real-time browser tests use Chromium's
@@ -171,8 +173,8 @@ The same session continues assigned phases sequentially, with recorded technical
 model review checks. This session never promotes to `main`; external operator changes
 are preserved. Work and integration use the recorded owned worktree. Completed phases
 receive annotated `P0`, `P1`, etc. tags on dev, each with a descriptive phase message.
-Do not tag Phase 5 complete while required physical listening or actual DAW evidence
-is missing.
+The operator authorized Phase 5 closure with physical listening/actual DAW checks
+explicitly unverified. Its completion tag records that limitation, not measured success.
 
 [MIT license](LICENSE), copyright © 2026 Ádám Faragó, confirmed for this project.
 The bundled documentation checker retains its separate

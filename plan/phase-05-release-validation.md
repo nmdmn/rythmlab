@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 5 |
-| Status | Blocked |
+| Status | In progress |
 | Owner | session-20261207-db0a |
 | Branch | feature/release-validation |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -21,7 +21,8 @@ Verify real workflow, document local setup and hand off a reproducible release.
 - Out of scope: later phases, remote deployment and unrelated template changes.
 - Constraints: source layout, local-only operation, guarded-automatic integration; no speculative features.
   Routine acceptance review is delegated, but real listening/actual DAW evidence
-  cannot be inferred from automation. A blocked release is not tagged as complete.
+  cannot be inferred from automation. Operator-directed closure may accept these
+  unverified limitations explicitly; it must never relabel unperformed checks as passed.
 
 ## 3. Prerequisites and decisions
 
@@ -29,6 +30,7 @@ Verify real workflow, document local setup and hand off a reproducible release.
 |---|---|---|---|
 | D-05-01 | Dependency 4 integrated; exclusive assignment and worktree | P4 verified on dev 0a3ee8a; same owned workspace and distinct release feature; sequential operator assignment | No |
 | D-05-02 | Product contract and Phase 0 stack decisions | Confirmed; listening/actual DAW remain required release evidence despite delegated change review | No |
+| D-05-03 | Final integration and closure override | After disclosure of the missing physical listening/actual DAW evidence, operator instructed “ok now merge the final step into dev, we are done”. Close Phase 5 with those checks explicitly unverified, repeat all automated checks and integrate into dev; no claim of measured physical/DAW success or main promotion | No |
 
 ## 4. Deliverables
 
@@ -42,13 +44,13 @@ Verify real workflow, document local setup and hand off a reproducible release.
 ## 5. Tasks
 
 - [x] T-05-01 — Run full clean install, typecheck, unit, browser and build checks; inspect local network binding. (A-05-01).
-- [ ] T-05-02 — Execute manual listening and DAW import checklist with operator; document unresolved symptom and fixes. (A-05-02).
-- [ ] T-05-03 — Review all acceptance evidence and license, update README and use guarded-automatic integration only after all required release evidence exists. (A-05-03).
+- [x] T-05-02 — Execute manual listening and DAW import checklist with operator, or record operator-directed closure with those observations unverified; document unresolved symptom and limitations. (A-05-02).
+- [ ] T-05-03 — Review all acceptance evidence and documented operator overrides, verify license/README, then use guarded-automatic integration after all remaining required checks pass. (A-05-03).
 
 ## 6. Acceptance criteria
 
 - [x] A-05-01 — Clean installation, build and tests pass on recorded Node/browser versions; localhost only.
-- [ ] A-05-02 — Operator confirms click audibility/distinction, no clipping/stuck sound and satisfactory rhythm timing; DAW imports correct tracks and custom mapping; operator confirms one shared wheel shows every layer and simultaneous hits align visually and audibly.
+- [x] A-05-02 — Record physical listening/actual DAW observations, or the operator's explicit closure override accepting their absence. D-05-03 closes this criterion by documented override only: click character, physical timing/clipping and actual DAW/drum-map compatibility remain unverified; no observation is marked passed.
 - [ ] A-05-03 — No unresolved required checks; exact commands, limitations and reproducible evidence recorded.
 
 All criteria must pass before **Ready to merge**. Stop there in operator-controlled mode.
@@ -79,23 +81,21 @@ Repeat full applicable validation on the combined integration result when author
 | 2026-12-07 | Metadata and completion-tag audit | feature/release-validation / 6ae0d73a1a87e3c369975f26c1fc798a21595678 | All six phase schemas/PLAN summaries; git cat-file and ancestor checks for P0–P4; lock inspection | All schemas, dependency/status/owner summaries consistent. P0–P4 are annotated descriptive tags and ancestors of dev. No leftover integration lock; no P5 tag created |
 | 2026-12-07 | T-05-02, T-05-03 / A-05-02, A-05-03 / V-05-03 | feature/release-validation / 6ae0d73a1a87e3c369975f26c1fc798a21595678 | Required real-device and actual-DAW checklist; delegated release review | NOT RUN / BLOCKED: no physical headphone/speaker observations, original sound symptom remains unspecified, actual DAW/version/drum map not supplied. Silent-sink/offline tests and independent MIDI parsing cannot establish these observations. README, MIT/upstream notices and automated evidence reviewed; release acceptance fails only because required experiential evidence is unavailable |
 | 2026-12-07 | Blocked handoff publication | feature/release-validation / metadata-only changes atop tested 6ae0d73 | Final docs lint, links and whitespace; process/cwd and main/dev inspection | Zero lint issues; 27 files/95 links-inputs, zero broken. Owned servers stopped and no owned lock remains. A separate operator-owned Vite process at the primary checkout serves 127.0.0.1:5173 and is intentionally untouched. External main now equals dev/P4 0a3ee8a; this session did not promote it |
+| 2026-12-07 | T-05-02 / A-05-02 / D-05-03 | feature/release-validation / metadata update atop 9d28b1f | Operator instruction after blocked handoff: “ok now merge the final step into dev, we are done” | Explicit final integration/closure authorization supersedes the missing-observations gate for this delivery. Physical listening and actual DAW checks remain NOT RUN / UNVERIFIED, not passed. Preserve checklist as follow-up guidance; no application behavior changed |
 
 ### Blockers
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
 |---|---|---|---|
-| B-05-01 | T-05-02, T-05-03 / A-05-02, A-05-03 / V-05-03 | Required physical listening and actual operator DAW import are unobserved; original sound symptom unspecified | Obtain the concrete observations in release-checklist.md, address any defects, then rerun full validation. Do not equate waived code approval with measured audio/DAW results |
+| None | Not applicable | Operator closed missing-observation gate via D-05-03; physical listening/actual DAW compatibility remain documented unverified limitations | Repeat automated validation and perform authorized guarded integration |
 
 ## 9. Handoff
 
-- Completed: T-05-01/A-05-01; all automated release, production-build and failure-path
-  checks; exact setup/usage/limitations and real-device/DAW procedures documented.
-- Remaining: T-05-02, T-05-03 and A-05-02, A-05-03: actual listening and DAW evidence,
-  any resulting fixes, final full validation and release review.
-- Integration: Blocked; release-validation artifacts remain on the owned feature.
-  Complete application is already integrated on dev/P4 0a3ee8a. No false P5 completion tag.
-- Next task: Obtain observations from release-checklist.md; afterward rerun all README
-  validation including test:preview, pass delegated review, guarded-integrate into dev
-  and annotate P5 with its descriptive completion message. No promotion to main.
-- Cleanup: Clean owned feature/worktree retained for continuation; all owned servers
-  stopped; no integration lock held. No remote operations or unrelated cleanup performed.
+- Completed: T-05-01/A-05-01 automated validation; T-05-02/A-05-02 closed by
+  explicit operator override, with real-device/DAW observations still unverified.
+- Remaining: T-05-03/A-05-03: repeat full automated validation, publish final review,
+  guarded integration and P5 tag with descriptive limitations.
+- Integration: Explicitly authorized; remains on owned feature until fresh checks pass.
+- Next task: Commit closure decision, acquire owned integration lock, rerun full
+  README validation including test:preview, then integrate and publish P5. No main promotion.
+- Cleanup: Owned feature/worktree retained; no unrelated process or checkout touched.

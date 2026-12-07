@@ -2,7 +2,10 @@
 
 Automated change review is delegated and dev integration is authorized. This is
 not a request to approve code: these are observations that automation cannot supply.
-Do not mark Phase 5 complete or create P5 until required evidence exists.
+After this checklist was published, the operator instructed final integration and
+closure. Phase 5 therefore closes by explicit override with these checks unverified,
+not passed. The unchecked items below remain optional follow-up procedures; they
+are not evidence of physical audio quality or actual DAW compatibility.
 
 ## Environment to record
 
@@ -58,7 +61,7 @@ DAW observations: **Not observed — actual DAW/drum map unavailable to the sess
 
 ## Completion
 
-Record the observations and any fixes in [Phase 5](phase-05-release-validation.md).
-Then repeat its full applicable validation, perform delegated review, and use the
-guarded integration procedure. Annotate P5 only on the completed dev handoff commit.
+Record any later observations/fixes in [Phase 5](phase-05-release-validation.md).
+Final closure is authorized without those observations; repeat all automated
+validation and use guarded integration, with P5 documenting the unverified limits.
 No release promotion to main is authorized.
