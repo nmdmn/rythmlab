@@ -71,7 +71,10 @@ access once; downloaded browsers are cached outside the repository. Synthetic te
 operator listening and actual DAW import are required in later phases.
 The browser suite owns its local dev server; stop any manually running project server
 before running it. It runs one worker to avoid cross-tab output-device interruptions
-invalidating active-clock observations.
+invalidating active-clock observations. Real-time browser tests use Chromium's
+silent audio sink (real graph and clock, no physical device or audible output);
+offline renders check samples, and an explicit suspension fixture checks interruption
+handling. This intentionally cannot establish headphone/speaker behavior.
 
 At initiation, `npm audit` reports four low-severity advisories in the development-only
 Markdown linter chain (KaTeX / `GHSA-238p-pmpm-9mq7`). `npm audit --omit=dev` reports

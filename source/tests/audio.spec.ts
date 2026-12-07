@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser";
 
 test("offline click renders: matrix, coincident headroom, onset and silence", async ({ page }) => {
   await page.goto("/");
@@ -52,4 +52,29 @@ test("real AudioContext rapid start/stop, resume cancellation and teardown", asy
   expect(result.cancelled).toBe("stopped");
   expect(result.final.status).toBe("stopped");
   expect(result.final.voices).toBe(0);
+});
+
+test("audio interruption stops owned playback rather than silently continuing", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(async () => {
+    const transportPath = "/src/audio/transport.ts", modelPath = "/src/domain/model.ts";
+    const { Transport } = await import(/* @vite-ignore */ transportPath);
+    const { defaults } = await import(/* @vite-ignore */ modelPath);
+    const context = new AudioContext();
+    const messages: string[] = [];
+    let stopped!: () => void;
+    const interrupted = new Promise<void>((resolve) => { stopped = resolve; });
+    const transport = new Transport({ status: (_state: string, message: string) => {
+      messages.push(message); if (message.includes("suspended")) stopped();
+    } }, () => context);
+    await transport.start(defaults());
+    await context.suspend();
+    await interrupted;
+    const final = transport.diagnostics;
+    await transport.dispose();
+    return { final, messages };
+  });
+  expect(result.final.status).toBe("stopped");
+  expect(result.final.voices).toBe(0);
+  expect(result.messages.some((message) => message.includes("suspended"))).toBe(true);
 });

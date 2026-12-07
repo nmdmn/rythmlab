@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser";
 import { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import { parseMidi } from "midi-file";
