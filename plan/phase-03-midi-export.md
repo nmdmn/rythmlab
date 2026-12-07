@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 3 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/midi-export |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -39,15 +39,15 @@ Produce DAW-ready standard MIDI from the shared event timeline.
 
 All layer tracks use the same N-step cycle, with independent hit masks. Verify exported onset ticks against the shared grid including coincident hits and N=7 across bar boundaries; fit export at d=4 ends after 7 bars.
 
-- [ ] T-03-01 — Implement conductor and layer tracks, note durations, ordering, UTF-8 names, VLQ and chunk sizes. (A-03-01).
-- [ ] T-03-02 — Validate export length and mapping collision policy; implement browser download adapter. (A-03-02).
-- [ ] T-03-03 — Compare decoded events to shared timeline and verify boundary fixtures. (A-03-03).
+- [x] T-03-01 — Implement conductor and layer tracks, note durations, ordering, UTF-8 names, VLQ and chunk sizes. (A-03-01).
+- [x] T-03-02 — Validate export length and mapping collision policy; implement browser download adapter. (A-03-02).
+- [x] T-03-03 — Compare decoded events to shared timeline and verify boundary fixtures. (A-03-03).
 
 ## 6. Acceptance criteria
 
-- [ ] A-03-01 — Independent parser confirms Type 1, 480 PPQ, tempo, 4/4, track count, names, exact end and event pitches/channels.
-- [ ] A-03-02 — No hanging notes; gates, accents, triplets, manual overrides and mute/solo agree with domain; preview mode changes do not alter MIDI bytes.
-- [ ] A-03-03 — 512 bars and maximum configured layers export without argument-stack overflow; invalid mappings and empty selection are reported.
+- [x] A-03-01 — Independent parser confirms Type 1, 480 PPQ, tempo, 4/4, track count, names, exact end and event pitches/channels.
+- [x] A-03-02 — No hanging notes; gates, accents, triplets, manual overrides and mute/solo agree with domain; preview mode changes do not alter MIDI bytes.
+- [x] A-03-03 — 512 bars and maximum configured layers export without argument-stack overflow; invalid mappings and empty selection are reported.
 
 All criteria must pass before **Ready to merge**. Stop there in operator-controlled mode.
 **Merged into dev** requires authorized integration and verified publication; see
@@ -70,17 +70,18 @@ Repeat full applicable validation on the combined integration result when author
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Planning only | No repository | Product contract | Implementation and tests not run |
+| 2026-12-07 | All tasks, criteria and V-03-01 through V-03-03 | feature/midi-export / ce2e4c84b62078126c2d2da48e1eac6254370f0f; dev 29cc2fa | Full combined checks under owned lock: clean install, typecheck, unit/build/browser/docs/link/Python/whitespace; delegated review | All pass: 15 unit tests, 2 Chromium tests, 6 Python tests, 90 links/inputs and zero lint issues. Independent midi-file 1.2.4 decoder verifies SMF 1/480 PPQ, tempo/time signature, UTF-8 bytes, channels/note extremes, triplet timeline, 100% gate ordering, silent tracks and preview/MIDI independence. 512 bars × 32 full layers exports/decodes without stack overflow; duplicates and empty selection rejected |
 
 ### Blockers
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
 |---|---|---|---|
-| B-03-01 | All | Dependency and assignment pending | Operator integrates predecessor and assigns phase |
+| None | Not applicable | No blocking encoder check; actual operator DAW import retained at release | Not applicable |
 
 ## 9. Handoff
 
-- Completed: None — specification only.
-- Remaining: All implementation tasks and acceptance checks.
-- Integration: Not started.
-- Next task: Assigned agent verifies dependency and worktree, then starts T-03-01.
-- Cleanup: No branch, worktree or lock created.
+- Completed: All current-phase tasks, criteria and combined checks.
+- Remaining: Guarded integration and completion tag; actual DAW evidence remains at Phase 5.
+- Integration: Ready to merge; tested ce2e4c8 against dev 29cc2fa.
+- Next task: Integrate, publish dev handoff and annotate P3; then verify Phase 4 dependency.
+- Cleanup: Owned feature/worktree; lock held through integration; browser server stopped automatically.

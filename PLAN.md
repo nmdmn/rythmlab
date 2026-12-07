@@ -31,7 +31,7 @@ sentences about the phase; never overwrite existing tags.
 | 0 — Project initiation | [Phase 0](plan/phase-00-project-initiation.md) | None | Merged into dev | session-20261207-db0a / feature/project-initiation | Integrated 972f4dd; full validation and operator acceptance recorded | Assigned Phase 1 verifies dev and starts | None; documented dev-only audit limitation |
 | 1 — Rhythm domain | [Phase 1](plan/phase-01-rhythm-domain.md) | 0 | Merged into dev | session-20261207-db0a / feature/rhythm-domain | Integrated 58149d7; ebc5ce1 fully validated | Phase 2 verifies dev and starts | None |
 | 2 — Audio engine and sound diagnosis | [Phase 2](plan/phase-02-audio-engine.md) | 1 | Merged into dev | session-20261207-db0a / feature/audio-engine | Integrated 17f64ef; full technical validation passed | Phase 3 verifies dev and starts | None; listening retained at release gate |
-| 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | In progress | session-20261207-db0a / feature/midi-export | P2 verified at 29cc2fa | Implement and independently decode MIDI | None |
+| 3 — Multitrack MIDI export | [Phase 3](plan/phase-03-midi-export.md) | 2 | Ready to merge | session-20261207-db0a / feature/midi-export | ce2e4c8 passes full validation and delegated review | Guarded integration and P3 tag | None |
 | 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
 | 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Not started | Unassigned | Specification drafted | Verify dependency and assignment | Predecessor not integrated |
 
