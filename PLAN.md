@@ -53,7 +53,7 @@ a repeating 7/16 layer inside 7/4, with safe migration of existing shared-N proj
 | 7 — Empty sequence reset | [Phase 7](plan/phase-07-sequence-reset.md) | 6 | Merged into dev | session-20261207-db0a / feature/clear-layers | Integrated 586c6be; df23f23 fully validated | Onboard assigned Pages workflow as Phase 8 | None |
 | 8 — Main-branch GitHub Pages deployment | [Phase 8](plan/phase-08-pages-deployment.md) | 7 | Merged into dev | session-20261207-db0a / feature/pages-deployment | Integrated 3987cfd; 4840003 fully validated with base paths/actionlint | Operator configures Pages Actions and pushes main when ready | None; live GitHub execution unverified |
 | 9 — Five-to-four melodic defaults | [Phase 9](plan/phase-09-five-four-defaults.md) | 8 | Merged into dev | session-20261207-db0a / feature/five-four-defaults | Integrated 55582d4; 16189c2 fully validated | None assigned; phase complete | None |
-| 10 — Independent layer cycles and global meter | [Phase 10](plan/phase-10-layer-cycles.md) | 9 | In progress | session-20261207-db0a / feature/layer-cycles | 7/16 repeating-pattern interpretation confirmed; dev/P9 verified | Implement local cycles, global 7/4 and compatibility | None |
+| 10 — Independent layer cycles and global meter | [Phase 10](plan/phase-10-layer-cycles.md) | 9 | Ready to merge | session-20261207-db0a / feature/layer-cycles | 60230b3 fully validated; 7/16-in-7/4 and v2 migration pass | Guarded integration, P10 and cleanup | None |
 
 ## Status and ownership
 
