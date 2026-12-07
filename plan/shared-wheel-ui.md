@@ -52,7 +52,7 @@ Update playheads/highlights from audio time without rebuilding controls per tick
 ## Acceptance fixture
 
 The historical four-layer v2 fixture migrates to four 16-step layers in 4/4.
-The current factory contains only the two 5:4 melodic layers, both 20 steps.
+The current factory contains only the two 5:4 melodic layers, both 20 steps, in 5/4.
 
 Choose 7/4 and sixteenths. Set kick/snare Steps to 7, Hits to 1, rotations to 0/3.
 Expect 28 bar spokes, two 7-marker rings, 56 grid cells and four repeats per bar.

@@ -52,8 +52,8 @@ describe("shared timeline projections", () => {
   });
   it("uses whole bars covering the longest layer, bounded even for coprime lengths", () => {
     const p = defaults();
-    expect(gridWindow(p)).toEqual({ start: 0, columns: 32 });
-    expect(gridWindow({ ...p, layers: [] })).toEqual({ start: 0, columns: 16 });
+    expect(gridWindow(p)).toEqual({ start: 0, columns: 20 });
+    expect(gridWindow({ ...p, layers: [] })).toEqual({ start: 0, columns: 20 });
     for (let beatsPerBar = 1; beatsPerBar <= 16; beatsPerBar++)
       for (const subdivision of [2, 3, 4, 6, 8] as const) {
         const project = { ...p, beatsPerBar, subdivision,

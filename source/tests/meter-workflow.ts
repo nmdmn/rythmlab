@@ -12,7 +12,7 @@ export async function checkMeterInputs(page: Page): Promise<void> {
   const denominator = page.getByLabel("Time signature denominator", { exact: true });
   await expect(numerator).toHaveAttribute("type", "number");
   await expect(denominator).toHaveAttribute("type", "number");
-  await expect(numerator).toHaveValue("4"); await expect(denominator).toHaveValue("4");
+  await expect(numerator).toHaveValue("5"); await expect(denominator).toHaveValue("4");
   await denominator.press("ArrowUp"); await expect(denominator).toHaveValue("8");
   await denominator.press("ArrowUp"); await expect(denominator).toHaveValue("16");
   await denominator.press("ArrowUp"); await expect(denominator).toHaveValue("16");
@@ -27,7 +27,7 @@ export async function checkMeterInputs(page: Page): Promise<void> {
   }
   for (const bad of ["0", "17", "2.5", ""]) {
     await numerator.fill(bad); await numerator.press("Tab");
-    await expect(numerator).toHaveValue("4");
+    await expect(numerator).toHaveValue("5");
     expect(await page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(before);
   }
   // All 400 supported combinations through the two real inputs and subdivision control.

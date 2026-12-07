@@ -157,13 +157,14 @@ no hidden background playback. Perceptual sound acceptance remains unverified.
 ## Using the lab
 
 New projects contain only **Melodic 5** and **Melodic 4**: five and four evenly
-spaced hits over a shared **20-step** cycle, an exact **5:4 cross-rhythm** (not 5/4
-meter). Both export C4/MIDI 60 on separate channels 1 and 2; preview pitches follow
+spaced hits over a shared **20-step** cycle, an exact **5:4 cross-rhythm** in a
+**5/4 time signature**. Both export C4/MIDI 60 on separate channels 1 and 2; preview pitches follow
 the selected scale. The original four factory layers are removed. Saved/imported
 projects are unchanged; use **Reset defaults** to replace an existing setup.
-Tempo remains 84 BPM at 1/16 notes. **Fit cycles** selects five bars in 4/4, containing
-four complete cycles (20 versus 16 hits); the default fixed eight-bar export can
-end partway through a cycle.
+Tempo remains 84 BPM at 1/16 notes. **Fit cycles** selects one 5/4 bar, containing
+one complete cycle (5 versus 4 hits). The default eight-bar export contains eight
+complete cycles. Fresh projects and **Reset defaults** use 5/4; saved/imported
+projects keep their own meter.
 
 1. Choose global BPM, subdivision and the two **Time signature numerator** (1–16)
    and **Time signature denominator** (**1, 2, 4, 8, 16**) number boxes.

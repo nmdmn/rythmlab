@@ -30,7 +30,7 @@ Proposed files: `source/src/domain/{model,rhythm,scale,timeline}.ts`,
 ## Rhythm and state semantics
 
 Global BPM integer 20–300 (default 84), meter numerator 1–16 and denominator
-1/2/4/8/16 in separate number inputs (default 4/4), subdivision steps per quarter = 2,3,4,6,8
+1/2/4/8/16 in separate number inputs (default 5/4), subdivision steps per quarter = 2,3,4,6,8
 (eighth, eighth triplet, sixteenth, sixteenth triplet, thirty-second). Default 4.
 Each layer has its own steps N 1–64 (factory pair both 20); no global Steps control.
 Layer: stable ID, name, hits K 0–N, rotation 0–N−1, overrides keyed by
@@ -42,7 +42,8 @@ until explicitly changed; numeric melodic note/channel settings are retained whi
 Default layers: only Melodic 5 E(5,20) note60 ch1 and Melodic 4 E(4,20) note60 ch2.
 Both are melodic, velocity100, gate45%, rotation0, accents off, unmuted and not soloed.
 The common 20-step cycle provides evenly spaced hits every 4/5 cells: exact 5:4
-rhythm, not a 5/4 time signature. Phase 9 replaces the original four factory layers;
+rhythm. Factory meter is also 5/4 from Phase 14, aligning one 20-step cycle per bar.
+Phase 9 replaces the original four factory layers;
 existing saved/imported projects are not rewritten or merged with defaults.
 
 Use legacy-compatible Euclidean rule: base[i] = ((i*K) mod N) < K; rotated[i] =

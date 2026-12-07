@@ -2,7 +2,7 @@ import { test, expect } from "./browser";
 import { readFile } from "node:fs/promises";
 import { Buffer } from "node:buffer";
 import { parseMidi } from "midi-file";
-import { defaults, validateProject } from "../src/domain/model";
+import { barSteps, defaults, validateProject } from "../src/domain/model";
 import { finiteEvents } from "../src/domain/timeline";
 import { storageKey } from "../src/ui/persistence";
 import { checkDrumWorkflow } from "./drum-workflow";
@@ -57,7 +57,7 @@ test("production workflow uses built local assets and exports exactly the shared
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "↓ Export MIDI", exact: true }).click();
   const midi = parseMidi(await readFile((await (await downloadPromise).path())!));
-  const generated = [...finiteEvents(project, project.bars * 4 * project.subdivision)];
+  const generated = [...finiteEvents(project, project.bars * barSteps(project))];
   project.layers.forEach((layer, index) => {
     let tick = 0;
     const notes = midi.tracks[index + 1]!.map((event) => ({ ...event, tick: tick += event.deltaTime }))
@@ -68,9 +68,9 @@ test("production workflow uses built local assets and exports exactly the shared
   });
   await page.getByRole("button", { name: "▶ Play", exact: true }).click();
   await expect(page.locator("#transport-status")).toContainText("Playing");
-  await expect.poll(() => page.locator(".center-step").textContent()).not.toBe("1 / 24");
+  await expect.poll(() => page.locator(".center-step").textContent()).not.toBe("1 / 30");
   await page.getByRole("button", { name: "■ Stop", exact: true }).click();
-  await expect(page.locator(".center-step")).toHaveText("1 / 24");
+  await expect(page.locator(".center-step")).toHaveText("1 / 30");
   expect(external).toEqual([]); expect(errors).toEqual([]);
 });
 
