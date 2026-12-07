@@ -44,20 +44,20 @@ and 1/16 notes, preserving other global settings under the same workflow.
 | 4 — Local web interface and persistence | [Phase 4](plan/phase-04-web-interface.md) | 3 | Merged into dev | session-20261207-db0a / feature/web-interface | Integrated d045746; full UI validation passed | Phase 5 verifies dev and starts | None |
 | 5 — Release validation and operator handoff | [Phase 5](plan/phase-05-release-validation.md) | 4 | Merged into dev | session-20261207-db0a / feature/release-validation | Integrated 5307553; 54a97a0 fully validated; closure override recorded | None assigned; project closed | None; listening/actual DAW remain unverified |
 | 6 — Drum layers and grouped MIDI export | [Phase 6](plan/phase-06-drum-mapping.md) | 5 | Merged into dev | session-20261207-db0a / feature/drum-mapping | Integrated c4c4afb; 4477f1b fully validated | None assigned; phase complete | None |
-| 7 — Empty sequence reset | [Phase 7](plan/phase-07-sequence-reset.md) | 6 | Ready to merge | session-20261207-db0a / feature/clear-layers | df23f23 passes full combined validation and delegated review | Guarded integration and descriptive P7 tag | None |
+| 7 — Empty sequence reset | [Phase 7](plan/phase-07-sequence-reset.md) | 6 | Merged into dev | session-20261207-db0a / feature/clear-layers | Integrated 586c6be; df23f23 fully validated | Onboard assigned Pages workflow as Phase 8 | None |
 
 ## Status and ownership
 
 Follow [planning rules](_shared/planning.md) and [integration](_shared/integration.md).
 All phases are sequential and were assigned to the recorded session for guarded
-continuation. Phases 0–6 are integrated; Phase 7 is the newly assigned reset scope.
+continuation. Phases 0–7 are integrated; the Pages deployment workflow is assigned next.
 Phase 5 closes by operator override with documented unverified physical/DAW checks.
 No concurrent implementation was launched.
 
 ## Next milestone
 
-Integrate Phase 7 and annotate P7, then onboard the subsequently assigned GitHub
-Actions build/deploy workflow for main. Operator explicitly chose GitHub Pages;
+Onboard the assigned GitHub Actions build/deploy workflow for main as Phase 8.
+Operator explicitly chose GitHub Pages;
 this is an authorized hosting exception to the original local-only scope, not
 permission for this session to push/promote main or change GitHub settings.
 Phases 0–6 retain their completion tags. Physical listening/actual DAW checks remain

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 7 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/clear-layers |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -51,7 +51,7 @@ to 120 BPM and sixteenth notes without restoring factory layers.
 - [x] T-07-01 — Implement domain and UI reset with clarified timing and confirmation.
 - [x] T-07-02 — Test behavior on dev and production builds; update usage/contracts.
 - [x] T-07-03 — Run full combined validation and publish tested-commit/delegated review.
-- [ ] T-07-04 — After acceptance, guarded-integrate into dev, publish handoff, annotate P7 and verify cleanup.
+- [x] T-07-04 — After acceptance, guarded-integrate into dev, publish handoff, annotate P7 and verify cleanup.
 
 ## 6. Acceptance criteria
 
@@ -79,6 +79,7 @@ All criteria must pass before **Ready to merge**. Guarded integration is authori
 | 2026-12-07 | Assignment / D-07-01, D-07-02 | feature/clear-layers / 4f77bb50f54a4e69d5ec53e6861efa19487d8ca5 | Operator request and timing clarification; branch/worktree/dev inspection | Clear layers plus 120 BPM / 1/16 assigned; same clean owned workspace on new feature from integrated dev/P6 |
 | 2026-12-07 | T-07-01 through T-07-03 / all acceptance criteria / V-07-01, V-07-02 | feature/clear-layers / df23f2316611358052f58567cb352179f005789b; dev baseline 4f77bb50f54a4e69d5ec53e6861efa19487d8ca5 | Under owned lock: clean install, typecheck, unit/build/dev-browser/production-browser/docs/link/Python/whitespace checks and delegated review | All pass: 27 unit, 12 dev-browser, 5 production-browser and 6 Python tests; 32 docs plus workspace contract lint clean; 30 files/101 links-inputs, zero broken. Frozen-input unit fixture proves immutability/idempotence and every retained global; shared dev/production fixture proves cancel/confirm, live stop/reset, exact timing, empty persistence/JSON, re-resetting empty state and adding layers. No source/runtime dependency changes |
 | 2026-12-07 | Failed-check precondition and isolation correction | feature/clear-layers / df23f2316611358052f58567cb352179f005789b | Initial npm run test:e2e; listener inspection; PLAYWRIGHT_DEV_PORT=5174 npm run test:e2e | Initial browser suite refused occupied 5173 (operator server), not an application test failure. Added a validated test-only port and origin-relative request assertion; full unchanged browser scope passes on 5174. Operator process is never stopped/reused; normal app localhost/5173 binding unchanged |
+| 2026-12-07 | T-07-04 / V-07-03 | dev / 586c6be1f091b074bcc511ffd5ac0773912cd79e | Clean feature/worktree and unchanged dev baseline; guarded fast-forward and actual dev tip verification | Dev reached intended feature tip after full validation at df23f23. Publish final handoff/P7, detach/delete only merged owned feature and release owned lock before starting assigned Phase 8; operator app/main untouched |
 
 ### Blockers
 
@@ -90,9 +91,9 @@ All criteria must pass before **Ready to merge**. Guarded integration is authori
 
 - Completed: T-07-01 through T-07-03 and acceptance criteria; full combined
   validation/delegated review at df23f23 against dev 4f77bb5.
-- Remaining: T-07-04 integration, publication/tagging and cleanup verification.
-- Integration: Ready to merge; no dev divergence; main remains operator-controlled.
-- Next task: Integrate and tag P7, then onboard the subsequently assigned GitHub
-  Pages main-branch deployment workflow as Phase 8.
-- Cleanup: Owned lock held through integration; owned test servers stopped;
-  operator app on 5173 preserved.
+- Remaining: No unchecked Phase 7 task.
+- Integration: Dev verified at 586c6be1f091b074bcc511ffd5ac0773912cd79e;
+  annotate P7 on this published handoff; tested df23f23 against baseline 4f77bb5.
+- Next task: Onboard the assigned GitHub Pages main-branch deployment workflow as Phase 8.
+- Cleanup: After publication/tagging, detach owned workspace, delete merged owned
+  feature and release lock; retain workspace and preserve operator app on 5173.
