@@ -1,6 +1,7 @@
 import { activeLayers, type Project } from "./model";
 import { actualPattern } from "./rhythm";
 import { pitches } from "./scale";
+import { exportMapping } from "./drums";
 
 export interface StepEvent {
   layerId: string;
@@ -25,13 +26,13 @@ export function eventGenerator(project: Project): (step: number) => StepEvent[] 
       hitIndex++;
       return Math.min(127, layer.velocity + (accented ? 20 : 0));
     });
-    return { layer, mask, velocities, previewNote: assigned[index]! };
+    return { layer, mask, velocities, previewNote: assigned[index]!, mapping: exportMapping(layer) };
   });
   return (step) => {
     const cell = step % project.steps;
-    return tracks.flatMap(({ layer, mask, velocities, previewNote }) =>
+    return tracks.flatMap(({ layer, mask, velocities, previewNote, mapping }) =>
       active.has(layer.id) && mask[cell] ? [{ layerId: layer.id, step, cell,
-        previewNote, note: layer.note, channel: layer.channel,
+        previewNote, note: mapping.note, channel: mapping.channel,
         velocity: velocities[cell]!, gate: layer.gate }] : []);
   };
 }

@@ -1,4 +1,5 @@
 import { modes, type Mode } from "./scale";
+import { drumParts, getDrumPart, type DrumPartId } from "./drums";
 
 export const subdivisions = [2, 3, 4, 6, 8] as const;
 export type Subdivision = (typeof subdivisions)[number];
@@ -10,6 +11,8 @@ export interface Layer {
   overrides: Record<string, boolean>;
   note: number;
   channel: number;
+  kind: "melodic" | "drum";
+  drumPart: DrumPartId;
   velocity: number;
   accent: number;
   gate: number;
@@ -57,7 +60,8 @@ function text(value: unknown, max: number): string {
 export function newLayer(steps: number, id = crypto.randomUUID()): Layer {
   integer(steps, 1, 64);
   return { id, name: "New layer", hits: Math.min(3, steps), rotation: 0, overrides: {},
-    note: 60, channel: 1, velocity: 100, accent: 0, gate: 45, mute: false, solo: false };
+    note: 60, channel: 1, kind: "melodic", drumPart: "kick-right",
+    velocity: 100, accent: 0, gate: 45, mute: false, solo: false };
 }
 export function defaults(): Project {
   const layers = [
@@ -65,7 +69,8 @@ export function defaults(): Project {
     { name: "Kick", hits: 7, note: 36, channel: 10, rotation: 0 },
     { name: "Snare", hits: 2, note: 38, channel: 10, rotation: 4 },
     { name: "Synth", hits: 2, note: 40, channel: 2, rotation: 0 },
-  ].map((settings) => ({ ...newLayer(16), ...settings }));
+  ].map((settings) => ({ ...newLayer(16), ...settings,
+    drumPart: drumParts.find((part) => part.note === settings.note)?.id ?? "kick-right" }));
   return { version: 2, bpm: 84, subdivision: 4, steps: 16, root: 0, octave: 4,
     mode: "Ionian", volume: 0.7, duration: 30, metronome: false,
     metronomeVolume: 0.4, bars: 8, layers };
@@ -77,7 +82,7 @@ export function validateProject(input: unknown): Project {
   const steps = integer(p.steps, 1, 64);
   if (!Array.isArray(p.layers) || p.layers.length > 32) throw new Error("Expected 0–32 layers.");
   const ids = new Set<string>();
-  const layers = p.layers.map((inputLayer) => {
+  const layers = p.layers.map((inputLayer): Layer => {
     const l = record(inputLayer);
     if ("steps" in l || "length" in l) throw new Error("Legacy per-layer lengths are unsupported. Use one shared step count.");
     const id = text(l.id, 128);
@@ -89,8 +94,15 @@ export function validateProject(input: unknown): Project {
       integer(Number(key), 0, steps - 1);
       overrides[key] = bool(value);
     }
+    const note = integer(l.note, 0, 127);
+    const kind = l.kind === undefined ? "melodic" : l.kind;
+    if (kind !== "melodic" && kind !== "drum") throw new Error("Layer type must be Melodic or Drum.");
+    // Older v2 layers retain their original melodic export, never inferred from names/ch10.
+    const part = l.drumPart === undefined && kind === "melodic"
+      ? drumParts.find((part) => part.note === note) ?? getDrumPart("kick-right")
+      : getDrumPart(l.drumPart);
     return { id, name: text(l.name, 120), hits: integer(l.hits, 0, steps),
-      rotation: integer(l.rotation, 0, steps - 1), overrides, note: integer(l.note, 0, 127),
+      rotation: integer(l.rotation, 0, steps - 1), overrides, note, kind, drumPart: part.id,
       channel: integer(l.channel, 1, 16), velocity: integer(l.velocity, 1, 127),
       accent: integer(l.accent, 0, 64), gate: integer(l.gate, 1, 100),
       mute: bool(l.mute), solo: bool(l.solo) };
