@@ -8,12 +8,17 @@ import { storageKey } from "../src/ui/persistence";
 import { eventGenerator } from "../src/domain/timeline";
 import { checkSequenceReset } from "./sequence-reset";
 import { checkDefaults } from "./defaults-workflow";
+import { checkLayerCycles } from "./layer-cycles-workflow";
+
+test("7/16 layer cycles inside 7/4, local Steps, migration and decoded drum MIDI", async ({ page }) => {
+  await checkLayerCycles(page);
+});
 
 test("fresh and factory defaults use only the 5:4 pair; saved four-layer projects stay intact", async ({ page }) => {
   await checkDefaults(page);
 });
 
-test("one shared wheel/grid, synchronized overrides and global N", async ({ page, baseURL }) => {
+test("one wheel, synchronized local overrides and independent layer Steps", async ({ page, baseURL }) => {
   const external: string[] = [];
   const origin = new URL(baseURL!).origin;
   page.on("request", (request) => { if (!request.url().startsWith(`${origin}/`) && !request.url().startsWith("data:")) external.push(request.url()); });
@@ -33,10 +38,10 @@ test("one shared wheel/grid, synchronized overrides and global N", async ({ page
   await expect(page.locator(".marker").nth(1)).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Steps", { exact: true }).fill("7");
   await page.getByLabel("Steps", { exact: true }).press("Tab");
-  await expect(page.locator(".spoke")).toHaveCount(7);
-  await expect(page.locator(".grid-cell")).toHaveCount(28);
+  await expect(page.locator(".spoke")).toHaveCount(16);
+  await expect(page.locator(".grid-cell")).toHaveCount(55);
   await expect(page.locator("input[aria-label='Steps']")).toHaveCount(1);
-  await expect(page.locator(".center-step")).toHaveText("1 / 7");
+  await expect(page.locator(".center-step")).toHaveText("1 / 16");
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey);
   const generate = eventGenerator(validateProject(saved));
   const firstId = saved.layers[0].id;
@@ -80,14 +85,17 @@ test("layer add/duplicate/remove, stop-on-edit, mode, mute/solo and MIDI downloa
   await page.getByLabel("Steps", { exact: true }).fill("7");
   await page.getByLabel("Steps", { exact: true }).press("Tab");
   await expect(page.locator("#notice")).toContainText("stopped and reset");
-  await expect(page.locator(".center-step")).toHaveText("1 / 7");
+  await expect(page.locator(".center-step")).toHaveText("1 / 16");
   const jsonDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export JSON", exact: true }).click();
   const exported = JSON.parse(await readFile((await (await jsonDownload).path())!, "utf8"));
-  expect(exported.version).toBe(2); expect(exported.steps).toBe(7);
-  expect(exported.layers.some((l: object) => "steps" in l)).toBe(false);
+  expect(exported.version).toBe(3); expect(exported).not.toHaveProperty("steps");
+  expect(exported.layers[0].steps).toBe(7);
+  expect(exported.layers.at(-1).steps).toBe(16);
   await page.reload();
   await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("7");
+  await page.getByRole("button", { name: "Select Lead", exact: true }).click();
+  await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("16");
 });
 
 test("validated import, failed import preservation, reset confirmation and corrupted storage", async ({ page }) => {
@@ -96,7 +104,7 @@ test("validated import, failed import preservation, reset confirmation and corru
   const p = resize(fourLayerFixture(), 7);
   await page.getByLabel("Import JSON", { exact: true }).setInputFiles(file(JSON.stringify(p)));
   await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("7");
-  for (const text of ["{", JSON.stringify({ ...p, version: 1 }), JSON.stringify({ ...p, layers: [{ ...p.layers[0], steps: 4 }] }), " ".repeat(1024 * 1024 + 1)]) {
+  for (const text of ["{", JSON.stringify({ ...p, version: 1 }), JSON.stringify({ ...p, layers: [{ ...p.layers[0], steps: 0 }] }), " ".repeat(1024 * 1024 + 1)]) {
     await page.getByLabel("Import JSON", { exact: true }).setInputFiles(file(text));
     await expect(page.locator("#notice")).toHaveClass(/error/);
     await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("7");
@@ -116,12 +124,12 @@ test("validated import, failed import preservation, reset confirmation and corru
 test("64 steps / 32 layers retain every ring and support zoom and 768px layout", async ({ page }) => {
   let project = fourLayerFixture();
   while (project.layers.length < 32) project = addLayer(project);
-  project = validateProject({ ...resize(project, 64), layers: project.layers.map((l, i) => ({ ...l, note: i, channel: 1 })) });
+  project = validateProject({ ...project, layers: project.layers.map((l, i) => ({ ...l, steps: 64, note: i, channel: 1 })) });
   await page.goto("/");
   await page.getByLabel("Import JSON", { exact: true }).setInputFiles({ name: "max.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(project)) });
   await expect(page.locator(".layer-ring")).toHaveCount(32);
   await expect(page.locator(".grid-cell")).toHaveCount(2048);
-  await expect(page.locator(".spoke")).toHaveCount(64);
+  await expect(page.locator(".spoke")).toHaveCount(16);
   await page.getByLabel("Inspection zoom", { exact: true }).evaluate((input: HTMLInputElement) => { input.value = "5"; input.dispatchEvent(new Event("input", { bubbles: true })); });
   await expect(page.locator("#wheel")).toHaveAttribute("style", /500%/);
   await expect(page.locator("#overview")).toBeVisible();
@@ -144,14 +152,14 @@ test("rapid transport, no control rebuild on ticks, and hidden-tab stop", async 
   }
   await page.getByRole("button", { name: "▶ Play", exact: true }).click();
   await expect(page.locator("#transport-status")).toContainText("Playing");
-  await expect.poll(async () => page.locator(".center-step").textContent()).not.toBe("1 / 16");
+  await expect.poll(async () => page.locator(".center-step").textContent()).not.toBe("1 / 32");
   expect(await page.locator("#global-controls").evaluate((node) => (window as unknown as { controls: Element }).controls === node.firstElementChild)).toBe(true);
   await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, value: true }); document.dispatchEvent(new Event("visibilitychange")); });
   await expect(page.locator("#transport-status")).toContainText("tab is hidden");
-  await expect(page.locator(".center-step")).toHaveText("1 / 16");
+  await expect(page.locator(".center-step")).toHaveText("1 / 32");
 });
 
-test("zero layers retain N spokes and safe export error; reset overrides restores generated pattern", async ({ page }) => {
+test("zero layers retain bar spokes and safe export error; reset overrides restores generated pattern", async ({ page }) => {
   await openFourLayerFixture(page);
   await page.locator(".marker").first().click();
   await page.getByRole("button", { name: "Reset overrides", exact: true }).click();

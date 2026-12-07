@@ -12,7 +12,7 @@ describe("versioned persistence boundaries", () => {
     expect(data).not.toContain("playing");
   });
   it("reports bad/legacy/oversized data and storage failures", () => {
-    for (const data of ["{", JSON.stringify({ version: 1 }), JSON.stringify({ ...defaults(), layers: [{ ...defaults().layers[0], steps: 7 }] })]) {
+    for (const data of ["{", JSON.stringify({ version: 1 }), JSON.stringify({ ...defaults(), layers: [{ ...defaults().layers[0], steps: 0 }] })]) {
       expect(() => parseProject(data)).toThrow();
       expect(loadProject({ getItem: () => data }).warning).toContain("safe defaults");
     }

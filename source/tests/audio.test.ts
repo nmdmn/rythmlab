@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defaults } from "../src/domain/model";
 import { Transport } from "../src/audio/transport";
+import { frequency } from "../src/domain/scale";
 
 function fakeContext(resume: () => Promise<void> = async () => {}) {
   const starts: number[] = [];
+  const tones: { time: number; hz: number }[] = [];
   let nodes = 0;
   const param = () => ({ value: 1, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn() });
   const node = () => {
@@ -12,15 +14,38 @@ function fakeContext(resume: () => Promise<void> = async () => {}) {
     const self = { gain: param(), frequency: param(), onended: null,
       connect: (_target: unknown) => self,
       disconnect: () => { if (!disconnected) { disconnected = true; nodes--; } },
-      start: (time: number) => starts.push(time), stop: vi.fn() };
+      start: (time: number) => { starts.push(time); tones.push({ time, hz: self.frequency.value }); }, stop: vi.fn() };
     return self;
   };
   const context = { currentTime: 0, state: "running", resume, close: async () => {}, onstatechange: null,
     destination: {}, createGain: node, createOscillator: node };
-  return { context: context as unknown as AudioContext, clock: context, starts, nodes: () => nodes };
+  return { context: context as unknown as AudioContext, clock: context, starts, tones, nodes: () => nodes };
 }
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe("audio clock ownership", () => {
+  it("uses 7/4 downbeats, a shared clock and independent 7/16 layer onsets", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestAnimationFrame", (_cb: FrameRequestCallback) => 1);
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    const fake = fakeContext();
+    const p = defaults();
+    p.bpm = 120; p.beatsPerBar = 7; p.metronome = true;
+    p.layers = [{ ...p.layers[0]!, steps: 7, hits: 1 }];
+    const transport = new Transport({}, () => fake.context);
+    await transport.start(p);
+    for (let step = 1; step <= 28; step++) {
+      fake.clock.currentTime = 0.05 + step * 0.125 - 0.05;
+      transport.pump();
+    }
+    const times = (note: number) => fake.tones.filter((tone) => Math.abs(tone.hz - frequency(note)) < 0.001)
+      .map((tone) => Number(tone.time.toFixed(5)));
+    expect(times(60)).toEqual([0.05, 0.925, 1.8, 2.675, 3.55]);
+    expect(times(84)).toEqual([0.05, 3.55]);
+    expect(times(79)).toEqual([0.55, 1.05, 1.55, 2.05, 2.55, 3.05]);
+    await transport.dispose();
+    await vi.advanceTimersByTimeAsync(20);
+    expect(fake.nodes()).toBe(0);
+  });
   it("cancels a pending resume and does not create resources later", async () => {
     vi.useFakeTimers();
     let resolve!: () => void;

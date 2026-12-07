@@ -6,17 +6,28 @@ export function pattern(steps: number, hits: number, rotation = 0): boolean[] {
   if (!Number.isInteger(rotation)) throw new Error("Rotation must be an integer.");
   return Array.from({ length: steps }, (_, i) => (modulo(i - rotation, steps) * hits) % steps < hits);
 }
-export function actualPattern(layer: Layer, steps: number): boolean[] {
-  return pattern(steps, layer.hits, layer.rotation).map((hit, cell) => layer.overrides[cell] ?? hit);
+export function actualPattern(layer: Layer): boolean[] {
+  return pattern(layer.steps, layer.hits, layer.rotation).map((hit, cell) => layer.overrides[cell] ?? hit);
 }
 export function toggleCell(project: Project, id: string, cell: number): Project {
-  integer(cell, 0, project.steps - 1);
   const layer = project.layers.find((l) => l.id === id);
   if (!layer) throw new Error("Layer not found.");
-  return updateLayer(project, id, { overrides: { ...layer.overrides, [cell]: !actualPattern(layer, project.steps)[cell] } });
+  integer(cell, 0, layer.steps - 1);
+  return updateLayer(project, id, { overrides: { ...layer.overrides, [cell]: !actualPattern(layer)[cell] } });
 }
 export function gcd(a: number, b: number): number {
   while (b !== 0) [a, b] = [b, a % b];
   return a;
 }
-export const fitBars = (steps: number, subdivision: number): number => steps / gcd(steps, 4 * subdivision);
+/** LCM in bars, not steps. Bound each multiplication before it can grow large. */
+export function fitProjectBars(project: Project): number | undefined {
+  const bar = project.beatsPerBar * project.subdivision;
+  let bars = 1;
+  for (const layer of project.layers) {
+    const needed = layer.steps / gcd(layer.steps, bar);
+    const factor = needed / gcd(bars, needed);
+    if (bars > 512 / factor) return undefined;
+    bars *= factor;
+  }
+  return bars;
+}

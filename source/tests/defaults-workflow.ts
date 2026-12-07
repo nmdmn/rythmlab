@@ -8,7 +8,7 @@ export async function checkDefaults(page: Page): Promise<void> {
   await page.goto("/");
   const checkPair = async () => {
     await expect(page.locator(".layer-ring")).toHaveCount(2);
-    await expect(page.locator(".spoke")).toHaveCount(20);
+    await expect(page.locator(".spoke")).toHaveCount(16);
     await expect(page.locator(".grid-cell")).toHaveCount(40);
     await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("20");
     for (const hits of [5, 4]) {

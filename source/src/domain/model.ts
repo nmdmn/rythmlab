@@ -5,6 +5,7 @@ export const subdivisions = [2, 3, 4, 6, 8] as const;
 export type Subdivision = (typeof subdivisions)[number];
 export interface Layer {
   id: string;
+  steps: number;
   name: string;
   hits: number;
   rotation: number;
@@ -20,10 +21,10 @@ export interface Layer {
   solo: boolean;
 }
 export interface Project {
-  version: 2;
+  version: 3;
   bpm: number;
   subdivision: Subdivision;
-  steps: number;
+  beatsPerBar: number;
   root: number;
   octave: number;
   mode: Mode;
@@ -57,9 +58,9 @@ function text(value: unknown, max: number): string {
   if (typeof value !== "string" || !value.trim() || value.length > max) throw new Error(`Expected nonempty text (max ${max}).`);
   return value;
 }
-export function newLayer(steps: number, id = crypto.randomUUID()): Layer {
+export function newLayer(steps: number, id: string = crypto.randomUUID()): Layer {
   integer(steps, 1, 64);
-  return { id, name: "New layer", hits: Math.min(3, steps), rotation: 0, overrides: {},
+  return { id, steps, name: "New layer", hits: Math.min(3, steps), rotation: 0, overrides: {},
     note: 60, channel: 1, kind: "melodic", drumPart: "kick-right",
     velocity: 100, accent: 0, gate: 45, mute: false, solo: false };
 }
@@ -70,20 +71,25 @@ export function defaults(): Project {
     { name: "Melodic 4", hits: 4, note: 60, channel: 2, rotation: 0 },
   ].map((settings) => ({ ...newLayer(steps), ...settings,
     drumPart: drumParts.find((part) => part.note === settings.note)?.id ?? "kick-right" }));
-  return { version: 2, bpm: 84, subdivision: 4, steps, root: 0, octave: 4,
+  return { version: 3, bpm: 84, subdivision: 4, beatsPerBar: 4, root: 0, octave: 4,
     mode: "Ionian", volume: 0.7, duration: 30, metronome: false,
     metronomeVolume: 0.4, bars: 8, layers };
 }
 /** Strict boundary validator. Returns fresh, allow-listed data, never an input reference. */
 export function validateProject(input: unknown): Project {
   const p = record(input);
-  if (p.version !== 2) throw new Error("Unsupported project version. Legacy independent-length projects cannot be loaded; no automatic conversion.");
-  const steps = integer(p.steps, 1, 64);
+  if (p.version !== 2 && p.version !== 3) throw new Error("Unsupported project version. Legacy v1 projects cannot be loaded.");
+  const legacy = p.version === 2;
+  if ((legacy && "beatsPerBar" in p) || (!legacy && "steps" in p))
+    throw new Error("Mixed project schemas are unsupported.");
+  const sharedSteps = legacy ? integer(p.steps, 1, 64) : undefined;
+  const beatsPerBar = legacy ? 4 : integer(p.beatsPerBar, 1, 16);
   if (!Array.isArray(p.layers) || p.layers.length > 32) throw new Error("Expected 0–32 layers.");
   const ids = new Set<string>();
   const layers = p.layers.map((inputLayer): Layer => {
     const l = record(inputLayer);
-    if ("steps" in l || "length" in l) throw new Error("Legacy per-layer lengths are unsupported. Use one shared step count.");
+    if ("length" in l || (legacy && "steps" in l)) throw new Error("Mixed or legacy per-layer lengths are unsupported.");
+    const steps = sharedSteps ?? integer(l.steps, 1, 64);
     const id = text(l.id, 128);
     if (ids.has(id)) throw new Error("Duplicate layer ID.");
     ids.add(id);
@@ -100,7 +106,7 @@ export function validateProject(input: unknown): Project {
     const part = l.drumPart === undefined && kind === "melodic"
       ? drumParts.find((part) => part.note === note) ?? getDrumPart("kick-right")
       : getDrumPart(l.drumPart);
-    return { id, name: text(l.name, 120), hits: integer(l.hits, 0, steps),
+    return { id, steps, name: text(l.name, 120), hits: integer(l.hits, 0, steps),
       rotation: integer(l.rotation, 0, steps - 1), overrides, note, kind, drumPart: part.id,
       channel: integer(l.channel, 1, 16), velocity: integer(l.velocity, 1, 127),
       accent: integer(l.accent, 0, 64), gate: integer(l.gate, 1, 100),
@@ -108,16 +114,19 @@ export function validateProject(input: unknown): Project {
   });
   if (!subdivisions.includes(p.subdivision as Subdivision)) throw new Error("Invalid subdivision.");
   if (typeof p.mode !== "string" || !Object.hasOwn(modes, p.mode)) throw new Error("Invalid scale mode.");
-  return { version: 2, steps, layers, bpm: integer(p.bpm, 20, 300),
+  return { version: 3, beatsPerBar, layers, bpm: integer(p.bpm, 20, 300),
     subdivision: p.subdivision as Subdivision, root: integer(p.root, 0, 11),
     octave: integer(p.octave, 3, 5), mode: p.mode as Mode, volume: decimal(p.volume, 0, 1),
     duration: integer(p.duration, 10, 65), metronome: bool(p.metronome),
     metronomeVolume: decimal(p.metronomeVolume, 0, 1), bars: integer(p.bars, 1, 512) };
 }
-export function resize(project: Project, steps: number): Project {
+export const barSteps = (project: Project): number => project.beatsPerBar * project.subdivision;
+/** Explicit batch utility; the UI only resizes the selected layer. */
+export function resize(project: Project, steps: number, id?: string): Project {
   integer(steps, 1, 64);
-  return validateProject({ ...project, steps, layers: project.layers.map((layer) => ({
-    ...layer, hits: Math.min(layer.hits, steps), rotation: modulo(layer.rotation, steps),
+  if (id !== undefined && !project.layers.some((layer) => layer.id === id)) throw new Error("Layer not found.");
+  return validateProject({ ...project, layers: project.layers.map((layer) => id !== undefined && layer.id !== id ? layer : ({
+    ...layer, steps, hits: Math.min(layer.hits, steps), rotation: modulo(layer.rotation, steps),
     overrides: Object.fromEntries(Object.entries(layer.overrides).filter(([cell]) => Number(cell) < steps)),
   })) });
 }
@@ -129,7 +138,7 @@ export function addLayer(project: Project, copyId?: string): Project {
   if (project.layers.length >= 32) throw new Error("Maximum 32 layers.");
   const original = copyId === undefined ? undefined : project.layers.find((l) => l.id === copyId);
   if (copyId !== undefined && !original) throw new Error("Layer not found.");
-  const layer = original ? { ...original, id: crypto.randomUUID(), name: `${original.name.slice(0, 113)} copy` } : newLayer(project.steps);
+  const layer = original ? { ...original, id: crypto.randomUUID(), name: `${original.name.slice(0, 113)} copy` } : newLayer(Math.min(64, barSteps(project)));
   return validateProject({ ...project, layers: [...project.layers, layer] });
 }
 export function removeLayer(project: Project, id: string): Project {

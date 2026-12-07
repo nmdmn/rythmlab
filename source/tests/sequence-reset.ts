@@ -11,6 +11,7 @@ export async function checkSequenceReset(page: Page): Promise<void> {
   await page.getByLabel("Subdivision", { exact: true }).selectOption("8");
   await page.getByLabel("Steps", { exact: true }).fill("7");
   await page.getByLabel("Steps", { exact: true }).press("Tab");
+  await page.getByLabel("Time signature", { exact: true }).selectOption("7");
   await page.getByLabel("Preview key", { exact: true }).selectOption("4");
   await page.getByLabel("Preview mode", { exact: true }).selectOption("Phrygian");
   await page.getByLabel("Preview octave", { exact: true }).selectOption("5");
@@ -37,8 +38,8 @@ export async function checkSequenceReset(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Reset sequence", exact: true }).click();
   await expect(page.locator(".layer-ring")).toHaveCount(0);
   await expect(page.locator(".grid-cell")).toHaveCount(0);
-  await expect(page.locator(".spoke")).toHaveCount(7);
-  await expect(page.locator(".center-step")).toHaveText("1 / 7");
+  await expect(page.locator(".spoke")).toHaveCount(28);
+  await expect(page.locator(".center-step")).toHaveText("1 / 28");
   await expect(page.locator("#transport-status")).toContainText("Stopped");
   await expect(page.locator("#notice")).toContainText("stopped and reset");
   await expect(page.getByLabel("BPM", { exact: true })).toHaveValue("120");
@@ -47,7 +48,8 @@ export async function checkSequenceReset(page: Page): Promise<void> {
   expect(JSON.parse((await page.evaluate((key) => localStorage.getItem(key), storageKey))!)).toEqual(expected);
   await page.reload();
   await expect(page.locator(".layer-ring")).toHaveCount(0);
-  await expect(page.getByLabel("Steps", { exact: true })).toHaveValue("7");
+  await expect(page.getByLabel("Steps", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Time signature", { exact: true })).toHaveValue("7");
   await expect(page.getByLabel("BPM", { exact: true })).toHaveValue("120");
   await expect(page.getByLabel("Subdivision", { exact: true })).toHaveValue("4");
   const download = page.waitForEvent("download");
@@ -65,7 +67,7 @@ export async function checkSequenceReset(page: Page): Promise<void> {
   await expect(page.locator("#notice")).toContainText("No active layers");
   await page.getByRole("button", { name: "+ Add the first layer", exact: true }).click();
   await expect(page.locator(".layer-ring")).toHaveCount(1);
-  await expect(page.locator(".grid-cell")).toHaveCount(7);
+  await expect(page.locator(".grid-cell")).toHaveCount(28);
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Reset defaults", exact: true }).click();
   await expect(page.locator(".layer-ring")).toHaveCount(2);

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { parseMidi } from "midi-file";
 import { defaults, validateProject } from "../src/domain/model";
-import { actualPattern, fitBars } from "../src/domain/rhythm";
+import { actualPattern, fitProjectBars } from "../src/domain/rhythm";
 import { pitches } from "../src/domain/scale";
 import { exportMidi } from "../src/midi/export";
 import { fourLayerFixture } from "./four-layer-fixture";
@@ -9,15 +9,15 @@ import { fourLayerFixture } from "./four-layer-fixture";
 it("starts with only the evenly spaced 5:4 melodic pair and unchanged other globals", () => {
   const project = defaults();
   expect(validateProject(project)).toEqual(project);
-  expect(project).toMatchObject({ steps: 20, bpm: 84, subdivision: 4, root: 0,
+  expect(project).toMatchObject({ beatsPerBar: 4, bpm: 84, subdivision: 4, root: 0,
     octave: 4, mode: "Ionian", volume: 0.7, duration: 30, metronome: false,
     metronomeVolume: 0.4, bars: 8 });
   expect(project.layers).toHaveLength(2);
   project.layers.forEach((layer, index) => {
     expect(layer).toMatchObject({ name: `Melodic ${index === 0 ? 5 : 4}`,
-      hits: index === 0 ? 5 : 4, kind: "melodic", note: 60, channel: index + 1,
+      steps: 20, hits: index === 0 ? 5 : 4, kind: "melodic", note: 60, channel: index + 1,
       rotation: 0, overrides: {}, velocity: 100, gate: 45, accent: 0, mute: false, solo: false });
-    const mask = actualPattern(layer, 20);
+    const mask = actualPattern(layer);
     expect(mask.map(Number).join("")).toBe(index === 0 ? "10001000100010001000" : "10000100001000010000");
     const onsets = mask.flatMap((on, cell) => on ? [cell] : []);
     expect(onsets.map((cell, i) => ((onsets[(i + 1) % onsets.length]! - cell + 20) % 20)))
@@ -31,7 +31,7 @@ it("starts with only the evenly spaced 5:4 melodic pair and unchanged other glob
 
 it("exports 5:4 as separate C4 channels in 4/4 with exact fit-cycle onsets", () => {
   const project = defaults();
-  project.bars = fitBars(project.steps, project.subdivision);
+  project.bars = fitProjectBars(project)!;
   expect(project.bars).toBe(5);
   const midi = parseMidi(exportMidi(project));
   expect(midi.header.numTracks).toBe(3);

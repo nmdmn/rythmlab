@@ -1,9 +1,9 @@
 # Euclidean Rhythm Lab
 
 A local browser-based composition instrument for THALL/progressive metal: multiple
-Euclidean layers on a shared circular step grid, pitched clicks and DAW-ready MIDI.
+Euclidean layers with independent cycle lengths, pitched clicks and DAW-ready MIDI.
 The local instrument is implemented: one concentric wheel and shared grid, independent
-layer hit/rotation patterns, scale-based click preview, multitrack MIDI export with
+layer step/hit/rotation patterns, scale-based click preview, multitrack MIDI export with
 optional mapped drum layers on one shared Drums track, and
 validated local persistence. See [PLAN](PLAN.md) and the [product contract](plan/product-spec.md).
 Physical listening and import into the operator's actual DAW remain unverified;
@@ -129,7 +129,7 @@ not a claim that the project is security-certified.
 ## Configuration and troubleshooting
 
 No backend, accounts, credentials or environment variables are required. All settings
-are in the interface; `localStorage` key `euclidean-rhythm-lab` stores schema version 2
+are in the interface; `localStorage` key `euclidean-rhythm-lab` stores schema version 3
 on edit, never transport state. Web MIDI, samples, VST and full DAW features are excluded.
 
 - If setup rejects your engine, use the exact Node/npm versions above.
@@ -142,7 +142,8 @@ on edit, never transport state. Web MIDI, samples, VST and full DAW features are
   notes. Same-part drum layers are safely combined, not blocked. Preview pitch is
   intentionally separate from MIDI export note.
 - Invalid saved data falls back visibly to safe defaults. Invalid/oversized imports leave
-  the current project unchanged; legacy independent-length projects are rejected, not converted.
+  the current project unchanged; legacy v1 projects are rejected. Shared-step v2
+  projects migrate to v3 with each layer inheriting their original step count.
 - If local storage is unavailable/full, export JSON to keep your work. The app has no cloud backup.
 - The archived prototype is reference only, not evidence that the reported sound issue is fixed.
 
@@ -159,34 +160,57 @@ spaced hits over a shared **20-step** cycle, an exact **5:4 cross-rhythm** (not 
 meter). Both export C4/MIDI 60 on separate channels 1 and 2; preview pitches follow
 the selected scale. The original four factory layers are removed. Saved/imported
 projects are unchanged; use **Reset defaults** to replace an existing setup.
-Tempo remains 84 BPM at 1/16 notes. **Fit cycle** selects five bars in 4/4, containing
+Tempo remains 84 BPM at 1/16 notes. **Fit cycles** selects five bars in 4/4, containing
 four complete cycles (20 versus 16 hits); the default fixed eight-bar export can
 end partway through a cycle.
 
-1. Choose global BPM, subdivision and **Steps** (1–64). Every layer shares this N-step
-   cycle, including empty/muted layers; a cycle does not reset at bar boundaries.
-2. Select a layer in the legend. Adjust hits/rotation, velocity, accents and gate.
+1. Choose global BPM, subdivision and **Time signature** (1/4–16/4). Tempo is always
+   quarter-note BPM. Meter sets bar boundaries, metronome downbeats and MIDI signature,
+   not the lengths of layer patterns.
+2. Select a layer in the legend. Set its **Steps** (1–64), then adjust hits/rotation,
+   velocity, accents and gate. Each layer loops independently without resetting at
+   bar lines; shortening clamps only that layer and discards out-of-range overrides.
    The inspector distinguishes generated and actual hit counts. Click wheel markers or
-   grid cells to create absolute-cell overrides; **Reset overrides** restores generation.
+   grid cells to create local-cycle overrides; **Reset overrides** restores generation.
 3. Use **Add layer**, **Duplicate layer** or **Remove layer** (0–32 layers). Mute wins;
    when any layer is soloed, only unmuted soloed layers are active.
 4. Choose preview key/mode/octave. Play always restarts at step zero; Stop resets.
    Musical/settings edits also stop/reset with a visible notice. Selection and zoom
    do not stop playback. There is no pause/seek or hidden-background playback.
 5. Expand **Sound & export settings** for master/click/metronome controls, export
-   bars (1–512), **Fit cycle**, and MIDI download. Melodic layers use independent
+   bars (1–512), **Fit cycles**, and MIDI download. Fit finds complete cycles for all
+   layers (including muted), or disables itself if more than 512 bars are required.
+   Melodic layers use independent
    note/channel mappings and separate tracks; drum layers use their selected parts
    in one shared Drums track. Neither uses the scale-based preview pitch for export.
    Only active layers are exported, including named silent tracks/groups, with no
    metronome or instrument patches.
-6. Use **Export JSON** for backups and **Import JSON** for validated version-2 projects
+6. Use **Export JSON** for backups and **Import JSON** for validated v2/v3 projects
    up to 1 MiB. Reset requires confirmation. Export MIDI for your DAW/drum map separately.
 
 **Reset sequence** (beside Reset defaults) removes every layer and sets **120 BPM /
 1/16 notes**, after confirmation. It stops playback, resets the playhead and saves
-the empty project. Your cycle length, scale, volumes, click duration, metronome and
+the empty project. Your meter, scale, volumes, click duration, metronome and
 export bars stay unchanged; add new layers to start again. **Reset defaults** is
 separate and restores the full factory project, including its original 84 BPM and layers.
+
+### A repeating 7/16 groove inside 7/4
+
+Choose **Time signature 7/4**, **Subdivision 1/16**, then give kick/snare layers
+**Steps 7**. Program their seven-cell phrases with Hits/Rotation and manual overrides.
+Each phrase repeats four times in the 28-sixteenth-note bar. Other layers can use
+different step lengths on the same clock. This enables that rhythmic structure;
+it is not a transcription of *The Sound of Muzak*.
+
+Each ring/row shows its own local cycle, with a separate moving pointer/highlight.
+Wheel spokes and center show the global bar. Different ring angles represent local
+cycle phase, not aligned absolute time. New layers start at one bar (capped at 64);
+duplicates retain their source length.
+
+Projects now export schema **v3**. Valid v2 projects migrate in memory to equal
+layer lengths in 4/4, preserving IDs, notes, patterns and overrides. Loading alone
+does not rewrite storage; the next edit saves v3. Export JSON backups before editing
+if you need files compatible with an older release.
 
 ### Drum layers
 
@@ -223,7 +247,7 @@ Filled/hollow markers and dashed override outlines distinguish states without co
 
 - `source/src/main.ts`, `style.css`, `ui/`: vanilla DOM/CSS entry, shared wheel/grid,
   controls, accessible interactions and validated persistence.
-- `source/src/domain/`: pure shared-cycle model, patterns, scales, confirmed drum map
+- `source/src/domain/`: pure independent-cycle model, patterns, scales, confirmed drum map
   and common event generator with effective MIDI mapping.
 - `source/src/audio/`: audio-clock transport and short click synthesis.
 - `source/src/midi/`: dependency-free Type 1 MIDI encoding and download adapter.

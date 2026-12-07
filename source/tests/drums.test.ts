@@ -77,8 +77,8 @@ describe("independently decoded grouped drum export", () => {
   it("exports every supplied articulation with its exact note and channel 10", () => {
     const p = fourLayerFixture();
     for (const part of drumParts) {
-      const project = validateProject({ ...p, steps: 1, bars: 1, layers: [{
-        ...p.layers[0], kind: "drum", drumPart: part.id, hits: 1, rotation: 0, note: 0, channel: 16,
+      const project = validateProject({ ...p, bars: 1, layers: [{
+        ...p.layers[0], steps: 1, kind: "drum", drumPart: part.id, hits: 1, rotation: 0, note: 0, channel: 16,
       }] });
       const parsed = parseMidi(exportMidi(project));
       expect(parsed.header).toMatchObject({ format: 1, ticksPerBeat: 480, numTracks: 2 });
@@ -108,9 +108,9 @@ describe("independently decoded grouped drum export", () => {
   });
   it("coalesces same-part simultaneous hits using max velocity/gate, with balanced retriggers", () => {
     const p = fourLayerFixture();
-    const project = validateProject({ ...p, steps: 2, bars: 1, layers: [
-      { ...p.layers[0], kind: "drum", drumPart: "kick-right", hits: 1, rotation: 0, velocity: 80, gate: 100 },
-      { ...p.layers[1], kind: "drum", drumPart: "kick-right", hits: 2, rotation: 0, velocity: 110, gate: 20 },
+    const project = validateProject({ ...p, bars: 1, layers: [
+      { ...p.layers[0], steps: 2, kind: "drum", drumPart: "kick-right", hits: 1, rotation: 0, velocity: 80, gate: 100 },
+      { ...p.layers[1], steps: 2, kind: "drum", drumPart: "kick-right", hits: 2, rotation: 0, velocity: 110, gate: 20 },
     ] });
     const events = absolute(parseMidi(exportMidi(project)).tracks[1]!);
     const on = events.filter((e) => e.type === "noteOn"), off = events.filter((e) => e.type === "noteOff");
@@ -148,7 +148,7 @@ describe("independently decoded grouped drum export", () => {
     let p = fourLayerFixture();
     while (p.layers.length < 32) p = addLayer(p);
     p = validateProject({ ...resize(p, 64), bars: 512, subdivision: 8, layers: p.layers.map((l, i) => ({
-      ...l, hits: 64, kind: "drum", drumPart: drumParts[i]!.id,
+      ...l, steps: 64, hits: 64, kind: "drum", drumPart: drumParts[i]!.id,
     })) });
     const bytes = exportMidi(p), parsed = parseMidi(bytes);
     expect(parsed.header.numTracks).toBe(2);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { activeLayers, addLayer, removeLayer, resetSequence, resize, updateLayer, validateProject } from "../src/domain/model";
 import { fourLayerFixture } from "./four-layer-fixture";
-import { actualPattern, fitBars, pattern, toggleCell } from "../src/domain/rhythm";
+import { actualPattern, fitProjectBars, pattern, toggleCell } from "../src/domain/rhythm";
 import { frequency, modes, pitches } from "../src/domain/scale";
 import { eventGenerator, finiteEvents } from "../src/domain/timeline";
 
@@ -16,15 +16,15 @@ describe("Euclidean domain", () => {
       expect(pattern(n, k, n)).toEqual(pattern(n, k));
     }
   });
-  it("normalizes shared N atomically without resurrecting overrides", () => {
+  it("normalizes a batch of layer lengths atomically without resurrecting overrides", () => {
     const p = fourLayerFixture(), id = p.layers[0]!.id;
     const edited = updateLayer(p, id, { hits: 15, rotation: 15, overrides: { 15: true, 2: false } });
     const small = resize(edited, 7);
     expect(small.layers[0]).toMatchObject({ hits: 7, rotation: 1, overrides: { 2: false } });
     expect(resize(small, 16).layers[0]!.overrides).toEqual({ 2: false });
-    expect(p.steps).toBe(16);
-    expect(fitBars(7, 4)).toBe(7);
-    expect(fitBars(16, 4)).toBe(1);
+    expect(p.layers[0]!.steps).toBe(16);
+    expect(fitProjectBars(resize(p, 7))).toBe(7);
+    expect(fitProjectBars(p)).toBe(1);
   });
   it("keeps stable IDs, absolute overrides and independent copies", () => {
     let p = fourLayerFixture();
@@ -32,7 +32,7 @@ describe("Euclidean domain", () => {
     const kickId = p.layers[1]!.id;
     p = toggleCell(p, original.id, 0);
     p = updateLayer(p, original.id, { rotation: 4, hits: 16 });
-    expect(actualPattern(p.layers[0]!, 16)[0]).toBe(false);
+    expect(actualPattern(p.layers[0]!)[0]).toBe(false);
     p = addLayer(p, original.id);
     expect(p.layers.at(-1)!.id).not.toBe(original.id);
     p = removeLayer(p, original.id);
@@ -46,7 +46,7 @@ describe("Euclidean domain", () => {
     expect(activeLayers(p)).toHaveLength(0);
     p = updateLayer(p, p.layers[1]!.id, { solo: true, hits: 16 });
     expect(eventGenerator(p)(0)).toMatchObject([{ previewNote: 62, note: 36 }]);
-    expect(p.steps).toBe(16);
+    expect(p.layers[0]!.steps).toBe(16);
   });
   it("assigns all ten modes across octaves, wraps and keeps MIDI independent", () => {
     expect(Object.keys(modes)).toHaveLength(10);
@@ -58,7 +58,7 @@ describe("Euclidean domain", () => {
   it("accents actual hits including overrides, resets accent ordinal each cycle", () => {
     let p = fourLayerFixture();
     const id = p.layers[0]!.id;
-    p = validateProject({ ...p, steps: 4, layers: [{ ...p.layers[0], hits: 4, rotation: 0, accent: 2, velocity: 120, overrides: { 1: false } }] });
+    p = validateProject({ ...p, layers: [{ ...p.layers[0], steps: 4, hits: 4, rotation: 0, accent: 2, velocity: 120, overrides: { 1: false } }] });
     const generate = eventGenerator(p);
     expect([0, 1, 2, 3, 4].map((s) => generate(s)[0]?.velocity)).toEqual([127, undefined, 120, 127, 127]);
     expect([...finiteEvents(p, 5)].every((e) => e.layerId === id)).toBe(true);
@@ -66,7 +66,7 @@ describe("Euclidean domain", () => {
   it("rejects malformed, duplicate-ID and legacy state; accepts zero layers", () => {
     const p = fourLayerFixture();
     for (const patch of [{ version: 1 }, { steps: 0 }, { bpm: NaN }, { mode: "__proto__" }, { layers: [p.layers[0], p.layers[0]] },
-      { layers: [{ ...p.layers[0], steps: 7 }] }, { layers: [{ ...p.layers[0], overrides: { "-1": true } }] }])
+      { layers: [{ ...p.layers[0], steps: 0 }] }, { layers: [{ ...p.layers[0], overrides: { "-1": true } }] }])
       expect(() => validateProject({ ...p, ...patch })).toThrow();
     expect(validateProject({ ...p, layers: [] }).layers).toEqual([]);
   });

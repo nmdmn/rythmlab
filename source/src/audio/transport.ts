@@ -1,4 +1,4 @@
-import { activeLayers, validateProject, type Project } from "../domain/model";
+import { activeLayers, barSteps, validateProject, type Project } from "../domain/model";
 import { eventGenerator, stepInterval } from "../domain/timeline";
 import { click, type Voice } from "./click";
 
@@ -90,7 +90,7 @@ export class Transport {
         session.voices.add(voice);
       }
       if (project.metronome && step % project.subdivision === 0) {
-        const voice = click(context, session.bus, step % (4 * project.subdivision) === 0 ? 84 : 79,
+        const voice = click(context, session.bus, step % barSteps(project) === 0 ? 84 : 79,
           time, project.duration, interval, project.metronomeVolume, (v) => session.voices.delete(v));
         session.voices.add(voice);
       }
@@ -101,7 +101,7 @@ export class Transport {
     const step = Math.max(0, Math.floor((this.context.currentTime - this.session.origin) / this.session.interval));
     if (step !== this.lastStep) {
       this.lastStep = step;
-      this.observer.step?.(step % this.session.project.steps, step);
+      this.observer.step?.(step % barSteps(this.session.project), step);
     }
     this.frame = requestAnimationFrame(() => this.animate());
   }

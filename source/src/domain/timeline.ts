@@ -18,7 +18,7 @@ export function eventGenerator(project: Project): (step: number) => StepEvent[] 
   const assigned = pitches(project.root, project.octave, project.mode, project.layers.length);
   const active = new Set(activeLayers(project).map((l) => l.id));
   const tracks = project.layers.map((layer, index) => {
-    const mask = actualPattern(layer, project.steps);
+    const mask = actualPattern(layer);
     let hitIndex = 0;
     const velocities = mask.map((hit) => {
       if (!hit) return 0;
@@ -29,11 +29,12 @@ export function eventGenerator(project: Project): (step: number) => StepEvent[] 
     return { layer, mask, velocities, previewNote: assigned[index]!, mapping: exportMapping(layer) };
   });
   return (step) => {
-    const cell = step % project.steps;
-    return tracks.flatMap(({ layer, mask, velocities, previewNote, mapping }) =>
-      active.has(layer.id) && mask[cell] ? [{ layerId: layer.id, step, cell,
+    return tracks.flatMap(({ layer, mask, velocities, previewNote, mapping }) => {
+      const cell = step % layer.steps;
+      return active.has(layer.id) && mask[cell] ? [{ layerId: layer.id, step, cell,
         previewNote, note: mapping.note, channel: mapping.channel,
-        velocity: velocities[cell]!, gate: layer.gate }] : []);
+        velocity: velocities[cell]!, gate: layer.gate }] : [];
+    });
   };
 }
 export function* finiteEvents(project: Project, steps: number): Generator<StepEvent> {

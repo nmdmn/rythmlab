@@ -8,6 +8,11 @@ import { storageKey } from "../src/ui/persistence";
 import { checkDrumWorkflow } from "./drum-workflow";
 import { checkSequenceReset } from "./sequence-reset";
 import { checkDefaults } from "./defaults-workflow";
+import { checkLayerCycles } from "./layer-cycles-workflow";
+
+test("production independent 7/16 cycles inside 7/4 and v2 migration", async ({ page }) => {
+  await checkLayerCycles(page);
+});
 
 test("production fresh/factory defaults and historical project preservation", async ({ page }) => {
   await checkDefaults(page);
@@ -46,9 +51,9 @@ test("production workflow uses built local assets and exports exactly the shared
   });
   await page.getByRole("button", { name: "▶ Play", exact: true }).click();
   await expect(page.locator("#transport-status")).toContainText("Playing");
-  await expect.poll(() => page.locator(".center-step").textContent()).not.toBe("1 / 7");
+  await expect.poll(() => page.locator(".center-step").textContent()).not.toBe("1 / 24");
   await page.getByRole("button", { name: "■ Stop", exact: true }).click();
-  await expect(page.locator(".center-step")).toHaveText("1 / 7");
+  await expect(page.locator(".center-step")).toHaveText("1 / 24");
   expect(external).toEqual([]); expect(errors).toEqual([]);
 });
 

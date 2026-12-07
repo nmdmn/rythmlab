@@ -58,8 +58,8 @@ describe("independently decoded SMF", () => {
   it("exports maximum 512 bars / 32 layers without stack argument overflow", () => {
     let p = fourLayerFixture();
     while (p.layers.length < 32) p = addLayer(p);
-    p = validateProject({ ...p, bars: 512, subdivision: 8, steps: 64,
-      layers: p.layers.map((l, i) => ({ ...l, hits: 64, note: i, channel: 1 })) });
+    p = validateProject({ ...p, bars: 512, subdivision: 8,
+      layers: p.layers.map((l, i) => ({ ...l, steps: 64, hits: 64, note: i, channel: 1 })) });
     const bytes = exportMidi(p);
     const midi = parseMidi(bytes);
     expect(midi.header.numTracks).toBe(33);

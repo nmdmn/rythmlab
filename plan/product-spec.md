@@ -3,7 +3,7 @@
 ## Goal and scope
 
 A local browser-based composition instrument for THALL/progressive metal: multiple
-Euclidean layers on one shared circular step grid, pitched metronome clicks and DAW-ready MIDI.
+Euclidean layers with independent cycles on one circular sequencer, pitched metronome clicks and DAW-ready MIDI.
 No backend, account, cloud APIs, telemetry, VST, external samples, Web MIDI or full DAW.
 Local serving remains the default; optional static GitHub Pages hosting is explicitly
 authorized in Phase 8, without server-side project storage or runtime cloud APIs.
@@ -116,8 +116,8 @@ manual edits and exact track end. Verify DAW import manually using operator's ac
 ## UX and persistence
 
 Dark compact desktop-first lab, transport sticky, one shared circular sequencer, layer controls and
-a shared linear grid. Follow [shared wheel UI contract](shared-wheel-ui.md). Explicit preview pitch vs MIDI note labels,
-one live step indicator, active status, cycle stats.
+a layer-local linear grid. Follow [shared wheel UI contract](shared-wheel-ui.md). Explicit preview pitch vs MIDI note labels,
+global bar indicator and local cycle pointers, active status, cycle stats.
 Keyboard-accessible controls, visible focus, aria-pressed for cells, no color-only information.
 Responsive to 768px; scroll long grids. No full DOM rebuild every audio tick. LocalStorage schema
 version 3 (per-layer N, global beatsPerBar). Strictly validated v2 shared-N projects

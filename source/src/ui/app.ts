@@ -1,7 +1,7 @@
 import { Transport } from "../audio/transport";
-import { activeLayers, addLayer, defaults, removeLayer, resetSequence, resize, subdivisions, updateLayer,
+import { activeLayers, addLayer, barSteps, defaults, removeLayer, resetSequence, resize, subdivisions, updateLayer,
   validateProject, type Layer, type Project } from "../domain/model";
-import { actualPattern, fitBars, toggleCell } from "../domain/rhythm";
+import { actualPattern, fitProjectBars, toggleCell } from "../domain/rhythm";
 import { modes, noteNames, pitchLabel, pitches } from "../domain/scale";
 import { drumParts, getDrumPart } from "../domain/drums";
 import { downloadMidi } from "../midi/export";
@@ -47,10 +47,10 @@ export function mountApp(root: HTMLElement): () => void {
     <p id="notice" class="notice" role="status" aria-live="polite"></p>
     <div class="workspace">
       <section class="wheel-panel panel" aria-labelledby="wheel-title">
-        <div class="panel-heading"><div><p class="eyebrow">01 / SHARED CYCLE</p><h2 id="wheel-title">One cycle. Every layer.</h2></div><p id="cycle-stats" class="stats"></p></div>
+        <div class="panel-heading"><div><p class="eyebrow">01 / INDEPENDENT CYCLES</p><h2 id="wheel-title">One clock. Independent layers.</h2></div><p id="cycle-stats" class="stats"></p></div>
         <div class="wheel-tools"><label>Inspection zoom <input id="zoom" type="range" min="1" max="5" step="0.25" value="1" aria-label="Inspection zoom"></label><button id="overview-button" type="button" class="quiet">Full wheel</button></div>
         <div class="wheel-scroll" tabindex="0" aria-label="Scrollable wheel inspection"><div id="wheel"></div></div>
-        <div class="wheel-foot"><p>Filled = hit · hollow = rest · dashed outline = manual override<br>All rings share the same step count. Click a marker to edit.</p><div class="overview"><canvas id="overview" width="100" height="100" aria-label="Noninteractive full-wheel overview"></canvas><span>OVERVIEW</span></div></div>
+        <div class="wheel-foot"><p>Filled = hit · hollow = rest · dashed outline = manual override<br>Each ring is one local cycle; its pointer loops independently. Spokes and center show the global bar. Click a marker to edit.</p><div class="overview"><canvas id="overview" width="100" height="100" aria-label="Noninteractive full-wheel overview"></canvas><span>OVERVIEW</span></div></div>
         <div id="empty-wheel"></div>
       </section>
       <aside class="inspector panel" aria-label="Layers and selected layer">
@@ -59,7 +59,7 @@ export function mountApp(root: HTMLElement): () => void {
       </aside>
     </div>
     <section class="panel grid-panel" aria-labelledby="grid-title">
-      <div class="panel-heading"><div><p class="eyebrow">03 / ABSOLUTE STEP OVERRIDES</p><h2 id="grid-title">Shared step grid</h2></div><p class="hint">Arrow keys navigate · Enter / Space toggles</p></div>
+      <div class="panel-heading"><div><p class="eyebrow">03 / LOCAL STEP OVERRIDES</p><h2 id="grid-title">Layer cycle grid</h2></div><p class="hint">Each row loops at its own length · Arrow keys navigate · Enter / Space toggles</p></div>
       <div id="grid" class="grid-scroll"></div>
     </section>
     <footer class="project-bar"><div><strong>Keep the experiment.</strong><span>Saved locally on edit. JSON carries the whole project.</span></div><div class="project-actions"><button id="save-json" type="button">Export JSON</button><label class="file-button">Import JSON<input id="import-json" type="file" accept=".json,application/json" aria-label="Import JSON"></label><button id="reset-sequence" type="button" class="danger">Reset sequence</button><button id="reset" type="button" class="quiet">Reset defaults</button></div></footer>
@@ -126,11 +126,14 @@ export function mountApp(root: HTMLElement): () => void {
     node.setAttribute("aria-pressed", String(pressed)); node.dataset.key = label; return node;
   }
   function globals(): void {
+    find(".meter-badge").textContent = `${project.beatsPerBar} / 4`;
     find("#global-controls").replaceChildren(
       numberControl("BPM", project.bpm, 20, 300, (bpm) => change({ ...project, bpm })),
       selectControl("Subdivision", String(project.subdivision), subdivisions.map((d) => [String(d), ({ 2: "1/8", 3: "1/8 triplet", 4: "1/16", 6: "1/16 triplet", 8: "1/32" })[d]]),
         (d) => change({ ...project, subdivision: Number(d) as Project["subdivision"] })),
-      numberControl("Steps", project.steps, 1, 64, (steps) => change(resize(project, steps))),
+      selectControl("Time signature", String(project.beatsPerBar),
+        Array.from({ length: 16 }, (_, i) => [String(i + 1), `${i + 1}/4`] as const),
+        (beats) => change({ ...project, beatsPerBar: Number(beats) })),
       selectControl("Preview key", String(project.root), noteNames.map((name, i) => [String(i), name]),
         (root) => change({ ...project, root: Number(root) })),
       selectControl("Preview mode", project.mode, Object.keys(modes).map((mode) => [mode, mode === "Ionian" ? "Ionian (major)" : mode]),
@@ -138,13 +141,17 @@ export function mountApp(root: HTMLElement): () => void {
       selectControl("Preview octave", String(project.octave), [3, 4, 5].map((n) => [String(n), String(n)]),
         (octave) => change({ ...project, octave: Number(octave) })),
     );
+    const fit = fitProjectBars(project);
+    const fitButton = button(fit === undefined ? "Fit cycles · exceeds 512 bars" : `Fit cycles · ${fit} bars`,
+      () => { if (fit !== undefined) change({ ...project, bars: fit }); });
+    fitButton.disabled = fit === undefined;
     find("#sound-controls").replaceChildren(
       numberControl("Master volume", project.volume, 0, 1, (volume) => change({ ...project, volume }), 0.05),
       numberControl("Click duration (ms)", project.duration, 10, 65, (duration) => change({ ...project, duration })),
       toggle("Metronome", project.metronome, () => change({ ...project, metronome: !project.metronome })),
       numberControl("Metronome volume", project.metronomeVolume, 0, 1, (metronomeVolume) => change({ ...project, metronomeVolume }), 0.05),
       numberControl("Export bars", project.bars, 1, 512, (bars) => change({ ...project, bars })),
-      button(`Fit cycle · ${fitBars(project.steps, project.subdivision)} bars`, () => change({ ...project, bars: fitBars(project.steps, project.subdivision) })),
+      fitButton,
       button("↓ Export MIDI", () => { downloadMidi(project); notice("MIDI exported: separate active melodic tracks and one shared Drums track when drums are active."); }, "accent-button"),
     );
   }
@@ -159,6 +166,7 @@ export function mountApp(root: HTMLElement): () => void {
     name.addEventListener("change", () => safely(() => change(updateLayer(project, layer.id, { name: name.value }))));
     nameLabel.append(name); fieldset.append(nameLabel);
     const update = (patch: Partial<Layer>) => change(updateLayer(project, layer.id, patch));
+    fieldset.append(numberControl("Steps", layer.steps, 1, 64, (steps) => change(resize(project, steps, layer.id))));
     const kindControl = selectControl("Layer type", layer.kind, [["melodic", "Melodic · separate track"], ["drum", "Drum · shared Drums track"]],
       (kind) => update({ kind: kind as Layer["kind"] }));
     kindControl.classList.add("wide"); fieldset.append(kindControl);
@@ -173,7 +181,7 @@ export function mountApp(root: HTMLElement): () => void {
         numberControl("MIDI channel", layer.channel, 1, 16, (channel) => update({ channel })));
     }
     for (const [label, key, min, max] of [
-      ["Hits", "hits", 0, project.steps], ["Rotation", "rotation", 0, project.steps - 1],
+      ["Hits", "hits", 0, layer.steps], ["Rotation", "rotation", 0, layer.steps - 1],
       ["Velocity", "velocity", 1, 127], ["Accent every", "accent", 0, 64], ["Gate (%)", "gate", 1, 100],
     ] as const) fieldset.append(numberControl(label, layer[key], min, max, (value) => update({ [key]: value })));
     const assigned = pitches(project.root, project.octave, project.mode, project.layers.length)[project.layers.indexOf(layer)]!;
@@ -182,7 +190,7 @@ export function mountApp(root: HTMLElement): () => void {
       ? `Export: Drums · ${part.name} ${part.pitch} · MIDI ${part.note} · channel 10. Preview is a tonal click, not a drum sample.`
       : `Export note ${layer.note} is independent.`;
     const preview = element("p", "pitch-info wide", `Preview pitch ${pitchLabel(assigned)} · MIDI ${assigned} (C4=60). ${exportInfo}`);
-    const counts = element("p", "hint wide", `Generated ${layer.hits} · actual ${actualPattern(layer, project.steps).filter(Boolean).length} hits. Accent 0 = off; otherwise every A-th actual hit from the first.`);
+    const counts = element("p", "hint wide", `Generated ${layer.hits} · actual ${actualPattern(layer).filter(Boolean).length} hits in ${layer.steps} local steps. Accent 0 = off; otherwise every A-th actual hit from the first.`);
     fieldset.append(preview, counts);
     const actions = element("div", "layer-actions wide");
     actions.append(toggle("Mute", layer.mute, () => update({ mute: !layer.mute })),
@@ -202,7 +210,7 @@ export function mountApp(root: HTMLElement): () => void {
       node.dataset.key = `select-${layer.id}`; node.style.setProperty("--layer-color", color(layer.id));
       node.setAttribute("aria-label", `Select ${layer.name}`); node.setAttribute("aria-pressed", String(layer.id === selected));
       node.append(element("span", "swatch", String(i + 1)), element("strong", "", layer.name),
-        element("span", "layer-summary", `${layer.hits} → ${actualPattern(layer, project.steps).filter(Boolean).length} hits · ${layer.kind === "drum" ? `Drum: ${getDrumPart(layer.drumPart).name}` : pitchLabel(assigned[i]!)} · ${state}`));
+        element("span", "layer-summary", `${layer.steps} steps · ${layer.hits} → ${actualPattern(layer).filter(Boolean).length} hits · ${layer.kind === "drum" ? `Drum: ${getDrumPart(layer.drumPart).name}` : pitchLabel(assigned[i]!)} · ${state}`));
       list.append(node);
     });
     layerControls(project.layers.find((l) => l.id === selected));
@@ -210,15 +218,15 @@ export function mountApp(root: HTMLElement): () => void {
   }
   function wheel(): void {
     const host = find("#wheel"); host.replaceChildren();
-    const inner = Math.max(90, project.steps * 3.5);
+    const inner = Math.max(90, barSteps(project) * 3.5, ...project.layers.map((layer) => layer.steps * 3.5));
     const outer = inner + Math.max(0, project.layers.length - 1) * 28;
     center = outer + 45;
     const size = center * 2;
     const wheelSvg = svg("svg", { viewBox: `0 0 ${size} ${size}`, role: "group", "aria-label": "Shared circular sequencer" });
     wheelSvg.classList.add("shared-wheel");
     const active = new Set(activeLayers(project).map((l) => l.id));
-    for (let i = 0; i < project.steps; i++) {
-      const angle = 2 * Math.PI * i / project.steps - Math.PI / 2;
+    for (let i = 0; i < barSteps(project); i++) {
+      const angle = 2 * Math.PI * i / barSteps(project) - Math.PI / 2;
       wheelSvg.append(svg("line", { x1: center + Math.cos(angle) * (inner - 25), y1: center + Math.sin(angle) * (inner - 25),
         x2: center + Math.cos(angle) * (outer + 17), y2: center + Math.sin(angle) * (outer + 17), class: "spoke", "data-spoke": i }));
       const label = svg("text", { x: center + Math.cos(angle) * (outer + 30), y: center + Math.sin(angle) * (outer + 30) + 4,
@@ -226,19 +234,23 @@ export function mountApp(root: HTMLElement): () => void {
       label.textContent = String(i + 1); wheelSvg.append(label);
     }
     project.layers.forEach((layer, index) => {
-      const radius = inner + index * 28, hits = actualPattern(layer, project.steps);
+      const radius = inner + index * 28, hits = actualPattern(layer);
       const ring = svg("g", { class: `layer-ring${active.has(layer.id) ? "" : " inactive"}${layer.id === selected ? " selected-ring" : ""}`, "data-layer": layer.id });
       ring.style.setProperty("--layer-color", color(layer.id));
       ring.append(svg("circle", { cx: center, cy: center, r: radius, class: "ring-guide" }));
       hits.forEach((hit, cell) => {
-        const angle = 2 * Math.PI * cell / project.steps - Math.PI / 2;
+        const angle = 2 * Math.PI * cell / layer.steps - Math.PI / 2;
         const marker = svg("circle", { cx: center + radius * Math.cos(angle), cy: center + radius * Math.sin(angle),
           r: 7, class: `marker${hit ? " hit" : ""}${Object.hasOwn(layer.overrides, cell) ? " manual" : ""}`,
           role: "button", tabindex: -1, "aria-label": `${layer.name}, step ${cell + 1}, ${hit ? "hit" : "rest"}`,
-          "aria-pressed": String(hit), "data-cell": cell, "data-layer": layer.id });
+          "aria-pressed": String(hit), "data-cell": cell, "data-layer": layer.id, "data-length": layer.steps });
         marker.addEventListener("click", () => safely(() => change(toggleCell(project, layer.id, cell))));
         ring.append(marker);
       });
+      ring.append(svg("line", { x1: center, y1: center - radius + 12,
+        x2: center, y2: center - radius - 12, class: "local-playhead",
+        stroke: color(layer.id), "stroke-width": 3, "pointer-events": "none",
+        "data-length": layer.steps }));
       wheelSvg.append(ring);
     });
     playhead = svg("line", { x1: center, y1: center - inner + 34, x2: center, y2: 22, class: "playhead", "pointer-events": "none" });
@@ -246,7 +258,7 @@ export function mountApp(root: HTMLElement): () => void {
     centerText = svg("text", { x: center, y: center + 3, "text-anchor": "middle", class: "center-step" });
     wheelSvg.append(centerText);
     const centerLabel = svg("text", { x: center, y: center + 24, "text-anchor": "middle", class: "center-label" });
-    centerLabel.textContent = "SHARED STEP"; wheelSvg.append(centerLabel);
+    centerLabel.textContent = "BAR STEP"; wheelSvg.append(centerLabel);
     host.append(wheelSvg); host.style.width = `${zoom * 100}%`;
     find(".wheel-scroll").classList.toggle("inspecting", zoom > 1);
     find("#empty-wheel").replaceChildren(...(project.layers.length ? [] : [button("+ Add the first layer", () => change(addLayer(project)), "primary")]));
@@ -258,9 +270,9 @@ export function mountApp(root: HTMLElement): () => void {
         const radius = (inner + i * 28) / center * 46;
         context.strokeStyle = color(layer.id);
         context.beginPath(); context.arc(50, 50, radius, 0, Math.PI * 2); context.stroke();
-        actualPattern(layer, project.steps).forEach((hit, cell) => {
+        actualPattern(layer).forEach((hit, cell) => {
           if (!hit) return;
-          const angle = 2 * Math.PI * cell / project.steps - Math.PI / 2;
+          const angle = 2 * Math.PI * cell / layer.steps - Math.PI / 2;
           context.fillStyle = color(layer.id); context.beginPath();
           context.arc(50 + Math.cos(angle) * radius, 50 + Math.sin(angle) * radius, 1, 0, Math.PI * 2); context.fill();
         });
@@ -268,10 +280,11 @@ export function mountApp(root: HTMLElement): () => void {
     }
   }
   function grid(): void {
-    const table = element("table"); table.setAttribute("aria-label", "Shared step grid");
+    const table = element("table"); table.setAttribute("aria-label", "Layer cycle grid");
     const head = element("thead"), headings = element("tr");
     headings.append(element("th", "row-name", "Layer / step"));
-    for (let cell = 0; cell < project.steps; cell++) headings.append(element("th", "", String(cell + 1)));
+    const columns = Math.max(0, ...project.layers.map((layer) => layer.steps));
+    for (let cell = 0; cell < columns; cell++) headings.append(element("th", "", String(cell + 1)));
     head.append(headings); table.append(head);
     const body = element("tbody"), active = new Set(activeLayers(project).map((l) => l.id));
     project.layers.forEach((layer, row) => {
@@ -280,28 +293,34 @@ export function mountApp(root: HTMLElement): () => void {
       const name = element("th", "row-name");
       name.scope = "row"; name.append(button(`${row + 1}. ${layer.name}`, () => { selected = layer.id; render(); }));
       tr.append(name);
-      actualPattern(layer, project.steps).forEach((hit, cell) => {
+      actualPattern(layer).forEach((hit, cell) => {
         const td = element("td"), node = button(hit ? "●" : "·", () => change(toggleCell(project, layer.id, cell)),
           `grid-cell${hit ? " hit" : ""}${Object.hasOwn(layer.overrides, cell) ? " manual" : ""}`);
         node.setAttribute("aria-label", `${layer.name}, step ${cell + 1}, ${hit ? "hit" : "rest"}`);
         node.setAttribute("aria-pressed", String(hit)); node.dataset.cell = String(cell);
+        node.dataset.length = String(layer.steps);
         node.dataset.key = `cell-${layer.id}-${cell}`; node.dataset.row = String(row);
         node.tabIndex = row === 0 && cell === 0 ? 0 : -1;
         node.addEventListener("keydown", (event) => {
           let nextRow = row, nextCell = cell;
-          if (event.key === "ArrowRight") nextCell = (cell + 1) % project.steps;
-          else if (event.key === "ArrowLeft") nextCell = (cell + project.steps - 1) % project.steps;
+          if (event.key === "ArrowRight") nextCell = (cell + 1) % layer.steps;
+          else if (event.key === "ArrowLeft") nextCell = (cell + layer.steps - 1) % layer.steps;
           else if (event.key === "ArrowDown") nextRow = (row + 1) % project.layers.length;
           else if (event.key === "ArrowUp") nextRow = (row + project.layers.length - 1) % project.layers.length;
           else if (event.key === "Home") nextCell = 0;
-          else if (event.key === "End") nextCell = project.steps - 1;
+          else if (event.key === "End") nextCell = layer.steps - 1;
           else return;
           event.preventDefault();
+          nextCell = Math.min(nextCell, project.layers[nextRow]!.steps - 1);
           const target = table.querySelector<HTMLButtonElement>(`button[data-row="${nextRow}"][data-cell="${nextCell}"]`);
           if (target) { node.tabIndex = -1; target.tabIndex = 0; target.focus(); }
         });
         td.append(node); tr.append(td);
       });
+      if (layer.steps < columns) {
+        const padding = element("td"); padding.colSpan = columns - layer.steps;
+        padding.setAttribute("aria-label", "Cycle repeats"); tr.append(padding);
+      }
       body.append(tr);
     });
     table.append(body); find("#grid").replaceChildren(table);
@@ -309,10 +328,15 @@ export function mountApp(root: HTMLElement): () => void {
   function updatePlayhead(cell: number, step: number): void {
     currentCell = cell; absoluteStep = step;
     if (!playhead || !centerText) return;
-    playhead.setAttribute("transform", `rotate(${cell * 360 / project.steps} ${center} ${center})`);
-    centerText.textContent = `${cell + 1} / ${project.steps}`;
+    playhead.setAttribute("transform", `rotate(${cell * 360 / barSteps(project)} ${center} ${center})`);
+    centerText.textContent = `${cell + 1} / ${barSteps(project)}`;
     for (const node of root.querySelectorAll(".is-current")) node.classList.remove("is-current");
-    for (const node of root.querySelectorAll(`[data-cell="${cell}"]`)) node.classList.add("is-current");
+    for (const node of root.querySelectorAll<HTMLElement | SVGElement>("[data-cell][data-length]"))
+      if (Number(node.dataset.cell) === step % Number(node.dataset.length)) node.classList.add("is-current");
+    for (const pointer of root.querySelectorAll<SVGLineElement>(".local-playhead")) {
+      const length = Number(pointer.dataset.length);
+      pointer.setAttribute("transform", `rotate(${(step % length) * 360 / length} ${center} ${center})`);
+    }
     for (const node of root.querySelectorAll<SVGLineElement>("[data-spoke]"))
       node.classList.toggle("beat", (step - cell + Number(node.dataset.spoke)) % project.subdivision === 0);
   }
@@ -320,7 +344,8 @@ export function mountApp(root: HTMLElement): () => void {
     const focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.key : undefined;
     globals(); layers(); wheel(); grid(); updatePlayhead(currentCell, absoluteStep);
     const assigned = pitches(project.root, project.octave, project.mode, project.layers.length);
-    find("#cycle-stats").textContent = `${project.steps} steps · ${activeLayers(project).length}/${project.layers.length} active · fits ${fitBars(project.steps, project.subdivision)} bars${new Set(assigned).size < assigned.length ? " · preview pitches repeat" : ""}`;
+    const fit = fitProjectBars(project);
+    find("#cycle-stats").textContent = `${project.beatsPerBar}/4 · ${barSteps(project)} steps/bar · ${activeLayers(project).length}/${project.layers.length} active · ${fit === undefined ? "cycles exceed 512 bars" : `fits ${fit} bars`}${new Set(assigned).size < assigned.length ? " · preview pitches repeat" : ""}`;
     if (focus) {
       const target = Array.from(root.querySelectorAll<HTMLElement>("[data-key]")).find((node) => node.dataset.key === focus);
       if (target?.classList.contains("grid-cell")) {
