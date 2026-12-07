@@ -64,20 +64,19 @@ Phase 14 sets the 5:4 melodic factory project's meter to 5/4, preserving stored 
 | 11 — Shared timeline grid | [Phase 11](plan/phase-11-shared-timeline-grid.md) | 10 | Merged into dev | session-20261207-db0a / feature/shared-timeline-grid | Integrated 7d4df30; ad79813 fully validated | None assigned; phase complete | None |
 | 12 — Outer global-time ring | [Phase 12](plan/phase-12-global-time-ring.md) | 11 | Merged into dev | session-20261207-db0a / feature/global-time-ring | Integrated a85d1a7; 9bb6d8f fully revalidated | None assigned; phase complete | None |
 | 13 — Numerator and denominator inputs | [Phase 13](plan/phase-13-meter-inputs.md) | 12 | Merged into dev | session-20261207-db0a / feature/meter-inputs | Integrated 51b7f20; b4d5113 fully validated | None assigned; phase complete | None |
-| 14 — Five-four factory meter | [Phase 14](plan/phase-14-five-four-meter.md) | 13 | Ready to merge | session-20261207-db0a / feature/five-four-meter | b884126 fully validated; fresh/reset 5/4 and saved 4/4 pass | Guarded integration, final handoff/P14 and cleanup | None |
+| 14 — Five-four factory meter | [Phase 14](plan/phase-14-five-four-meter.md) | 13 | Merged into dev | session-20261207-db0a / feature/five-four-meter | Integrated 5a86023; b884126 fully validated | None assigned; phase complete | None |
 
 ## Status and ownership
 
 Follow [planning rules](_shared/planning.md) and [integration](_shared/integration.md).
 All phases are sequential and were assigned to the recorded session for guarded
-continuation. Phases 0–13 are integrated; Phase 14 is assigned.
+continuation. Phases 0–14 are integrated; no further agent phase is assigned.
 Phase 5 closes by operator override with documented unverified physical/DAW checks.
 No concurrent implementation was launched.
 
 ## Next milestone
 
-Implement/validate Phase 14, guarded-integrate into dev and annotate P14.
-P0–P13 remain intact.
+Phase 14 is delivered on dev with descriptive annotated P14; P0–P13 remain intact.
 To execute Pages deployment, the operator enables Pages Source=GitHub Actions
 and promotes/pushes main (or dispatches the workflow on main). No live GitHub run
 is claimed; this session does not push/promote main or change GitHub settings.
