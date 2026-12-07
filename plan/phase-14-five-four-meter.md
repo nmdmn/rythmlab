@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 14 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/five-four-meter |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -44,15 +44,15 @@ sixteenth-note patterns align with one global bar.
 
 ## 5. Tasks
 
-- [ ] T-14-01 — Update factory meter only and default-sensitive fixtures/docs.
-- [ ] T-14-02 — Full combined validation and delegated review on recorded commit.
+- [x] T-14-01 — Update factory meter only and default-sensitive fixtures/docs.
+- [x] T-14-02 — Full combined validation and delegated review on recorded commit.
 - [ ] T-14-03 — Guarded-integrate, publish final handoff/P14 and verify cleanup.
 
 ## 6. Acceptance criteria
 
-- [ ] A-14-01 — Factory meter is 5/4; remaining globals and literal two melodic masks/mappings unchanged. Fit returns one bar; decoded MIDI has 5/4 and exact 2400-tick one-bar end with 5/4 note counts/onsets.
-- [ ] A-14-02 — Fresh/factory-reset UI has numerator 5/denominator 4, five outer beat groups/20 ticks and 40 aligned cells. Saved 4/4 fixture remains unchanged after load/import; Reset sequence still preserves meter.
-- [ ] A-14-03 — Full existing domain/audio/MIDI/meter-matrix/dev/production regressions and docs checks pass on a recorded commit.
+- [x] A-14-01 — Factory meter is 5/4; remaining globals and literal two melodic masks/mappings unchanged. Fit returns one bar; decoded MIDI has 5/4 and exact 2400-tick one-bar end with 5/4 note counts/onsets.
+- [x] A-14-02 — Fresh/factory-reset UI has numerator 5/denominator 4, five outer beat groups/20 ticks and 40 aligned cells. Saved 4/4 fixture remains unchanged after load/import; Reset sequence still preserves meter.
+- [x] A-14-03 — Full existing domain/audio/MIDI/meter-matrix/dev/production regressions and docs checks pass on a recorded commit.
 
 All criteria must pass before **Ready to merge**; integration additionally requires
 publication, descriptive tag and cleanup.
@@ -72,6 +72,7 @@ publication, descriptive tag and cleanup.
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Assignment / D-14-01 | feature/five-four-meter / 0b294f4672fbfc4e77690bdb8b52eaab36906d2a | Request and status/worktree inspection | Assigned scope/dependency/owned feature and available dev verified |
+| 2026-12-07 | T-14-01/02, A-14-01 through A-14-03, V-14-01/02 and combined V-14-03 | feature/five-four-meter / b88412677404b97eb3485300f92ab93377b2de67 | All documented commands under owned integration lock; actionlint 1.7.12; [delegated review](check.md) | 52 unit, 17 dev-browser, 10 production-browser and 6 Python tests pass; install/typecheck/build/docs/114 links/schema/actionlint/whitespace and zero-vulnerability production audit pass against unchanged dev/P13 |
 
 ### Blockers
 
@@ -81,8 +82,8 @@ publication, descriptive tag and cleanup.
 
 ## 9. Handoff
 
-- Completed: Scope/baseline verified.
-- Remaining: T-14-01 through T-14-03.
-- Integration: Not started.
-- Next task: Update factory meter and literal fixtures.
-- Cleanup: Clean owned feature; no integration lock held.
+- Completed: T-14-01/02 and all acceptance criteria.
+- Remaining: T-14-03 integration, final handoff/P14 and cleanup.
+- Integration: Ready; feature contains unchanged dev/P13 baseline.
+- Next task: Guarded fast-forward and publish final handoff.
+- Cleanup: Clean owned feature; owned integration lock held through publication.
