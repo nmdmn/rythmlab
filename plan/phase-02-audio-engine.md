@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 2 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/audio-engine |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -43,15 +43,15 @@ Deliver reliable pitched click transport and isolate reported audio issue.
 
 Use one global step index s mod N for all layers and the shared radial playhead. Test coincident hits and wrap from N−1 to 0; changing N stops transport and resets playhead.
 
-- [ ] T-02-01 — Inspect legacy sound and transport; reproduce on available browser, record actual symptom or inability to reproduce. (A-02-01).
-- [ ] T-02-02 — Implement clock scheduler, underrun policy, async start cancellation, stop/cleanup and visual clock interface. (A-02-02).
-- [ ] T-02-03 — Implement click envelope, pitch, master and metronome controls; offline waveform tests and stress tests. (A-02-03).
+- [x] T-02-01 — Inspect legacy sound and transport; reproduce on available browser, record actual symptom or inability to reproduce. (A-02-01).
+- [x] T-02-02 — Implement clock scheduler, underrun policy, async start cancellation, stop/cleanup and visual clock interface. (A-02-02).
+- [x] T-02-03 — Implement click envelope, pitch, master and metronome controls; offline waveform tests and stress tests. (A-02-03).
 
 ## 6. Acceptance criteria
 
-- [ ] A-02-01 — No duplicate timers or nodes after 50 rapid start/stop cycles; Stop during resume stays stopped.
-- [ ] A-02-02 — Offline renders at 20/84/300 BPM and all subdivisions have finite samples, peak < 0.95, expected onset within one sample of scheduled time and silence after envelope.
-- [ ] A-02-03 — No catch-up burst after artificial stall; 32 coincident layers remain below clipping; browser audio observations and inability to verify the unspecified user symptom recorded. Real listening remains a required Phase 5 release check, not a claimed automated success.
+- [x] A-02-01 — No duplicate timers or nodes after 50 rapid start/stop cycles; Stop during resume stays stopped.
+- [x] A-02-02 — Offline renders at 20/84/300 BPM and all subdivisions have finite samples, peak < 0.95, expected onset within one sample of scheduled time and silence after envelope.
+- [x] A-02-03 — No catch-up burst after artificial stall; 32 coincident layers remain below clipping; browser audio observations and inability to verify the unspecified user symptom recorded. Real listening remains a required Phase 5 release check, not a claimed automated success.
 
 All criteria must pass before **Ready to merge**. Stop there in operator-controlled mode.
 **Merged into dev** requires authorized integration and verified publication; see
@@ -75,17 +75,19 @@ Repeat full applicable validation on the combined integration result when author
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Planning only | No repository | Product contract | Implementation and tests not run |
+| 2026-12-07 | T-02-01 / diagnosis | feature/audio-engine / d6bb118e11a2b40235147d484789de82de2d2188 | Static legacy inspection, lines 11–13 | Legacy uses nonzero exponential envelope endpoints, sqrt layer gain scaling, unguarded resume generation and DOM-timer visual updates. These are risks, not verified causes of the unspecified reported symptom. No symptom/device description or perceptual listening available; unable to reproduce/claim a subjective fix. Real listening tracked at Phase 5 |
+| 2026-12-07 | All tasks, criteria and V-02-01 through V-02-04 | feature/audio-engine / d6bb118e11a2b40235147d484789de82de2d2188; dev 567e902 | Under owned lock: clean install, typecheck, unit/build/browser/docs/link/Python/whitespace checks; delegated code review | All pass: 10 unit tests, 2 Chromium 159 browser tests, 6 Python tests. Offline render matrix: 15 tempo/subdivision cases, 33 coincident clicks, finite samples, peak below 0.95, onset within 1 sample and zero tail. Fake-clock stall skips missed steps; 50 rapid sessions free all owned nodes/timers, pending resume cancellation stays stopped |
 
 ### Blockers
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
 |---|---|---|---|
-| B-02-01 | All | Dependency and assignment pending | Operator integrates predecessor and assigns phase |
+| None | Not applicable | No blocking technical audio-engine check; subjective listening remains a Phase 5 release requirement | Do not claim user symptom fixed |
 
 ## 9. Handoff
 
-- Completed: None — specification only.
-- Remaining: All implementation tasks and acceptance checks.
-- Integration: Not started.
-- Next task: Assigned agent verifies dependency and worktree, then starts T-02-01.
-- Cleanup: No branch, worktree or lock created.
+- Completed: Technical engine, static diagnosis, offline and lifecycle tests; all current-phase checks pass.
+- Remaining: Guarded integration; subjective listening explicitly retained at release.
+- Integration: Ready to merge d6bb118 against dev 567e902; delegated review passes.
+- Next task: Integrate, publish dev handoff and annotate P2; then verify Phase 3 dependency.
+- Cleanup: Owned feature/worktree; lock held through integration; test server automatically stopped.
