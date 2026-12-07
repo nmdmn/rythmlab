@@ -1,7 +1,34 @@
 pass
 <!-- markdownlint-disable-file MD041 -->
 
-## Current Phase 12 global-ring review — 2026-12-07
+## Current Phase 13 numerator/denominator review — 2026-12-07
+
+**Pass**, tested `b4d5113dbb880ae671b47ed062a65e3f32828739` against unchanged
+dev/P12 `6c0eaeb2b4027e8dd6b0d0498e6b34afc9482122` under the owned validation lock.
+Delegated session review confirms separate numeric numerator (1–16)/denominator
+(1/2/4/8/16) inputs with invalid/blank preservation and keyboard skipping.
+Quarter-note BPM and local subdivisions remain independent of meter.
+
+All 400 combinations are exercised through dev and production controls; unit
+fixtures independently decode every MIDI denominator/end time and verify rational
+bar durations, exact common timing lattices, local onsets and bounded fit/grid.
+Metronome tests cover denominator beats between slower layer steps and underrun
+skipping. Outer clock follows continuous audio time across fractional-step bars;
+alignment ticks are distinguished from actual layer-step onsets.
+Strict v2/v3 migrations retain old timing, IDs, notes and patterns without writes
+on load; v4 prevents older apps silently interpreting a new denominator as n/4.
+Maximum 16/1 at thirty-seconds/32 layers yields 512 outer ticks and 16,384 grid
+cells without 768px viewport overflow; empty/one-step states remain covered.
+
+Full combined validation passes: 52 unit, 17 dev-browser, 10 production-browser
+and 6 Python tests; clean install/typecheck/build, Markdown lint, 112 links/inputs,
+phase schema/actionlint/whitespace and zero-vulnerability production audit.
+Four known low-severity dev-only advisories remain. Physical listening, actual
+DAW and live GitHub deployment remain unverified; no such success is claimed.
+The primary checkout initially held dev but now holds main; guarded integration
+may proceed only after verifying the unchanged dev baseline again.
+
+## Phase 12 global-ring review — 2026-12-07 (historical)
 
 **Pass**, tested `15255b0243ff4605a432b897f2e6004db7ce5ffc` against unchanged
 dev/P11 `98f6e498cd8488ba7ed2aeec9d1d763cb674862d` under the owned validation lock.

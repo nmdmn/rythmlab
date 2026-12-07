@@ -62,7 +62,7 @@ adds exact denominators 1/2/4/8/16, retaining quarter-note BPM and independent l
 | 10 — Independent layer cycles and global meter | [Phase 10](plan/phase-10-layer-cycles.md) | 9 | Merged into dev | session-20261207-db0a / feature/layer-cycles | Integrated 4d47659; 60230b3 fully validated | None assigned; phase complete | None |
 | 11 — Shared timeline grid | [Phase 11](plan/phase-11-shared-timeline-grid.md) | 10 | Merged into dev | session-20261207-db0a / feature/shared-timeline-grid | Integrated 7d4df30; ad79813 fully validated | None assigned; phase complete | None |
 | 12 — Outer global-time ring | [Phase 12](plan/phase-12-global-time-ring.md) | 11 | Merged into dev | session-20261207-db0a / feature/global-time-ring | Integrated a85d1a7; 9bb6d8f fully revalidated | None assigned; phase complete | None |
-| 13 — Numerator and denominator inputs | [Phase 13](plan/phase-13-meter-inputs.md) | 12 | In progress | session-20261207-db0a / feature/meter-inputs | Denominator 3 explicitly excluded; dev/P12 verified | Implement exact meter inputs and timing | Integration only: primary checkout holds dev |
+| 13 — Numerator and denominator inputs | [Phase 13](plan/phase-13-meter-inputs.md) | 12 | Ready to merge | session-20261207-db0a / feature/meter-inputs | b4d5113 fully validated; all 400 setups pass | Guarded integration, final handoff/P13 and cleanup | None |
 
 ## Status and ownership
 

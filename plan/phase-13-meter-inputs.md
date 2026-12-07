@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 13 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/meter-inputs |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -52,17 +52,17 @@ denominators 1/2/4/8/16 accurately in the clock, wheel, grid, metronome and MIDI
 
 ## 5. Tasks
 
-- [ ] T-13-01 — Implement meter model, v4 migration and exact timing/export.
-- [ ] T-13-02 — Implement two numeric inputs and accurate nonaligned visualization/grid.
-- [ ] T-13-03 — Validate full supported matrix, audio/MIDI/compatibility and full regressions; publish review.
+- [x] T-13-01 — Implement meter model, v4 migration and exact timing/export.
+- [x] T-13-02 — Implement two numeric inputs and accurate nonaligned visualization/grid.
+- [x] T-13-03 — Validate full supported matrix, audio/MIDI/compatibility and full regressions; publish review.
 - [ ] T-13-04 — Guarded-integrate if available, publish handoff/P13 and cleanup; otherwise preserve Ready-to-merge feature.
 
 ## 6. Acceptance criteria
 
-- [ ] A-13-01 — Separate numeric numerator/denominator boxes, numerator 1–16, denominator only 1/2/4/8/16; invalid edits/imports preserve state and all defaults remain musically unchanged.
-- [ ] A-13-02 — All 400 meter/subdivision combinations have exact n*4/d-quarter duration, correct denominator beat groups and exact layer onsets/phases. Fractional-step bars/triplets neither truncate nor reset local cycles.
-- [ ] A-13-03 — Metronome beats use denominator units independently of layer steps; MIDI meta denominator/exponent, click metadata and track ends are exact with balanced clipped notes. Fit/grid handle rational durations safely.
-- [ ] A-13-04 — v2/v3 migrate to 4/4 or original n/4 preserving notes/IDs/overrides/timing without writes on load; v4 round-trips and rejects mixed/invalid schemas. Dev/production browser and full regressions pass on a recorded commit.
+- [x] A-13-01 — Separate numeric numerator/denominator boxes, numerator 1–16, denominator only 1/2/4/8/16; invalid edits/imports preserve state and all defaults remain musically unchanged.
+- [x] A-13-02 — All 400 meter/subdivision combinations have exact n*4/d-quarter duration, correct denominator beat groups and exact layer onsets/phases. Fractional-step bars/triplets neither truncate nor reset local cycles.
+- [x] A-13-03 — Metronome beats use denominator units independently of layer steps; MIDI meta denominator/exponent, click metadata and track ends are exact with balanced clipped notes. Fit/grid handle rational durations safely.
+- [x] A-13-04 — v2/v3 migrate to 4/4 or original n/4 preserving notes/IDs/overrides/timing without writes on load; v4 round-trips and rejects mixed/invalid schemas. Dev/production browser and full regressions pass on a recorded commit.
 
 All criteria must pass before **Ready to merge**. Integration requires unoccupied
 dev or operator integration; never change another checkout to bypass the gate.
@@ -82,17 +82,18 @@ dev or operator integration; never change another checkout to bypass the gate.
 | Date | Task / criterion / check | Tested branch / commit | Command / artifact | Observed result |
 |---|---|---|---|---|
 | 2026-12-07 | Assignment / D-13-01 | feature/meter-inputs / 6c0eaeb2b4027e8dd6b0d0498e6b34afc9482122 | User correction and status/worktree inspection | Assigned scope/dependency/owned feature verified; primary checkout holds dev |
+| 2026-12-07 | T-13-01/02/03, A-13-01 through A-13-04, V-13-01/02 and combined V-13-03 | feature/meter-inputs / b4d5113dbb880ae671b47ed062a65e3f32828739 | All documented commands under owned validation lock; actionlint 1.7.12; [delegated review](check.md) | 52 unit, 17 dev-browser, 10 production-browser and 6 Python tests pass; install/typecheck/build/docs/112 links/schema/actionlint/whitespace and zero-vulnerability production audit pass against unchanged dev/P12 |
 
 ### Blockers
 
 | ID | Affected tasks / criteria | Issue | Required action / owner |
 |---|---|---|---|
-| B-13-01 | T-13-04 integration only | Primary operator checkout holds dev | Operator integrates there or frees dev; agent never changes that checkout |
+| None | Not applicable | B-13-01 resolved: primary checkout now holds main; no other checkout modified by agent | Not applicable |
 
 ## 9. Handoff
 
-- Completed: Scope/baseline verified.
-- Remaining: T-13-01 through T-13-04.
-- Integration: Not started; B-13-01 currently applies.
-- Next task: Implement exact meter model and compatibility.
-- Cleanup: Clean owned feature; no integration lock held.
+- Completed: T-13-01 through T-13-03 and all acceptance criteria.
+- Remaining: T-13-04 guarded integration, final handoff/P13 and cleanup.
+- Integration: Ready; dev/P12 is unoccupied and feature contains the unchanged baseline.
+- Next task: Guarded fast-forward and publish final handoff.
+- Cleanup: Clean owned feature; owned integration lock held through publication.
