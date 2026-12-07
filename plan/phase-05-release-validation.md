@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 5 |
-| Status | In progress |
+| Status | Ready to merge |
 | Owner | session-20261207-db0a |
 | Branch | feature/release-validation |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -45,13 +45,13 @@ Verify real workflow, document local setup and hand off a reproducible release.
 
 - [x] T-05-01 — Run full clean install, typecheck, unit, browser and build checks; inspect local network binding. (A-05-01).
 - [x] T-05-02 — Execute manual listening and DAW import checklist with operator, or record operator-directed closure with those observations unverified; document unresolved symptom and limitations. (A-05-02).
-- [ ] T-05-03 — Review all acceptance evidence and documented operator overrides, verify license/README, then use guarded-automatic integration after all remaining required checks pass. (A-05-03).
+- [x] T-05-03 — Review all acceptance evidence and documented operator overrides, verify license/README, then use guarded-automatic integration after all remaining required checks pass. (A-05-03).
 
 ## 6. Acceptance criteria
 
 - [x] A-05-01 — Clean installation, build and tests pass on recorded Node/browser versions; localhost only.
 - [x] A-05-02 — Record physical listening/actual DAW observations, or the operator's explicit closure override accepting their absence. D-05-03 closes this criterion by documented override only: click character, physical timing/clipping and actual DAW/drum-map compatibility remain unverified; no observation is marked passed.
-- [ ] A-05-03 — No unresolved required checks; exact commands, limitations and reproducible evidence recorded.
+- [x] A-05-03 — No unresolved required checks after the documented D-05-03 override; exact commands, unverified limitations and reproducible evidence recorded.
 
 All criteria must pass before **Ready to merge**. Stop there in operator-controlled mode.
 **Merged into dev** requires authorized integration and verified publication; see
@@ -82,6 +82,7 @@ Repeat full applicable validation on the combined integration result when author
 | 2026-12-07 | T-05-02, T-05-03 / A-05-02, A-05-03 / V-05-03 | feature/release-validation / 6ae0d73a1a87e3c369975f26c1fc798a21595678 | Required real-device and actual-DAW checklist; delegated release review | NOT RUN / BLOCKED: no physical headphone/speaker observations, original sound symptom remains unspecified, actual DAW/version/drum map not supplied. Silent-sink/offline tests and independent MIDI parsing cannot establish these observations. README, MIT/upstream notices and automated evidence reviewed; release acceptance fails only because required experiential evidence is unavailable |
 | 2026-12-07 | Blocked handoff publication | feature/release-validation / metadata-only changes atop tested 6ae0d73 | Final docs lint, links and whitespace; process/cwd and main/dev inspection | Zero lint issues; 27 files/95 links-inputs, zero broken. Owned servers stopped and no owned lock remains. A separate operator-owned Vite process at the primary checkout serves 127.0.0.1:5173 and is intentionally untouched. External main now equals dev/P4 0a3ee8a; this session did not promote it |
 | 2026-12-07 | T-05-02 / A-05-02 / D-05-03 | feature/release-validation / metadata update atop 9d28b1f | Operator instruction after blocked handoff: “ok now merge the final step into dev, we are done” | Explicit final integration/closure authorization supersedes the missing-observations gate for this delivery. Physical listening and actual DAW checks remain NOT RUN / UNVERIFIED, not passed. Preserve checklist as follow-up guidance; no application behavior changed |
+| 2026-12-07 | T-05-03 / A-05-03 / full combined integration validation | feature/release-validation / 54a97a05c539ba4191a4d884e20814947fdf6fa8; dev baseline 0a3ee8ad1988f4f33e1abd1c19c7c0c90d820cee | Under owned lock: clean npm ci, typecheck, unit/build/dev-browser/production-browser/docs/link/Python/whitespace and production-audit checks; delegated evidence/license/README review | All pass: 16 unit, 9 dev-browser, 3 production-browser and 6 Python tests; 95 links/inputs, zero broken; zero lint issues and production advisories. Four known low dev-only advisories unchanged. No dev divergence. Review passes with explicit D-05-03 closure override; physical listening/actual DAW remain unverified |
 
 ### Blockers
 
@@ -91,11 +92,10 @@ Repeat full applicable validation on the combined integration result when author
 
 ## 9. Handoff
 
-- Completed: T-05-01/A-05-01 automated validation; T-05-02/A-05-02 closed by
-  explicit operator override, with real-device/DAW observations still unverified.
-- Remaining: T-05-03/A-05-03: repeat full automated validation, publish final review,
-  guarded integration and P5 tag with descriptive limitations.
-- Integration: Explicitly authorized; remains on owned feature until fresh checks pass.
-- Next task: Commit closure decision, acquire owned integration lock, rerun full
-  README validation including test:preview, then integrate and publish P5. No main promotion.
-- Cleanup: Owned feature/worktree retained; no unrelated process or checkout touched.
+- Completed: All current-phase tasks/criteria; full combined validation at 54a97a0
+  and delegated review. Real-device/DAW observations closed by override, not verified.
+- Remaining: Guarded integration, final handoff publication and annotated P5.
+- Integration: Ready to merge tested 54a97a0 against dev 0a3ee8a, with D-05-03 override.
+- Next task: Integrate, publish Merged into dev and annotate P5 with descriptive
+  unverified limitations. No main promotion or additional phase work.
+- Cleanup: Owned lock held through integration; test servers stopped automatically.

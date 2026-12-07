@@ -46,9 +46,9 @@ to a script or model, it must write `check.md` beside the output, beginning with
 ## Current deployment
 
 Euclidean Rhythm Lab has a drafted project roadmap and [product contract](plan/product-spec.md).
-Phases 0–4 are integrated and tagged; the complete local instrument is implemented.
-Phase 5 automated production checks pass; the operator has authorized final
-integration/closure with physical listening and actual DAW checks explicitly
+The complete local instrument is implemented; consult PLAN for phase integration
+status and completion tags. Final automated production checks pass, and the operator
+has authorized closure with physical listening and actual DAW checks explicitly
 unverified. Consult PLAN and the assigned
 phase for current evidence. Guarded automatic integration and sequential continuation
 are explicitly authorized; routine review is delegated. Actual listening and DAW
