@@ -116,7 +116,10 @@ manual edits and exact track end. Verify DAW import manually using operator's ac
 ## UX and persistence
 
 Dark compact desktop-first lab, transport sticky, one shared circular sequencer, layer controls and
-a layer-local linear grid. Follow [shared wheel UI contract](shared-wheel-ui.md). Explicit preview pitch vs MIDI note labels,
+a shared-timeline linear grid repeating each local pattern over aligned absolute
+columns. Edits to any repeat update the underlying local override and every
+occurrence; copies are view-only, never additional stored layers/events. Follow
+[shared wheel UI contract](shared-wheel-ui.md). Explicit preview pitch vs MIDI note labels,
 global bar indicator and local cycle pointers, active status, cycle stats.
 Keyboard-accessible controls, visible focus, aria-pressed for cells, no color-only information.
 Responsive to 768px; scroll long grids. No full DOM rebuild every audio tick. LocalStorage schema
