@@ -6,6 +6,7 @@ import { defaults, validateProject } from "../src/domain/model";
 import { finiteEvents } from "../src/domain/timeline";
 import { storageKey } from "../src/ui/persistence";
 import { checkDrumWorkflow } from "./drum-workflow";
+import { checkSequenceReset } from "./sequence-reset";
 
 test("production workflow uses built local assets and exports exactly the shared timeline", async ({ page }) => {
   const external: string[] = [], errors: string[] = [];
@@ -71,4 +72,8 @@ test("imported layer names render as text rather than executable markup", async 
 
 test("production drum choices persist and export together with exact mapped notes", async ({ page }) => {
   await checkDrumWorkflow(page);
+});
+
+test("production reset empties the sequence and persists 120 BPM / sixteenths", async ({ page }) => {
+  await checkSequenceReset(page);
 });

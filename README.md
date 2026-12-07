@@ -76,8 +76,10 @@ Phase 4 extends it with interface scenarios. Browser installation requires netwo
 access once; downloaded browsers are cached outside the repository. Synthetic tests will not establish audio quality:
 operator listening and actual DAW import remain unverified follow-up checks under
 the explicit final closure override.
-The browser suite owns its local dev server; stop any manually running project server
-before running it. It runs one worker to avoid cross-tab output-device interruptions
+The browser suite owns its local dev server and never reuses or stops another server.
+If 5173 is occupied, choose a free test-only port, for example
+`PLAYWRIGHT_DEV_PORT=5174 npm run test:e2e`. The app's normal dev port stays 5173.
+The suite runs one worker to avoid cross-tab output-device interruptions
 invalidating active-clock observations. Real-time browser tests use Chromium's
 silent audio sink (real graph and clock, no physical device or audible output);
 offline renders check samples, and an explicit suspension fixture checks interruption
@@ -139,6 +141,12 @@ no hidden background playback. Perceptual sound acceptance remains unverified.
    metronome or instrument patches.
 6. Use **Export JSON** for backups and **Import JSON** for validated version-2 projects
    up to 1 MiB. Reset requires confirmation. Export MIDI for your DAW/drum map separately.
+
+**Reset sequence** (beside Reset defaults) removes every layer and sets **120 BPM /
+1/16 notes**, after confirmation. It stops playback, resets the playhead and saves
+the empty project. Your cycle length, scale, volumes, click duration, metronome and
+export bars stay unchanged; add new layers to start again. **Reset defaults** is
+separate and restores the full factory project, including its original 84 BPM and layers.
 
 ### Drum layers
 

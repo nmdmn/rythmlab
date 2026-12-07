@@ -5,10 +5,12 @@ import { parseMidi } from "midi-file";
 import { addLayer, defaults, resize, validateProject } from "../src/domain/model";
 import { storageKey } from "../src/ui/persistence";
 import { eventGenerator } from "../src/domain/timeline";
+import { checkSequenceReset } from "./sequence-reset";
 
-test("one shared wheel/grid, synchronized overrides and global N", async ({ page }) => {
+test("one shared wheel/grid, synchronized overrides and global N", async ({ page, baseURL }) => {
   const external: string[] = [];
-  page.on("request", (request) => { if (!request.url().startsWith("http://127.0.0.1:5173") && !request.url().startsWith("data:")) external.push(request.url()); });
+  const origin = new URL(baseURL!).origin;
+  page.on("request", (request) => { if (!request.url().startsWith(`${origin}/`) && !request.url().startsWith("data:")) external.push(request.url()); });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Euclidean Rhythm Lab01" })).toBeVisible();
   await expect(page.locator("svg.shared-wheel")).toHaveCount(1);
@@ -154,4 +156,8 @@ test("zero layers retain N spokes and safe export error; reset overrides restore
   await page.locator("summary").click();
   await page.getByRole("button", { name: "↓ Export MIDI", exact: true }).click();
   await expect(page.locator("#notice")).toContainText("No active layers");
+});
+
+test("confirmed sequence reset removes every layer and restores 120 BPM / sixteenths", async ({ page }) => {
+  await checkSequenceReset(page);
 });

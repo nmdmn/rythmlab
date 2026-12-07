@@ -1,5 +1,5 @@
 import { Transport } from "../audio/transport";
-import { activeLayers, addLayer, defaults, removeLayer, resize, subdivisions, updateLayer,
+import { activeLayers, addLayer, defaults, removeLayer, resetSequence, resize, subdivisions, updateLayer,
   validateProject, type Layer, type Project } from "../domain/model";
 import { actualPattern, fitBars, toggleCell } from "../domain/rhythm";
 import { modes, noteNames, pitchLabel, pitches } from "../domain/scale";
@@ -62,7 +62,7 @@ export function mountApp(root: HTMLElement): () => void {
       <div class="panel-heading"><div><p class="eyebrow">03 / ABSOLUTE STEP OVERRIDES</p><h2 id="grid-title">Shared step grid</h2></div><p class="hint">Arrow keys navigate · Enter / Space toggles</p></div>
       <div id="grid" class="grid-scroll"></div>
     </section>
-    <footer class="project-bar"><div><strong>Keep the experiment.</strong><span>Saved locally on edit. JSON carries the whole project.</span></div><div class="project-actions"><button id="save-json" type="button">Export JSON</button><label class="file-button">Import JSON<input id="import-json" type="file" accept=".json,application/json" aria-label="Import JSON"></label><button id="reset" type="button" class="quiet">Reset defaults</button></div></footer>
+    <footer class="project-bar"><div><strong>Keep the experiment.</strong><span>Saved locally on edit. JSON carries the whole project.</span></div><div class="project-actions"><button id="save-json" type="button">Export JSON</button><label class="file-button">Import JSON<input id="import-json" type="file" accept=".json,application/json" aria-label="Import JSON"></label><button id="reset-sequence" type="button" class="danger">Reset sequence</button><button id="reset" type="button" class="quiet">Reset defaults</button></div></footer>
     <p class="disclaimer">Preview: tonal clicks in the selected scale. MIDI: separate melodic tracks and one shared Drums track using the selected parts. No instrument samples, background playback or network services.</p>
   `;
   const find = <T extends HTMLElement = HTMLElement>(selector: string): T => {
@@ -353,6 +353,10 @@ export function mountApp(root: HTMLElement): () => void {
       if (disposed) return;
       safely(() => { const parsed = parseProject(text); change(parsed); notice("Project imported and saved locally."); });
     }).catch(() => notice("Project file could not be read; current project is unchanged.", true)).finally(() => { input.value = ""; });
+  });
+  find("#reset-sequence").addEventListener("click", () => {
+    if (window.confirm("Remove all layers and reset to 120 BPM / 1/16 notes? Other global settings are kept. Export JSON first to keep your layers."))
+      safely(() => change(resetSequence(project)));
   });
   find("#reset").addEventListener("click", () => {
     if (window.confirm("Reset this project to defaults? Export JSON first if you want to keep it."))

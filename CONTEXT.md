@@ -55,4 +55,6 @@ are explicitly authorized; routine review is delegated. Actual listening and DAW
 import remain Phase 5 release evidence, never assumed from automated checks.
 The operator subsequently assigned Phase 6 drum-layer selection/grouped MIDI export,
 with C1=MIDI36 explicitly confirmed; scope and current evidence are in that phase.
+Phase 7 adds a confirmed empty-sequence reset to 120 BPM / 1/16 notes, preserving
+the other global settings. Consult its phase record and PLAN for integration status.
 Template conversion evidence is historical in [the maintenance record](plan/template-maintenance.md).

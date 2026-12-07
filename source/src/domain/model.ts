@@ -136,6 +136,9 @@ export function addLayer(project: Project, copyId?: string): Project {
 export function removeLayer(project: Project, id: string): Project {
   return validateProject({ ...project, layers: project.layers.filter((l) => l.id !== id) });
 }
+export function resetSequence(project: Project): Project {
+  return validateProject({ ...project, layers: [], bpm: 120, subdivision: 4 });
+}
 export function activeLayers(project: Project): Layer[] {
   const solo = project.layers.some((l) => l.solo);
   return project.layers.filter((l) => !l.mute && (!solo || l.solo));

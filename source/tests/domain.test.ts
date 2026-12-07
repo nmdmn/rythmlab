@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeLayers, addLayer, defaults, removeLayer, resize, updateLayer, validateProject } from "../src/domain/model";
+import { activeLayers, addLayer, defaults, removeLayer, resetSequence, resize, updateLayer, validateProject } from "../src/domain/model";
 import { actualPattern, fitBars, pattern, toggleCell } from "../src/domain/rhythm";
 import { frequency, modes, pitches } from "../src/domain/scale";
 import { eventGenerator, finiteEvents } from "../src/domain/timeline";
@@ -68,5 +68,19 @@ describe("Euclidean domain", () => {
       { layers: [{ ...p.layers[0], steps: 7 }] }, { layers: [{ ...p.layers[0], overrides: { "-1": true } }] }])
       expect(() => validateProject({ ...p, ...patch })).toThrow();
     expect(validateProject({ ...p, layers: [] }).layers).toEqual([]);
+  });
+  it("resets all layers and timing immutably, preserving every other global setting", () => {
+    let project = validateProject({ ...resize(defaults(), 7), bpm: 137, subdivision: 8,
+      root: 4, octave: 5, mode: "Phrygian", volume: 0.35, duration: 65,
+      metronome: true, metronomeVolume: 0.2, bars: 3 });
+    project = updateLayer(project, project.layers[0]!.id, { kind: "drum", drumPart: "bell" });
+    const before = structuredClone(project);
+    Object.freeze(project.layers); Object.freeze(project);
+    const empty = resetSequence(project);
+    expect(empty).toEqual({ ...before, layers: [], bpm: 120, subdivision: 4 });
+    expect(project).toEqual(before);
+    expect(resetSequence(empty)).toEqual(empty);
+    expect(activeLayers(empty)).toEqual([]);
+    expect(eventGenerator(empty)(0)).toEqual([]);
   });
 });

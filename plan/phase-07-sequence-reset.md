@@ -42,7 +42,8 @@ to 120 BPM and sixteenth notes without restoring factory layers.
 |---|---|
 | `source/src/domain/model.ts` | Pure immutable resetSequence operation, valid/idempotent empty state at 120 BPM / 1/16 |
 | `source/src/ui/app.ts` | Separate Reset sequence action, explicit confirmation and normal transport/persistence behavior |
-| `source/tests/domain.test.ts`, browser reset fixture | Mixed-layer removal, preserved other globals/input, cancellation, live stop/reset, reload/JSON and re-adding a layer |
+| `source/tests/domain.test.ts`, `source/tests/sequence-reset.ts`, dev/production browser suites | Mixed-layer removal, preserved other globals/input, cancellation, live stop/reset, reload/JSON and re-adding a layer |
+| `source/playwright.config.ts`, request-origin fixture | Validated optional test-only dev port so the operator's active app server is preserved; default app binding/port unchanged |
 | `README.md`, product contract and phase records | Clear distinction from Reset defaults; verified evidence and handoff |
 
 ## 5. Tasks
@@ -65,7 +66,7 @@ All criteria must pass before **Ready to merge**. Guarded integration is authori
 
 | Check ID | Working directory | Exact command / procedure | Expected result |
 |---|---|---|---|
-| V-07-01 | `source/` | `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`, `npm run test:preview`, `npm run lint:docs` | All pass; new domain and dev/production reset fixtures prove clarified behavior |
+| V-07-01 | `source/` | `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, `PLAYWRIGHT_DEV_PORT=5174 npm run test:e2e`, `npm run test:preview`, `npm run lint:docs` | All pass; new domain and dev/production reset fixtures prove clarified behavior; operator server on 5173 untouched |
 | V-07-02 | Worktree root | `python3 -I source/_tools/links.py . --skip worktrees`; `python3 -I -m unittest discover -s source/_tools -p 'test_*.py'`; `git diff --check`; explicit staged diff review and `git diff --cached --check`; compare phase schema/PLAN/actual workspace with contracts | No broken links, schema/status mismatch, whitespace error or unrelated staged file |
 | V-07-03 | Owned worktree | Full combined checks under owned integration lock; verify unchanged dev baseline, integrated tip and annotated P7 ancestry; clean/detach owned workspace and release lock | Passing work integrated into dev only; main untouched; no owned resource left behind |
 
