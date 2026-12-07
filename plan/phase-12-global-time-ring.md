@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Phase ID | 12 |
-| Status | Ready to merge |
+| Status | Merged into dev |
 | Owner | session-20261207-db0a |
 | Branch | feature/global-time-ring |
 | Worktree | /Users/nomad/Repository/_fun/euclidean_lab/worktrees/session-20261207-db0a |
@@ -52,7 +52,7 @@ beats and the selected subdivisions, with independent layer cycles strictly insi
 - [x] T-12-01 — Implement grouped global ring and independent layer geometry/phase.
 - [x] T-12-02 — Test supported matrix, boundary/density states, labels and no tick-time rebuild.
 - [x] T-12-03 — Full combined validation and delegated review on recorded commit.
-- [ ] T-12-04 — Guarded-integrate if dev is available; publish handoff/P12 and verify cleanup, otherwise preserve feature with exact operator handoff.
+- [x] T-12-04 — Guarded-integrate if dev is available; publish handoff/P12 and verify cleanup, otherwise preserve feature with exact operator handoff.
 
 ## 6. Acceptance criteria
 
@@ -99,9 +99,11 @@ Four known low-severity dev-only advisories remain; production audit is zero.
 
 ## 9. Handoff
 
-- Completed: T-12-01 through T-12-03 and all acceptance criteria.
-- Remaining: T-12-04 dev integration, final handoff and descriptive P12 tag.
-- Integration: Ready; newly unoccupied dev/P11 98f6e49 is unchanged and contained in
-  the fully revalidated feature. Operator explicitly requested merging now.
-- Next task: Guarded fast-forward, final phase/PLAN handoff and descriptive P12.
-- Cleanup: Clean owned feature; owned integration lock held through publication.
+- Completed: T-12-01 through T-12-04 and all acceptance criteria.
+- Remaining: None assigned. Physical listening/actual DAW and live GitHub execution
+  remain unverified under prior closure, not claimed successes.
+- Integration: Guarded fast-forward reached a85d1a7 from unchanged dev/P11 98f6e49;
+  final handoff publication/P12 marks completion. Main and remote were not modified.
+- Next task: Operator may promote dev; no further agent phase is assigned.
+- Cleanup: Finalization detaches the clean owned workspace, deletes only its merged
+  feature and releases its lock; post-command verification is required.
